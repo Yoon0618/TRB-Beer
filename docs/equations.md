@@ -50,6 +50,11 @@ $$
 \approx (\rho V_{ti}/R)|k_\theta \cos\theta + k_r \sin\theta|
 $$
 
+
+## Linearized equations
+
+
+
 ## Time evolution of coefficient vector
 
 Mid-point leap-frog method를 이용하여 계수 벡터의 시간 진화를 계산한다.
