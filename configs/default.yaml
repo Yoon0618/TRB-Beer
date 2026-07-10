@@ -1,0 +1,43 @@
+basis:
+  basis: "hermite" # "bessel" or "hermite"
+  n_start: 4
+  n_delta: 4
+  n_end: 48
+  m: 50
+  p: 10
+
+# --------------------------------------------------------------------
+simulation:
+  method: "time_evolution" # "eigenproblem", "time_evolution"
+  dt: 1e-2 # time step for time evolution method
+  T: 30.0 # total simulation time for time evolution method
+  F0: 1e-9 # initial perturbation amplitude for time evolution method
+  r_start : 0.2
+  r_end : 0.9
+  r_num : 256
+
+# --------------------------------------------------------------------
+physics:
+  rhos : 7.086026e-03
+  k_theta_rho_i_cut : 1.3
+  hermite_width : 5 # w_mn = hermite_width*rhos, Hermite 기저 함수 폭
+
+  R : 2.7083333333333335 # 정규화 R, R/a=1.3/0.5, aspect ratio
+  
+  q_profile_type : "monotonic" # "monotonic" or "reversed"
+  q0 : 0.854 # q(r=0) = q0
+  q1 : 2.184 # q(r=1) = q1
+
+# --------------------------------------------------------------------
+model:
+  mu1 : 0.1 # viscosity coefficient
+  mu2 : 0.0 # hyper-viscosity coefficient
+  gyroaverage : 1.0 # turn on/off gyroaverage effect in J0 matrix. 1.0 means on, 0.0 means off.
+  damping_glf : 1.0 # turn on/off GLF damping effect in D_glf matrix. 1.0 means on, 0.0 means off.
+  damping_c : 1.0 # turn on/off additional damping effect in Dc matrix. 1.0 means on, 0.0 means off.
+
+# --------------------------------------------------------------------
+output:
+  suffix: "" # file name suffix for saving images
+  save_dir : "results" # directory to save results, relative to the current working directory
+  file_name: ""
