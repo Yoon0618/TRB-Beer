@@ -126,7 +126,7 @@ $
 단, $phi$ = $phi_1$이다. 
 
 $n$은 ion guiding center density, $V_parallel$은 이온 평행 속력, $P$는 이온 압력, $T$는 ion 온도, $Phi$는 gyro-averaged potential, $phi$는 potential, 이다.
-$m_i$는 이온 질량이다.
+$m_i$는 이온 질량이다. $rho_i$는 $a rho_*$이다.
 
 
 $nu_j$는 토로이달 닫음 계수이다. Beer-Hammett model은 gyrokinetic 결과와 맞추기 위한 계수들을 도입하는데, 논문에 값이 주어져 있다.
@@ -297,26 +297,28 @@ $
   b = rho_i^2 nabla_perp^2
 $
 
-=== Parallel motion
+=== Parallel motion, $hat(nabla)_parallel, k_parallel$
 
 $
-  nabla_parallel f &= 1/B vb(B) dot grad f \
+  hat(nabla)_parallel &= a nabla_parallel \
+  hat(nabla)_parallel f &= a/B vb(B) dot grad f \
   vb(B) &= B^theta hat(e)_theta + B^zeta hat(e)_zeta (B^rho = 0 because "circular concentric eq.") \
-  nabla_parallel f &= 1/B (B^theta hat(e)_theta dot grad f + B^zeta hat(e)_zeta dot grad f) \
-  &= 1/B (B^theta 1/r pdv(, theta) + B^zeta 1/R pdv(, zeta)) f \
-  &= B^theta/B 1/r ( pdv(, theta) + B^zeta/B^theta r/R pdv(, zeta)) f <- B^theta approx (B^T r)/(q R), q approx r/R B^zeta/B^theta \
-  &= B^T/B 1/(q R) ( pdv(, theta) + q pdv(, zeta)) f <- B^T approx B \
-  &= 1/R (1/q pdv(, theta) + pdv(, zeta)) f
+  hat(nabla)_parallel f &= a/B (B^theta hat(e)_theta dot grad f + B^zeta hat(e)_zeta dot grad f) \
+  &= a/B (B^theta 1/r pdv(, theta) + B^zeta 1/R pdv(, zeta)) f \
+  &= B^theta/B a/r ( pdv(, theta) + B^zeta/B^theta r/R pdv(, zeta)) f <- B^theta approx (B^T r)/(q R), q approx r/R B^zeta/B^theta \
+  &= B^T/B a/(q R) ( pdv(, theta) + q pdv(, zeta)) f <- B^T approx B \
+  &= epsilon (1/q pdv(, theta) + pdv(, zeta)) f <- epsilon equiv a/R \
 $
 
 Basis function에 대해서는 더 간략화가 가능하다.
 
 $
   F &= sum_(m n) F(rho, t) e^(i(m theta - n zeta)) \
-  nabla_parallel F &= sum_(m n) 1/R (1/q i m - i n) F(rho, t) e^(i(m theta - n zeta)) \
+  hat(nabla)_parallel F &= sum_(m n) epsilon (1/q i m - i n) F(rho, t) e^(i(m theta - n zeta)) \
+  &= sum_(m n) i epsilon (m/q - n) F(rho, t) e^(i(m theta - n zeta)) \
   &= sum_(m n) i k_parallel F(rho, t) e^(i(m theta - n zeta)) \
-  k_parallel &equiv 1/R (m/q - n) \
-  &= m/R (1/q - 1/q_(m n)) 
+  k_parallel &equiv epsilon (m/q - n) \
+  &= epsilon m (1/q - 1/q_(m n)) 
 $
 
 $rho approx rho_(m n)$ 근처에서 $1/q$를 근사하자.
@@ -328,7 +330,7 @@ $
 이를 위 식에 대입하고 정리하면,
 
 $
-  k_parallel approx - m/R 1/q_(m n)^2 pdv(q, rho)|_(m n) (rho - rho_(m n))
+  k_parallel approx - epsilon m 1/q_(m n)^2 pdv(q, rho)|_(m n) (rho - rho_(m n))
 $
 
 $rho$의 함수로 정리되었다. 실제로 기저 함수에 곱하여보자. 각도 방향으로는 아무 영향을 주지 않으므로, 반경 방향 기저 함수 $W_(m n p)(rho)$를 곱한 경우를 생각한다. Gaussian-Hermite 기저를 사용한다.
@@ -340,8 +342,8 @@ where $x = (rho - rho_(m n))/w_(m n), quad q(rho_(m n) = m/n), quad nu_p = 2^(p/
 
 즉 $x$의 함수로 다루는 것이 더 편리하다. $k_parallel$을 $x$로 다시 쓰면,
 $
-  k_parallel = - m/R w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n) x = kappa_(m n) x \
-  kappa_(m n) equiv m/R w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
+  k_parallel = - epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n) x = kappa_(m n) x \
+  kappa_(m n) equiv epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
 $
 이다. 
 
@@ -376,15 +378,13 @@ TRB 26p.
 증명은 아직 하지 못했다. TRB의 식을 일단 그대로 수록해놓았다.
 
 
-=== Perpendicular Laplacian
+=== Perpendicular Laplacian $hat(nabla)_perp^2$, Gyro-average operator $Gamma$
 
 TRB 26p.
 
 증명은 아직 하지 못했다. TRB의 식을 일단 그대로 수록해놓았다.
 
 자기장에 수직한 방향으로의 미분이므로, 반경 방향 기저에만 작용한다.
-
-이미 정규화가 완료되어, $tilde(nabla)_perp^2 = hat(b)$ 이다. 따라서 gyro-average 연산자 $Gamma$들도 바로 구해진다.
 
 또한, gyro-averaged potential $Phi$도 구할 수 있다.
 
@@ -399,6 +399,33 @@ $
 $
 
 #image("/assets/image.png")
+
+$ 
+  tilde(nabla)_perp^2 = rho_* a nabla_perp^2 \
+  tilde(nabla)^2_(perp k k') = rho_*^2/w_(m n)^2 [ sqrt(p(p-1))/2 delta_(p-2, p') - { (m^2 w_(m n)^2)/rho_(m n)^2 + p+1/2} delta_(p, p') + sqrt((p+1)(p+2))/2 delta_(p+2, p') ] 
+$
+
+
+- Gyro-average operator, $Gamma_1, Gamma_2, Gamma_3$
+
+$
+  Gamma_1 = 1/(1+b/2), Gamma_2 = b pdv(Gamma_1, b), Gamma_3 = (b pdv(, b))^2 Gamma_1 \
+  b = - rho_i^2 nabla_perp^2 \
+  rho_i = v_(t i)/omega_i quad ("ion thermal gyroradius") \
+  v_(t i) = sqrt(T_i/m_i) quad ("ion thermal velocity") \
+  omega_i = (e B)/(m_i c) quad ("ion cyclotron frequency") \
+  rho_(s 0) = c_(s 0)/omega_i quad ("ion sound gyroradius") \
+  c_(s 0) = sqrt(T_(i 0)/m_i) quad ("ion sound velocity") \
+  rho_i = rho_(s 0) sqrt(T_i/T_(i 0)) = rho_(s 0) sqrt(tilde(T)_i (r)) \
+
+  b = - rho_i^2 nabla_perp^2 = - (rho_(s 0)^2 tilde(T)_i (r) ) (1/rho_(s 0)^2 tilde(nabla)_perp^2) = - tilde(T)_i (r) tilde(nabla)_perp^2 \
+$
+
+Hermite 기저는 $rho approx rho_(m n)$에 국소화 되므로, $tilde(T)_i (r) approx tilde(T)_i (rho_(m n))$로 근사할 수 있다. 그러면 $b$ 연산자 또한 삼중대각화된다.
+
+$
+  b_(k k') = braket(k, b, k') = - tilde(T)_i (rho_(m n)) tilde(nabla)^2_(perp k k') \
+$
 
 === Poisson bracket, $i omega$
 TRB basis 6, 10p.
