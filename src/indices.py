@@ -1,16 +1,112 @@
 '''
-- Basis function의 인덱스 집합을 생성한다.
+연산자 계산을 위해 필요한 인덱스 집합들을 생성한다.
 
-k = N X M X P
-N = {N1, N2, ..., Nn}
-M = {1, 2, ..., Nm}
-P = {0, 1, ..., Np}
+함수:
+    build_indices(param):
+        인덱스 집합들을 생성한다.
+        입력: param (Parameter) - 인덱스 계산에 필요한 파라미터를 담고 있는 객체
+        출력:
+            mode_table:
+                mode_table[k] = (n, m, p), where k is the index of the basis function.
+
+            index_of_mode: 
+                index_of_mode[n, m, p] = k, where k is the index of the basis function.
+                존재하지 않는 모드이면 -1을 반환한다.
+
+    test_kyrhoi(n, m, p):
+        해당 모드가 kyrhoi 조건을 만족하는지 확인한다.
+        입력: n, m, p (int) - 모드의 인덱스
+        출력: bool
+
+    rho_index_of_mode[n, m] = rho_mn_index, where rho_mn_index is the index of rho_mn in rs.
+    rho_of_mode[n, m] = rho_mn, where q(rho_mn) = m/n
+
+    q_index_of_mode[n, m] = q_mn_index, where q_mn_index is the index of q_mn in q_profile.
+    q_of_mode[n, m] = q_mn, where q_mn = m/n
+
+변수들:     
+K: 총 (n, m, p) 모드의 개수
+N_n: n 모드의 개수
+N_m: m 모드의 개수
+N_p: p 모드의 개수
+ns = {N1, N2, ..., Nn}
+ms = {1, 2, ..., Nm}
+ps = {0, 1, ..., Np}
 
 - mode index coupling map을 생성한다.
 
-INDEX[]
-
-
 '''
 
-ks
+import numpy as np
+from pytest import param
+
+from profiles import build_profiles
+
+
+
+def test_kyrhoi(n, m, p):
+    if 
+        return True
+    else:
+        return False
+
+def find_rho_mn(q_mn, q_profile, rs):
+    '''
+    q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
+
+    q(r) - q_mn = 0을 가장 잘 만족하는 r을 찾는다.
+    q_profile은 monotonic하다고 가정한다.
+    '''
+
+    rho_mn_index = int(np.argmin(np.abs(q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
+    rho_mn = rs[rho_mn_index]
+    return rho_mn_index
+
+def kyrho
+def build_indices(param, profiles):
+    kyrhoi_cut = param.kyrhoi_cut
+    q_profile = profiles["q_profile"]
+    rs = profiles["rs"]
+    dqdr_profile = profiles["dqdr_profile"]
+
+    ns = list(range(param.n_start, param.n_end + 1, param.n_delta))
+    ms = list(range(1, param.m + 1))
+    ps = list(range(param.p))
+
+    mode_table = [] # shape (K, 3) int ndarray, = [(n1, m1, p1), (n1, m1, p2), (n1, m2, p1) ..., (N, M, P)]
+    index_of_mode = np.full((len(ns), len(ms), len(ps)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray, 
+    rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray,
+    rho_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
+    q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) # shape (N_n, N_m, N_p) float ndarray,
+    q_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
+    dqdr_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
+    
+    counter = 0
+
+    for n in ns:
+        for m in ms:
+            q_mn = m/n
+            rho_mn_index = find_rho_mn(q_mn, q_profile, rs)
+            rho_mn = rs[rho_mn_index]
+            if m/rho_mn * param.rhos0 <= param.kyrhoi_cut:
+                
+                for p in ps:
+                    mode_table.append((n, m, p))
+                    index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
+                    
+                    counter += 1
+                
+                # rho_index_of_mode[n, m] = rho_mn_index
+                rho_of_mode[n, m] = rho_mn
+                # q_index_of_mode[n, m] = q_mn_index
+                q_of_mode[n, m] = q_mn
+                dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
+
+                
+
+
+
+    return {
+        "mode_table": mode_table,
+        "index_of_mode": index_of_mode
+    }
