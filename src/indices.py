@@ -38,17 +38,6 @@ ps = {0, 1, ..., Np}
 '''
 
 import numpy as np
-from pytest import param
-
-from profiles import build_profiles
-
-
-
-def test_kyrhoi(n, m, p):
-    if 
-        return True
-    else:
-        return False
 
 def find_rho_mn(q_mn, q_profile, rs):
     '''
@@ -62,10 +51,10 @@ def find_rho_mn(q_mn, q_profile, rs):
     rho_mn = rs[rho_mn_index]
     return rho_mn_index
 
-def kyrho
 def build_indices(param, profiles):
     kyrhoi_cut = param.kyrhoi_cut
     q_profile = profiles["q_profile"]
+    q_min, q_max = np.min(q_profile), np.max(q_profile)
     rs = profiles["rs"]
     dqdr_profile = profiles["dqdr_profile"]
 
@@ -75,38 +64,51 @@ def build_indices(param, profiles):
 
     mode_table = [] # shape (K, 3) int ndarray, = [(n1, m1, p1), (n1, m1, p2), (n1, m2, p1) ..., (N, M, P)]
     index_of_mode = np.full((len(ns), len(ms), len(ps)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray, 
-    rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray,
-    rho_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
-    q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) # shape (N_n, N_m, N_p) float ndarray,
-    q_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
-    dqdr_of_mode = np.full((len(ns), len(ms)), -1.0, dtype=float) # shape (N_n, N_m, N_p) float ndarray,
+    # rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
+    rho_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
+    # q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
+    q_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
+    dqdr_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
     
     counter = 0
 
     for n in ns:
         for m in ms:
             q_mn = m/n
+
+            # q_mn이 q_profile 범위 안에 있는지 확인한다.
+            if q_mn < q_min or q_mn > q_max:
+                continue
+            
             rho_mn_index = find_rho_mn(q_mn, q_profile, rs)
             rho_mn = rs[rho_mn_index]
-            if m/rho_mn * param.rhos0 <= param.kyrhoi_cut:
-                
-                for p in ps:
-                    mode_table.append((n, m, p))
-                    index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
-                    
-                    counter += 1
-                
-                # rho_index_of_mode[n, m] = rho_mn_index
-                rho_of_mode[n, m] = rho_mn
-                # q_index_of_mode[n, m] = q_mn_index
-                q_of_mode[n, m] = q_mn
-                dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
 
+            # kyrhoi 조건을 만족하는지 확인한다.
+            if m/rho_mn * param.rhos0 > kyrhoi_cut:
+                continue
+            
+            # 모든 조건을 만족한 (n, m) 모드만 생성한다.
+            for p in ps:
+                mode_table.append((n, m, p))
+                index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
                 
+                counter += 1
+            
+            # rho_index_of_mode[n, m] = rho_mn_index
+            rho_of_mode[n, m] = rho_mn
+            # q_index_of_mode[n, m] = q_mn_index
+            q_of_mode[n, m] = q_mn
+            dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
 
+    # 추가적인 데이터 생성
+    N_k = len(mode_table)
 
 
     return {
         "mode_table": mode_table,
-        "index_of_mode": index_of_mode
+        "index_of_mode": index_of_mode,
+        "N_k": N_k,
+        "rho_of_mode": rho_of_mode,
+        "q_of_mode": q_of_mode,
+        "dqdr_of_mode": dqdr_of_mode,
     }

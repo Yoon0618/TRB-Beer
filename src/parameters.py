@@ -24,12 +24,13 @@ class Parameters():
 
     # --------------------------------------------------------------------
     # Physics parameters
-    rhos : float # normalized? Larmor radius
-    k_theta_rho_i_cut : float
+    rhos0 : float # normalized? Larmor radius
+    kyrhoi_cut : float
     hermite_width : float # Hermite 기저 함수 폭
+    w_mn : float = field(init=False)
 
-    R : float # R=R/a, normalized aspect ratio
-    
+    A : float # A = R/a, aspect ratio
+    eps : float = field(init=False) # eps = a/R = 1/A
     q_profile_type : str # "monotonic" or "reversed"
     q0 : float # q(r=0) = q0
     q1 : float # q(r=1) = q1
@@ -50,4 +51,6 @@ class Parameters():
 
     def __post_init__(self):
         self.dr = 1/self.r_num # 분모에 -1을 해줘야 하나?
+        self.w_mn = self.hermite_width * self.rhos0
+        self.eps = 1/self.A
 
