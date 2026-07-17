@@ -51,11 +51,11 @@
 #outline()
 
 
-= Theory
+= Physics
 
 사용하는 수학들을 정리한 문서.
 
-== Governing equations: Beer '3+0' equations
+== Governing equations: Beer '3+0' model
 
 3개의 모멘트 시간 진화 방정식과, 여러 closure들로 구성된다.
 
@@ -283,7 +283,13 @@ $
   (phi_k) = 
 $
 
-== Basis representation of operators
+= Numerical scheme
+
+== Spectral method
+
+Solution을 기저함수의 선형 결합으로 근사하여 미분방정식을 행렬방정식으로 바꾸어 푼다.
+
+=== Basis representation of operators
 
 각 항들이 이제 다음 연산자들과의 조합으로 표현되므로, Hermite 기저에서 연산자 표현을 정리하자.
 
@@ -294,10 +300,10 @@ $
   B nabla_parallel tilde(Q)_(i parallel)^(upright("LD")) / B \
   i omega_* f \
   Gamma_1 f, Gamma_2 f, Gamma_3 f \
-  b = rho_i^2 nabla_perp^2
+  b = - rho_i^2 nabla_perp^2
 $
 
-=== Parallel motion
+==== Parallel motion
 
 $
   nabla_parallel f &= 1/B vb(B) dot grad f \
@@ -368,7 +374,7 @@ $
 
 로 써진다.
 
-=== derivative of radial basis function
+==== derivative of radial basis function
 
 TRB 26p.
 
@@ -376,7 +382,7 @@ TRB 26p.
 증명은 아직 하지 못했다. TRB의 식을 일단 그대로 수록해놓았다.
 
 
-=== Perpendicular Laplacian
+==== Perpendicular Laplacian
 
 TRB 26p.
 
@@ -400,7 +406,7 @@ $
 
 #image("/assets/image.png")
 
-=== Poisson bracket, $i omega$
+==== Poisson bracket, $i omega$
 TRB basis 6, 10p.
 
 증명은 아직 못했다.
@@ -439,6 +445,10 @@ $
 $
   i omega_d tilde(f) = 
 $
+
+== Thomas algorithm
+
+삼중대각행렬을 $O(n)$으로 풀 수 있는 알고리즘.
 
 == Time evolution of coefficient vector
 
