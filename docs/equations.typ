@@ -214,7 +214,7 @@ $
   &= e (1+eta_i) n_0 i omega_* Phi 
 $
 
-== Normalized-Linearized equations
+== Normalized-linearized equations
 
 - density equation
 
@@ -680,17 +680,19 @@ $
 $
   cos theta = (exp(i theta) + exp(-i theta)) / 2 \
   sin theta = (exp(i theta) - exp(-i theta)) / (2 i) \
-  pdv(,rho) W_k (rho) approx 1/w_(m n) ( sqrt(p/2) W_(m,n,p-1) - sqrt((p+1)/2) W_(m,n,p+1) ) quad ("TRB 26 p.")
 $
 
 $
   i hat(omega)_d phi_k = rho_* epsilon [ 
     
     1/rho i m 1/2 (W_(m+1,n,p) + W_(m-1,n,p)) 
-  
+    +
+    1/(2 i) (W'_(m+1,n,p) - W'_(m-1,n,p))
 
     ]
 $
+
+해석적으로, $W'$은 다른 기저함수의 선형결합으로 표현할 수 있다. 하지만 이는 유한차수 근사, 균일하지 않은 $w_(m n)$으로 인해 좋은 근사가 아니다. 따라서 $braket(W_p, W_p')$를 수치적으로 계산한다.
 
 == Thomas algorithm
 

@@ -20,7 +20,7 @@ simulation:
 physics:
   rhos0 : 7.086026e-03
   kyrhoi_cut : 1.3
-  hermite_width : 5 # w_mn = hermite_width*rhos0, Hermite 기저 함수 폭 스케일
+  hermite_width : 5 # w_0 = hermite_width*rhos0, Hermite 기저 함수 폭 스케일
 
   R_hat : 2.7083333333333335 # R_hat = R/a = 1.3/0.5
   

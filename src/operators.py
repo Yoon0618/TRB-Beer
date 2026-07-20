@@ -13,6 +13,7 @@ def build_same_nm_operators(param, profiles, indices, basis):
     N_k = indices["N_k"]
     q_of_mode = indices["q_of_mode"]
     dqdr_of_mode = indices["dqdr_of_mode"]
+    w_of_mode = indices["w_of_mode"]
 
     n_hat = profiles["n_hat"]
 
@@ -30,7 +31,7 @@ def build_same_nm_operators(param, profiles, indices, basis):
 
             # ----------------------------------------------
             # k_parallel: p-1, p+1
-            kappa = m1/param.eps * param.w_mn / q_of_mode[n1, m1]**2 * dqdr_of_mode[n1, m1]
+            kappa = m1/param.eps * w_of_mode[n1, m1] / q_of_mode[n1, m1]**2 * dqdr_of_mode[n1, m1]
             
             # p-1
             if n1 == n2 and m1 == m2 and (p1 - 1) == p2:
@@ -44,14 +45,14 @@ def build_same_nm_operators(param, profiles, indices, basis):
 
             # ---------------------------------------------
             # L_perp: p-2, p, p+2
-            L_coeff = param.rhos0**2 / param.w_mn**2
+            L_coeff = param.rhos0**2 / w_of_mode[n1, m1]**2
 
             # p-2
             if n1 == n2 and m1 == m2 and (p1 - 2) == p2:
                 L_perp[i, j] += + L_coeff * ( np.sqrt(p1 * (p1 - 1))/2)
             # p
             if n1 == n2 and m1 == m2 and p1 == p2:
-                L_perp[i, j] += - L_coeff * ( (m1**2 * param.w_mn**2) / (q_of_mode[n1, m1]**2) + p1 + 0.5)
+                L_perp[i, j] += - L_coeff * ( (m1**2 * w_of_mode[n1, m1]**2) / (q_of_mode[n1, m1]**2) + p1 + 0.5)
             # p+2
             if n1 == n2 and m1 == m2 and (p1 + 2) == p2:
                 L_perp[i, j] += + L_coeff * ( np.sqrt((p1 + 1) * (p1 + 2))/2)

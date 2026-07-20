@@ -27,7 +27,7 @@ class Parameters():
     rhos0 : float # normalized? Larmor radius
     kyrhoi_cut : float
     hermite_width : float # Hermite 기저 함수 폭 스케일
-    w_mn : float = field(init=False) # Hermite 기저 함수 폭 w_mn = hermite_width * rhos0
+    w_0 : float = field(init=False) # Hermite 기저 함수 기본폭 w_0 = hermite_width * rhos0
 
     R_hat : float # R_hat = R/a, normalized major radius
     eps : float = field(init=False) # eps = a/R = 1/R_hat

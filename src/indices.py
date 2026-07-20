@@ -72,7 +72,8 @@ def build_indices(param, profiles):
     # q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
     q_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
     dqdr_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
-    
+    w_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float)
+
     counter = 0
 
     for n in ns:
@@ -91,6 +92,13 @@ def build_indices(param, profiles):
                 continue
             
             # 모든 조건을 만족한 (n, m) 모드만 생성한다.
+            if rho_mn < RHO_LOW:
+                w_mn = 7/5 * rho_mn / param.p
+            elif rho_mn > RHO_HIGH:
+                w_mn = 7/4 * (1-rho_mn)/param.p
+            else:
+                w_mn = param.w_0
+            
             for p in ps:
                 mode_table.append((n, m, p))
                 index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
@@ -102,6 +110,7 @@ def build_indices(param, profiles):
             # q_index_of_mode[n, m] = q_mn_index
             q_of_mode[n, m] = q_mn
             dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
+            w_of_mode[n, m] = w_mn
 
     # 추가적인 데이터 생성
     N_k = len(mode_table)
