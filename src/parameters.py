@@ -26,14 +26,20 @@ class Parameters():
     # Physics parameters
     rhos0 : float # normalized? Larmor radius
     kyrhoi_cut : float
-    hermite_width : float # Hermite 기저 함수 폭
-    w_mn : float = field(init=False)
+    hermite_width : float # Hermite 기저 함수 폭 스케일
+    w_mn : float = field(init=False) # Hermite 기저 함수 폭 w_mn = hermite_width * rhos0
 
-    A : float # A = R/a, aspect ratio
-    eps : float = field(init=False) # eps = a/R = 1/A
+    R_hat : float # R_hat = R/a, normalized major radius
+    eps : float = field(init=False) # eps = a/R = 1/R_hat
+
     q_profile_type : str # "monotonic" or "reversed"
-    q0 : float # q(r=0) = q0
-    q1 : float # q(r=1) = q1
+    q0 : float # q(r) = q0 + q1 * r^2
+    q1 : float # 
+
+    R_Lne : float
+    R_Lte : float
+    R_Lti : float
+    tau : float # T_i/T_e
 
     # --------------------------------------------------------------------
     # Model parameters

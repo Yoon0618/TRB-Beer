@@ -64,7 +64,10 @@ def build_indices(param, profiles):
 
     mode_table = [] # shape (K, 3) int ndarray, = [(n1, m1, p1), (n1, m1, p2), (n1, m2, p1) ..., (N, M, P)]
     index_of_mode = np.full((len(ns), len(ms), len(ps)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray, 
-    # rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
+    
+    nm_block_indices = [] # [ (k11 k12 k13 ...), (k21 k22 k23 ...), ...] shape (N_n, N_m) list of list of int, where k_ij is the index of the basis function with n_i and m_j.
+
+    rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
     rho_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
     # q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
     q_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
@@ -94,7 +97,7 @@ def build_indices(param, profiles):
                 
                 counter += 1
             
-            # rho_index_of_mode[n, m] = rho_mn_index
+            rho_index_of_mode[n, m] = rho_mn_index
             rho_of_mode[n, m] = rho_mn
             # q_index_of_mode[n, m] = q_mn_index
             q_of_mode[n, m] = q_mn

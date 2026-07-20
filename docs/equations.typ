@@ -1,52 +1,12 @@
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #import "@preview/physica:0.9.8": *
-#import "@preview/mannot:0.3.1": markrect, markul, markhl
 #import "@preview/quill:0.7.3": *
 
-#import "@preview/equate:0.3.3": equate
-#show: equate.with(breakable: true)
-#set math.equation(numbering: "(1)")
-#set math.equation(numbering: "(1)")
-#show math.equation: it => {
-  if it.block and not it.has("label") and it.numbering != none [
-    #counter(math.equation).update(v => v - 1)
-    #math.equation(it.body, block: true, numbering: none)
-  ] else {
-    it
-  }
-}
-#show ref: it => {
-  // provide custom reference for equations
-  if it.element != none and it.element.func() == math.equation {
-    // optional: wrap inside link, so whole label is linked
-    link(it.target)[eq.~#it.element.numbering]
-  } else {
-    it
-  }
-}
+// preamble의 템플릿과 사용자 정의 markrect를 실제로 가져옴
+#import "preamble.typ": setup, markrect, markul, markhl
 
-
-#set heading(numbering: (..nums) => {
-  let ns = nums.pos()
-  let level = ns.len()
-
-  if level == 1 {
-    numbering("I.", ns.at(0))
-  } else if level == 2 {
-    numbering("1.", ns.at(1))
-  } else if level == 3 {
-    numbering("1.1.", ns.at(1), ns.at(2))
-  }
-})
-
-// heading 들여쓰기
-#show heading.where(level: 2): it => {
-  pad(left: 1.5em)[#it]
-}
-
-#show heading.where(level: 3): it => {
-  pad(left: 3em)[#it]
-}
+// preamble의 set/show 규칙을 이 문서 전체에 적용
+#show: setup
 
 #outline()
 
@@ -274,7 +234,7 @@ $
 
 이 둘 사이의 관계식은 다음과 같다.
 $
-  Phi = Gamma_1 phi, Gamma_1 = 1/(1+b\/2), b = k_perp^2 rho_i^2
+  Phi = Gamma_1 phi, Gamma_1 = 1/(1+b\/2), b = -k_perp^2 rho_i^2
 $
 
 이러한 관계를 가지는 이유는 간략히만 정리하면
@@ -297,10 +257,11 @@ $
   b = rho_i^2 nabla_perp^2
 $
 
-=== Parallel motion, $hat(nabla)_parallel, k_parallel$
+=== Parallel motion, $hat(nabla)_parallel, hat(k)_parallel$
 
 $
   hat(nabla)_parallel &= a nabla_parallel \
+  hat(k)_parallel &= a k_parallel \
   hat(nabla)_parallel f &= a/B vb(B) dot grad f \
   vb(B) &= B^theta hat(e)_theta + B^zeta hat(e)_zeta (B^rho = 0 because "circular concentric eq.") \
   hat(nabla)_parallel f &= a/B (B^theta hat(e)_theta dot grad f + B^zeta hat(e)_zeta dot grad f) \
@@ -316,8 +277,14 @@ $
   F &= sum_(m n) F(rho, t) e^(i(m theta - n zeta)) \
   hat(nabla)_parallel F &= sum_(m n) epsilon (1/q i m - i n) F(rho, t) e^(i(m theta - n zeta)) \
   &= sum_(m n) i epsilon (m/q - n) F(rho, t) e^(i(m theta - n zeta)) \
-  &= sum_(m n) i k_parallel F(rho, t) e^(i(m theta - n zeta)) \
-  k_parallel &equiv epsilon (m/q - n) \
+
+
+i hat(k)_parallel = hat(nabla)_parallel"로 정의하면," \
+
+
+
+  hat(nabla)_parallel F &= sum_(m n) i hat(k)_parallel F(rho, t) e^(i(m theta - n zeta)) \
+  hat(k)_parallel &equiv epsilon (m/q - n) \
   &= epsilon m (1/q - 1/q_(m n)) 
 $
 
@@ -330,7 +297,7 @@ $
 이를 위 식에 대입하고 정리하면,
 
 $
-  k_parallel approx - epsilon m 1/q_(m n)^2 pdv(q, rho)|_(m n) (rho - rho_(m n))
+  hat(k)_parallel approx - epsilon m 1/q_(m n)^2 pdv(q, rho)|_(m n) (rho - rho_(m n))
 $
 
 $rho$의 함수로 정리되었다. 실제로 기저 함수에 곱하여보자. 각도 방향으로는 아무 영향을 주지 않으므로, 반경 방향 기저 함수 $W_(m n p)(rho)$를 곱한 경우를 생각한다. Gaussian-Hermite 기저를 사용한다.
@@ -338,11 +305,11 @@ $rho$의 함수로 정리되었다. 실제로 기저 함수에 곱하여보자. 
 $
   W_(m n p)(rho) equiv 1/( sqrt(2 rho w_(m n)) nu_p ) H_p (x) e^(-x^2\/2)
 $
-where $x = (rho - rho_(m n))/w_(m n), quad q(rho_(m n) = m/n), quad nu_p = 2^(p/2) Gamma(p+1)^(1/2) pi^(1/4)$
+where $x = (rho - rho_(m n))/w_(m n), quad q(rho_(m n)) = m/n, quad nu_p = 2^(p/2) Gamma(p+1)^(1/2) pi^(1/4)$
 
-즉 $x$의 함수로 다루는 것이 더 편리하다. $k_parallel$을 $x$로 다시 쓰면,
+즉 $x$의 함수로 다루는 것이 더 편리하다. $hat(k)_parallel$을 $x$로 다시 쓰면,
 $
-  k_parallel = - epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n) x = kappa_(m n) x \
+  hat(k)_parallel = - epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n) x = kappa_(m n) x \
   kappa_(m n) equiv epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
 $
 이다. 
@@ -355,7 +322,7 @@ $
 따라서
 
 $
-  k_parallel W_(m n p)(rho) &= - kappa_(m n) 1/( sqrt(2 rho w_(m n)) nu_p ) e^(-x^2\/2) ( p H_(p-1) + 1/2 H_(p+1) ) \
+  hat(k)_parallel W_(m n p)(rho) &= - kappa_(m n) 1/( sqrt(2 rho w_(m n)) nu_p ) e^(-x^2\/2) ( p H_(p-1) + 1/2 H_(p+1) ) \
   &= - kappa_(m n) [ sqrt(p/2) W_(m n p-1) + sqrt((p+1)/2) W_(m n p+1) ]
 $
 
@@ -364,11 +331,36 @@ $
 마지막으로 행렬로 바꾸면,
 
 $
-  k_(parallel k k') &= braket(k, k_parallel, k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) braket(W_(p-1), W_p') + sqrt((p+1)/2) braket(W_(p+1), W_p') ] \
-  &= -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) delta_(p-1, p') + sqrt((p+1)/2) delta_(p+1, p') ]
+  &hat(k)_(parallel k k') = braket(k, hat(k)_parallel, k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) braket(W_(p-1), W_p') + sqrt((p+1)/2) braket(W_(p+1), W_p') ] \
+  
+  &markrect(
+    hat(k)_(parallel k k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) delta_(p-1, p') + sqrt((p+1)/2) delta_(p+1, p') ] quad kappa_(m n) equiv epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
+  )
 $
 
 로 써진다.
+
+- $abs(hat(k)_parallel)$
+
+한편 $abs(hat(k)_parallel)$ 연산자는 언뜻 보았을 때는
+$
+  hat(abs(k))_(parallel k k') = abs(hat(k)_parallel)_(k k')
+$
+일 것 같지만, 전혀 그렇지 않다. 이는 $hat(k)$ 유도과정에서 $k$의 선형성을 사용하였기 때문이다$(x H_p)$. $abs(k)$는 선형성이 없으므로, 전혀 다른 연산자가 된다. 따라서 $abs(k)$ 연산자는 직접 계산해야 한다.
+
+상세한 유도과정은 따라가지 않았다. 다만 결과는 직관적이다. 국소화 근사 없는 $q$로 바로 적분한다.
+
+$
+markrect(
+  hat(abs(k))_(parallel k k') = delta_(m m') delta_(n n') epsilon integral_0^1 rho dif rho abs(m/q - n) W_k (rho) W_k' (rho) )  \ 
+$
+
+국소화 근사를 사용하면 
+$
+  
+  hat(abs(k))_(parallel k k') approx abs(kappa_(m n)) delta_(m m') delta_(n n') braket(W_p, abs(x), W_p') \
+$
+이다. 다만 이 경우에도 행렬은 $(n m)$ 블록에서 dense하여 근사 없는 연산자를 채택했다.
 
 === derivative of radial basis function
 
@@ -401,7 +393,7 @@ $
 #image("/assets/image.png")
 
 $ 
-  tilde(nabla)_perp^2 = rho_* a nabla_perp^2 \
+  tilde(nabla)_perp^2 = rho_*^2 a^2 nabla_perp^2 \
   tilde(nabla)^2_(perp k k') = rho_*^2/w_(m n)^2 [ sqrt(p(p-1))/2 delta_(p-2, p') - { (m^2 w_(m n)^2)/rho_(m n)^2 + p+1/2} delta_(p, p') + sqrt((p+1)(p+2))/2 delta_(p+2, p') ] 
 $
 
