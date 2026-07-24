@@ -1,6 +1,6 @@
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 #import "@preview/physica:0.9.8": *
-#import "@preview/mannot:0.3.1": markrect, markul, markhl
+#import "@preview/mannot:0.4.0": markrect, markul, markhl
 #import "@preview/quill:0.7.3": *
 #import "@preview/equate:0.3.3": equate
 

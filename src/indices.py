@@ -62,6 +62,9 @@ def build_indices(param, profiles):
     ms = list(range(1, param.m + 1))
     ps = list(range(param.p))
 
+    RHO_LOW = 5/7 * param.p * param.w_0
+    RHO_HIGH = 1 - 4/7 * param.p * param.w_0
+
     mode_table = [] # shape (K, 3) int ndarray, = [(n1, m1, p1), (n1, m1, p2), (n1, m2, p1) ..., (N, M, P)]
     index_of_mode = np.full((len(ns), len(ms), len(ps)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray, 
     
@@ -84,14 +87,15 @@ def build_indices(param, profiles):
             if q_mn < q_min or q_mn > q_max:
                 continue
             
+            # 모드의 반경 위치를 기록한다.
             rho_mn_index = find_rho_mn(q_mn, q_profile, rs)
             rho_mn = rs[rho_mn_index]
 
-            # kyrhoi 조건을 만족하는지 확인한다.
+            # 모드가 kyrhoi 조건을 만족하는지 확인한다.
             if m/rho_mn * param.rhos0 > kyrhoi_cut:
                 continue
             
-            # 모든 조건을 만족한 (n, m) 모드만 생성한다.
+            # 가장자리 근처의 모드는 폭을 조정해준다.
             if rho_mn < RHO_LOW:
                 w_mn = 7/5 * rho_mn / param.p
             elif rho_mn > RHO_HIGH:
@@ -99,6 +103,7 @@ def build_indices(param, profiles):
             else:
                 w_mn = param.w_0
             
+            # 모든 조건을 만족한 (n, m) 모드만 생성한다.
             for p in ps:
                 mode_table.append((n, m, p))
                 index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
