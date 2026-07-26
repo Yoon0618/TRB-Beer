@@ -10,9 +10,10 @@
 
 #outline()
 
+사용하는 수학들을 정리한 문서.
+
 = Physics
 
-사용하는 수학들을 정리한 문서.
 
 == Notation & Normalization
 
@@ -46,7 +47,12 @@ $
   
   rho = r/a, rho_* = rho_(s,"ref")/a, rho_(s,"ref") = c_(s,"ref")/omega_(c,"ref"), \
   
-  c_(s,"ref") = sqrt(T_"ref"/m_i), omega_(c,"ref") = (e_i B_"ref")/(m_i c), t_"ref" = a/c_(s,"ref"), macron(t) = t/t_"ref"\
+  c_(s,"ref") = sqrt(T_"ref"/m_i), omega_(c,"ref") = (e_i B_"ref")/m_i, t_"ref" = a/c_(s,"ref"), macron(t) = t/t_"ref"\
+
+  rho_i = v_(t i)/omega_i quad ("ion thermal gyroradius") \
+  v_(t i) = sqrt(T_i/m_i) quad ("ion thermal velocity") \
+  omega_i = (e B)/(m_i) quad ("ion cyclotron frequency") \
+  rho_i = rho_(s,"ref") sqrt(T_i/T_(i,"ref")) = rho_(s,"ref") sqrt(hat(T)_i (r)) \
 $
 
 평형과 섭동의 정규화 상수를 달리함으로서 비슷한 스케일($hat(f) ~ tilde(f) ~ 1$)에 있게 한다.
@@ -185,7 +191,7 @@ $W$가 느리게 변하는 함수 $A$와 큰 파수를 가지는 함수의 곱�
 $
 W_k (r) approx A(r) e^(i k_(r,k) r) \
 
-W'_k = (A' + A i k_(r,k)) e^(i k_(r,k) r) approx i k_(r,k) A e^(i k_(r,k) r) = i k_(r,k) W_k <- A' << 1 \
+W'_k = (A' + A i k_(r,k)) e^(i k_(r,k) r) approx i k_(r,k) A e^(i k_(r,k) r) = i k_(r,k) W_k <- A'/A << k_(r,k) \
 k_r = -i W'/W = -i pdv(,r) ln W\
 $
 각도 방향 파수는 basis가 Fourier이므로
@@ -194,22 +200,8 @@ $
 k_theta = m/r
 $
 
-$
-abs(omega_d) approx (r V_(upright("ti")) / R) abs(k_theta cos theta + k_r sin theta) \
-hat(abs(omega_d)) = t_"ref" a rho sqrt(T/m_i) 1/R 1/a abs(hat(k)_theta cos theta + hat(k)_r sin theta) \
-= t_"ref" epsilon rho sqrt(T_"ref"/m_i) sqrt(hat(T)) 1/a abs(hat(k)_theta cos theta + hat(k)_r sin theta) <-  \
-= t_"ref" c_"ref"/a epsilon rho sqrt(hat(T)) abs(hat(k)_theta cos theta + hat(k)_r sin theta) <- t_"ref" = a/c_"ref" \
-= epsilon rho sqrt(hat(T)) abs(hat(k)_theta cos theta + hat(k)_r sin theta) \
-= epsilon rho sqrt(hat(T)) abs(m/rho cos theta + hat(k)_r sin theta)
-$
 
-행렬 표현
-$
-  hat(abs(omega_d))_(k k') = braket(k, hat(abs(omega_d)), k') = delta_(n n') epsilon integral_0^1 rho dif rho rho sqrt(hat(T)(rho)) W_k (rho)  hat(abs(omega_d))(rho, theta) W_k' (rho) integral_0^(2pi) e^(i(m'-m)theta) dif theta
-$
-
-
-== Linearized equations
+=== Linearized equations
 
 RHS는 $5/3 T_0 dv(n, t)$ 항을 제외하면, 선형인 항들로만 구성된다. LHS의 $E times B$ 항만 주의하면 된다.
 
@@ -260,7 +252,7 @@ $
   &= e (1+eta_i) n_0 i omega_* Phi 
 $
 
-== Normalized-linearized equations
+=== Normalized-linearized equations
 
 - density equation
 
@@ -647,7 +639,7 @@ $
   approx 1 - delta cos theta \
   ln (1+x) = x - x^2/2 + ... \
   ln hat(B) = ln (1 - delta cos theta) = - delta cos theta - delta^2/2 cos^2 theta ... \
-  approx - delta cos theta = epsilon rho cos theta
+  approx - delta cos theta = - epsilon rho cos theta
 $
 
 이다. $hat(nabla)_parallel = epsilon (1/q pdv(, theta) + pdv(, zeta))$이므로,
@@ -657,25 +649,25 @@ $
   = epsilon^2 rho/q sin theta
 $
 
-따라서 
-
-$
-
-(hat(B) hat(nabla)_parallel 1/hat(B)) f = epsilon^2 rho/q sin theta f
-$
-
-으로 써진다. 즉 이 항은 $m <-> m plus.minus 1$을 연결한다.
+따라서 이 항은 $m <-> m plus.minus 1$을 연결한다.
 
 $
   sin theta = -i (e^(i theta) - e^(-i theta))/2 \
   sin theta phi_k = -i/2 [ phi_(m+1,n,p) - phi_(m-1,n,p) ] \
 $
 
+최종적인 식은
+
+$
+  hat(B) hat(nabla)_parallel f/hat(B) = hat(nabla)_parallel f - epsilon^2 rho/q(rho) sin (theta) f
+$
+
+
 실제 방정식에 등장하는 $hat(nabla)_parallel$ 관련 항들은 다음과 같다:
 
 $
   hat(nabla)_parallel f \
-  hat(n) hat(B) hat(nabla)_parallel f/hat(B) = hat(n) hat(nabla)_parallel f + hat(n) f hat(nabla)_parallel ln hat(B) \
+  hat(n) hat(B) hat(nabla)_parallel f/hat(B) = hat(n) hat(nabla)_parallel f - hat(n) f hat(nabla)_parallel ln hat(B) \
   hat(n) hat(nabla)_parallel f \
   f hat(nabla)_parallel ln hat(B) \
 $
@@ -685,7 +677,7 @@ $
 $
   K_parallel equiv -i hat(nabla)_parallel equiv "k_parallel" \
   K_(parallel n) equiv -i hat(n) hat(nabla)_parallel equiv "k_parallel_n" \
-  G equiv hat(nabla)_parallel ln hat(B) equiv "G" \  
+  G equiv hat(nabla)_parallel ln hat(B) = epsilon^2 rho/q sin theta equiv "G" \  
   G_n equiv hat(n) hat(nabla)_parallel ln hat(B) equiv "G_n" \  
 $
 
@@ -742,20 +734,13 @@ $
 $
   Gamma_1 = 1/(1+b/2) \
   b = - rho_i^2 nabla_perp^2 \
-  rho_i = v_(t i)/omega_i quad ("ion thermal gyroradius") \
-  v_(t i) = sqrt(T_i/m_i) quad ("ion thermal velocity") \
-  omega_i = (e B)/(m_i) quad ("ion cyclotron frequency") \
-  rho_(s,"ref") = c_(s,"ref")/omega_i quad ("ion sound gyroradius") \
-  c_(s,"ref") = sqrt(T_(i,"ref")/m_i) quad ("ion sound velocity") \
-  rho_i = rho_(s,"ref") sqrt(T_i/T_(i,"ref")) = rho_(s,"ref") sqrt(hat(T)_i (r)) \
-
   b = - rho_i^2 nabla_perp^2 = - (rho_(s,"ref")^2 hat(T)_i (r) ) (1/rho_(s,"ref")^2 tilde(nabla)_perp^2) = - hat(T)_i (r) tilde(nabla)_perp^2 \
 $
 
-Hermite 기저는 $rho approx rho_(m n)$에 국소화 되므로, $tilde(T)_i (r) approx tilde(T)_i (rho_(m n))$로 근사할 수 있다. 그러면 $b$ 연산자 또한 삼중대각화된다.
+Hermite 기저는 $rho approx rho_(m n)$에 국소화 되므로, $hat(T)_i (r) approx hat(T)_i (rho_(m n))$로 근사할 수 있다. 그러면 $b$ 연산자 또한 삼중대각화된다.
 
 $
-  b_(k k') = braket(k, b, k') = - tilde(T)_i (rho_(m n)) tilde(nabla)^2_(perp k k') \
+  b_(k k') = braket(k, b, k') = - hat(T)_i (rho_(m n)) tilde(nabla)^2_(perp k k') \
 $
 
 다만, $Gamma_1$은 $b$의 역연산자이므로, 삼중대각행렬을 푸는 것이 $Gamma_1$의 작용이 된다.
@@ -948,17 +933,17 @@ $
   i omega_d = T_0/(e B) 1/R (1/r cos theta pdv(, theta) + sin theta pdv(, r) ) quad ("정규화 전")\
 
   i hat(omega)_d = i t_"ref" omega_d \
-  i hat(omega)_d = underbrace(t_"ref" T_"ref"/(e B) 1/a hat(T)/R, C_omega_d ) ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) ) <- (B_"ref" R_"ref" = B R) \
+  i hat(omega)_d = underbrace(t_"ref" T_"ref"/(e B) 1/a 1/R, C_omega_d ) hat(T) ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) ) <- (B_"ref" R_"ref" = B R) \
   C_omega_d = t_"ref" c^2 m_i/(e B_"ref") 1/a 1/R_"ref" hat(T) = t_"ref" c^2/omega 1/a^2 epsilon = c/omega 1/a epsilon = rho_* epsilon \
 
-  i hat(omega)_d = rho_* epsilon ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) )
+  i hat(omega)_d = rho_* epsilon hat(T) ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) )
 
 $
 
 기저 함수에 적용하고 행렬 표현으로 정리하자.
 
 $
-  i hat(omega)_d phi_k = rho_* epsilon ( 1/rho cos theta (i m ) phi_k + sin theta pdv(, rho) phi_k )
+  i hat(omega)_d phi_k = rho_* epsilon hat(T) ( 1/rho cos theta (i m ) phi_k + sin theta pdv(, rho) phi_k )
 $
 
 $
@@ -967,31 +952,32 @@ $
 $
 
 $
-  i hat(omega)_d phi_k = rho_* epsilon [ 
+  i hat(omega)_d phi_k = rho_* epsilon hat(T) [ 
     
     1/rho i m 1/2 W_k e^(-i n zeta)( e^(i(m+1) theta) + e^(i(m-1) theta) ) 
     -
     i 1/2 W'_k e^(-i n zeta) (e^(i(m+1) theta) - e^(i(m-1) theta))
     ] \
     
-    = i 1/2 rho_* epsilon [ m/rho W_k e^(-i n zeta)( e^(i(m+1) theta) + e^(i(m-1) theta) ) 
+    = i 1/2 rho_* epsilon hat(T) [ m/rho W_k e^(-i n zeta)( e^(i(m+1) theta) + e^(i(m-1) theta) ) 
     - W'_k e^(-i n zeta) (e^(i(m+1) theta) - e^(i(m-1) theta))
     ]
 $
 
 해석적으로, $W'$은 다른 기저함수의 선형결합으로 표현할 수 있다. 하지만 이는 유한차수 근사, 균일하지 않은 $w_(m n)$으로 인해 좋은 근사가 아니다. 따라서 $braket(W_p, W_p')$를 수치적으로 계산한다.
 
+$W$ 간의 내적 또한, 직교성은 같은 $m$에서만 성립하므로, 직접 적분하여야 한다.
+
 $
   (i hat(omega)_d)_(k k') = braket(k, i hat(omega)_d, k') 
-  = i 1/2 rho_* epsilon delta_(n n') [ m'/rho_(m' n') delta_(p p') {delta_(m,m'+1) +  delta_(m, m'-1)} - braket(W_k, W'_k') {delta_(m,m'+1) - delta_(m, m'-1)} ] <- ("국소 근사" : rho approx rho_(m n)) \
+  = i 1/2 rho_* epsilon delta_(n n') [ m' braket(W_k, hat(T)/rho, W_k') {delta_(m,m'+1) +  delta_(m, m'-1)} - braket(W_k, hat(T), W'_k') {delta_(m,m'+1) - delta_(m, m'-1)} ] \
 
   markrect(
     (i hat(omega)_d)_(k k') =
-    i 1/2 rho_* epsilon delta_(n n') [ delta_(m,m'+1) { m'/rho_(m n) delta_(p p') - braket(W_k, W'_k') } + delta_(m,m'-1) {m'/rho_(m n) delta_(p p') + braket(W_k, W'_k')}  ] 
+    i 1/2 rho_* epsilon delta_(n n') [ delta_(m,m'+1) { m' braket(W_k, hat(T)/rho, W_k') - braket(W_k, hat(T), W'_k') } + delta_(m,m'-1) { m' braket(W_k, hat(T)/rho, W_k') + braket(W_k, hat(T), W'_k')}  ] 
   )
 $
 
-- $abs(omega_d)$
 
 
 
@@ -1002,8 +988,7 @@ $
   i hat(omega)_d f \
   hat(n)/hat(T) i hat(omega)_d f \
   1/hat(T) i hat(omega)_d f \
-  nu hat(abs(omega_d)) f  <- nu_j |omega_d| = a_j|omega_d| + i b_j omega_d \
-  = a hat(abs(omega_d)) f + i b hat(omega)_d f
+  
 $
 
 $omega_d$는 $omega_*$와 다르게 field가 곱해져 있지 않아서, 단순히 보이는 field를 같이 적분해주면 된다.
@@ -1013,12 +998,145 @@ $
   Omega_(d) equiv i hat(omega)_d equiv "Omega_d" \
   Omega_(d n/T) equiv hat(n)/hat(T) i hat(omega)_d equiv "Omega_d_n_over_T" \
   Omega_(d 1/T) equiv 1/hat(T) i hat(omega)_d equiv "Omega_d_one_over_T" \
-  Omega_(d,"abs") equiv hat(abs(omega_d)) equiv "Omega_d_abs" \
 $
 
 정규화 전의 $omega$와 구분하기 위하여 대문자 $Omega$를 사용하였다. $d$는 $Omega_*$와 구분하기 위해 유지하였다.
 
-==== Equilibrium profile multiply
+- 각 연산자들의 행렬 원소
+
+$
+markrect(
+    (i hat(omega)_(d 1/T))_(k k') =
+    i 1/2 rho_* epsilon delta_(n n') [ delta_(m,m'+1) { m' braket(W_k, 1/rho, W_k') - braket(W_k, W'_k') } + delta_(m,m'-1) { m' braket(W_k, 1/rho, W_k') + braket(W_k, W'_k')}  ] 
+  ) \
+
+markrect(
+    (i hat(omega)_(d n/T))_(k k') =
+    i 1/2 rho_* epsilon delta_(n n') [ delta_(m,m'+1) { m' braket(W_k, hat(n)/rho, W_k') - braket(W_k, hat(n), W'_k') } + delta_(m,m'-1) { m' braket(W_k, hat(n)/rho, W_k') + braket(W_k, hat(n), W'_k')}  ] 
+  ) \
+$
+
+==== Toroidal closure $abs(omega_d)$
+
+- 방정식의 항
+
+$
+  nu hat(abs(omega_d)) f  <- nu_j |omega_d| = a_j|omega_d| + i b_j omega_d \
+  = a hat(abs(omega_d)) f +  b i hat(omega)_d f
+$
+
+
+$
+abs(omega_d) approx (rho_i V_(upright("ti")) / R) abs(k_theta cos theta + k_r sin theta) \
+hat(abs(omega_d)) = t_"ref" abs(omega_d) = underbrace((a / c_(s,"ref")) (rho_(s,"ref") sqrt(hat(T))/hat(B)) (c_(s,"ref") sqrt(hat(T))) 1/R 1/a, C) abs(hat(k)_theta cos theta + hat(k)_r sin theta) <- t_"ref" = a/c_(s,"ref"), quad rho_i = rho_(s,"ref") sqrt(hat(T))/hat(B), quad V_"ti" = c_(s,"ref") sqrt(hat(T)) \
+
+C = rho_* hat(T)/hat(B) a/R = rho_* hat(T) a B_"ref"/(B R) R_"ref"/R_"ref" = rho_* epsilon hat(T) \
+
+-> markrect(
+  hat(abs(omega_d)) = rho_* epsilon hat(T) abs(hat(k)_theta cos theta + hat(k)_r sin theta)
+)
+$
+
+$
+hat(k)_r = -i pdv(, rho) ln W \
+hat(k)_theta = m/rho
+$
+
+Let $h_k (rho, theta) equiv abs(m/rho cos theta + hat(k)_r sin theta) $
+
+$
+  h_k (rho, theta) W_k (rho) &= abs(m/rho cos theta + hat(k)_r sin theta) abs(W_k (rho)) sgn(W_k (rho)) \
+  &= abs(m/rho W_k (rho) cos theta + hat(k)_r W_k (rho) sin theta) sgn(W_k) \
+  &= abs(m/rho W_k (rho) cos theta - i pdv(W, rho) sin theta) sgn(W_k) \
+  &= H_k (rho, theta) sgn(W_k)
+$
+
+
+
+행렬 표현
+$
+  hat(abs(omega_d))_(k k') = braket(k, hat(abs(omega_d)), k') = delta_(n n') epsilon rho_* integral_0^1 rho d rho hat(T) W_k (rho) h_k' (rho, theta) W_k' (rho) 1/(2pi) integral_0^(2pi) e^(i(m'-m)theta) d theta
+$
+
+위 방법으로 다시 쓰면,
+$
+  hat(abs(omega_d))_(k k') = delta_(n n') epsilon rho_* integral_0^1 rho d rho hat(T) W_k (rho) sgn(W_k') 1/(2pi) integral_0^(2pi) H_k' (rho, theta) e^(i(m'-m)theta) d theta
+$
+
+$theta$에 대한 적분은 $H$에 대한 Fourier transform이므로,
+
+$
+  hat(H)_(k',m-m') (rho) equiv 1/(2pi) integral_0^(2pi) H_k' (rho, theta) e^(-i(m-m')theta) d theta \
+
+  -> hat(abs(omega_d))_(k k') = delta_(n n') epsilon rho_* integral_0^1 rho d rho hat(T)(rho) W_k (rho) hat(H)_(k', m-m') sgn(W_k') 
+ 
+$
+
+이때 $H$는 $pi$의 주기를 가진다(증명 필요). 
+$Delta m equiv m-m'$이 홀수일 경우 지수함수의 주기는 $pi$의 짝수배가 된다. 그러면 적분에 대한 기여가 상쇄되어 총 적분은 0이 된다(증명 필요).
+
+$
+  hat(H)_(k' m'-m) = cases(
+    0 &quad "if" m-m' = "odd number",
+    "FT of" H_(k' m-m') &quad "if" m-m' = "even number"
+  )
+$
+
+표기법
+
+$
+  Omega_(d,"abs") equiv hat(abs(omega_d)) equiv "Omega_d_abs" \
+
+$
+
+==== Heat flux $Q_parallel$
+
+$
+  -2/3 B nabla_parallel Q_(i parallel 1)^(upright("LD")) / B, quad
+  Q_(i parallel 1)^(upright("LD")) &= -2 n_0 sqrt(2 / pi) V_(upright("th")) (upright(i) k_parallel T_1 / abs(k_parallel))
+$
+
+$
+  ("Normalized") = 4/3 sqrt(2/pi)
+      hat(B) hat(nabla)_parallel [
+      (hat(n)sqrt(hat(T))) / hat(B)
+      i sgn(hat(k)_parallel) tilde(T) ]
+$
+
+Let $4/3 sqrt(2/pi) = C$, $hat(a) = hat(n)sqrt(hat(T))$, $hat(S)=sgn(hat(k)_parallel)$. then
+
+$
+  ("Normalized") &= C hat(B) hat(nabla)_parallel [ i hat(a) / hat(B) hat(S) tilde(T) ] \
+  &= C hat(B) hat(a) [ i 1/hat(B) hat(nabla)_parallel hat(S) tilde(T) + i (hat(nabla)_parallel 1/hat(B) ) hat(S) tilde(T)] <- hat(nabla)_parallel a = 0 \
+  &= C hat(a) [ i hat(nabla)_parallel hat(S) tilde(T) - i ( hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) ]\
+  &= C hat(a) [ - abs(hat(k)_parallel) tilde(T) - i(hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) ] <- i hat(k)_parallel = hat(nabla)_parallel, hat(k)_parallel sgn(hat(k)_parallel) = abs(hat(k)_parallel) \
+
+  "first term" &= - C hat(a) abs(hat(k)_parallel) tilde(T) = - C hat(n) K_(parallel || sqrt(T)) tilde(T) \
+  "second term" &= - i C hat(a) (hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) = -i C hat(n) G_(sqrt(T) sgn) tilde(T)
+$
+
+표기
+
+$
+  K_(parallel|| sqrt(T)) equiv sqrt(hat(T)) abs(hat(k)_parallel) equiv "K_parallel_abs_sqrtT" \
+  G_(sqrt(T) sgn) equiv (hat(nabla)_parallel ln hat(B)) hat(S) = "G_sqrtT_sgn"
+$
+
+$
+  -> "Heat flux term" = - C hat(n) K_(parallel|| sqrt(T)) tilde(T) - i C hat(n) G_(sqrt(T) sgn) tilde(T)
+$
+
+
+행렬 표현
+
+$
+  K_(parallel|| sqrt(T) k k') = braket(k, sqrt(hat(T)) abs(hat(k)_parallel), k') \
+  G_(sqrt(T) sgn k k') = braket(k, sqrt(hat(T)) (hat(nabla)_parallel ln hat(B)) sgn(hat(k)_parallel), k')
+$
+
+
+
+==== Equilibrium profile multiplication operator $M$
 
 방정식에는 다음과 같은 항이 존재한다:
 
@@ -1028,14 +1146,14 @@ $
 $
 
 $
-  E_T equiv hat(T)(rho) equiv "Equilibrium_multiply_T" \
+  M_T equiv hat(T)(rho) equiv "multiply_T" \
 
 $
 
-Equilibrium의 E를 따왔다.
+multiplication의 M를 따왔다.
 
 $
-  E_(T k k') = braket(k, hat(T), k') = delta_(n n') delta_(m m') integral_0^1 rho dif rho W_k hat(T) W_k'
+  M_(T k k') = braket(k, hat(T), k') = delta_(n n') delta_(m m') integral_0^1 rho dif rho W_k hat(T) W_k'
 $
 
 === PDE to Matrix equation
@@ -1085,8 +1203,8 @@ $
 $
   pdv(tilde(n), macron(t)) &= 
   - Omega_(* n/T) Gamma_1 phi 
-  + K_(parallel n) tilde(V)_parallel 
-  - hat(n) tilde(V)_parallel hat(nabla)_parallel ln hat(B) 
+  - i K_(parallel n) tilde(V)_parallel 
+  + G_n tilde(V)_parallel
   - 2 Omega_(d n/T) Gamma_1 phi 
   - 2 Omega_(d 1/T) tilde(P) 
   + Omega_(* eta n/T) Gamma_2 phi 
@@ -1095,23 +1213,24 @@ $
   pdv(tilde(V)_parallel, macron(t)) &= 
   -i K_parallel Gamma_1 phi 
   - i K_(parallel 1/n) tilde(P) 
-  - Gamma_2 phi hat(nabla)_parallel ln hat(B) 
+  - G Gamma_2 phi
   - 4 Omega_d tilde(V)_parallel 
-  - 2 a_5 hat(abs(omega_d)) tilde(V)_parallel 
-  - 2i b_5 hat(omega)_d tilde(V)_parallel \
+  - 2 a_5 Omega_(d "abs") tilde(V)_parallel 
+  - 2 b_5 Omega_d tilde(V)_parallel \
 
   pdv(tilde(P)_parallel, macron(t)) &= 
   - Omega_(* n) Gamma_1 phi 
   - Omega_(* eta n) Gamma_1 phi 
-  + ["NEED TO WORK"] tilde(T)
+  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
+  + i hat(n) G_(sqrt(T) sgn) ) tilde(T)
   - 10/3 Omega_(d n) tilde(T) 
-  + 5/3 E_T pdv(tilde(n), macron(t)) \
+  + 5/3 M_T pdv(tilde(n), macron(t)) \
   &+ 5/3 Omega_(* n) Gamma_1 phi 
   + 2/3 Omega_(* n) Gamma_2 phi 
   + 2/3 Omega_(* eta n) Gamma_3 phi 
   - 4/3 Omega_(d n) Gamma_2 phi 
   - 2/3 Omega_(d n) Gamma_3 phi
-  - 2 a_"iso" hat(n) hat(abs(omega_d)) tilde(T) - 2 i b_"iso" hat(n) hat(omega)_d tilde(T)
+  - 2 a_"iso" Omega_(d "abs" n) tilde(T) - 2 b_"iso" Omega_(d n) tilde(T)
 $
 
 이 된다.
@@ -1120,7 +1239,7 @@ $
 
 $
   pdv(tilde(n), macron(t)) &= 
-  ( K_(parallel n) - hat(n)  hat(nabla)_parallel ln hat(B) ) tilde(V)_parallel
+  ( -i K_(parallel n) + G_n ) tilde(V)_parallel
 
   - 2 Omega_(d 1/T) tilde(P) 
 
@@ -1130,7 +1249,7 @@ $
   - Omega_(d n/T) (G^2-G) phi \
 
   &= 
-  ( K_(parallel n) - hat(n)  hat(nabla)_parallel ln hat(B) ) tilde(V)_parallel
+  ( -i K_(parallel n) + G_n ) tilde(V)_parallel
 
   - 2 Omega_(d 1/T) tilde(P) 
 
@@ -1140,8 +1259,8 @@ $
 
   pdv(tilde(V)_parallel, macron(t)) &= 
   ( - 4 Omega_d 
-  - 2 a_5 hat(abs(omega_d))
-  - 2i b_5 hat(omega)_d ) tilde(V)_parallel
+  - 2 a_5 Omega_(d "abs")
+  - 2 b_5 Omega_d tilde(V)_parallel
 
   - i K_(parallel 1/n) tilde(P) 
 
@@ -1153,14 +1272,15 @@ $
 
   pdv(tilde(P), macron(t)) &= 
   ( 
-    ["NEED TO WORK"] 
+  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
+  + i hat(n) G_(sqrt(T) sgn) )
   - 10/3 Omega_(d n) 
-  - 2 a_"iso" hat(n) hat(abs(omega_d))
-  - 2 i b_"iso" hat(n) hat(omega)_d
+  - 2 a_"iso" Omega_(d "abs" n)
+  - 2 b_"iso" Omega_(d n)
   )
-  (1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n))
+  tilde(T)
 
-  +5/3 E_T pdv(tilde(n), macron(t)) \
+  +5/3 M_T pdv(tilde(n), macron(t)) \
 
   &+ ( 
     2/3 Omega_(* n) Gamma_1^2 
@@ -1172,33 +1292,27 @@ $
 $
 
 $
-  ["NEED TO WORK"] = ( 
-    i 4/3 sqrt(2/pi)
-      hat(B) hat(nabla)_parallel [
-      (hat(n)sqrt(hat(T))) / hat(B)
-      sgn(k_parallel)] 
+  "Temperature term" = ( 
+  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
+  + i hat(n) G_(sqrt(T) sgn) )
   - 10/3 Omega_(d n) 
-  - 2 a_"iso" hat(n) hat(abs(omega_d)) 
-  - 2 i b_"iso" hat(n) hat(omega)_d
+  - 2 a_"iso" Omega_(d "abs" n)
+  - 2 b_"iso" Omega(d n)
   )
   (1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n)) <- tilde(T) = 1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n) \
 
   = ( 
-    i 4/3 sqrt(2/pi)
-      hat(B) hat(nabla)_parallel [
-      sqrt(hat(T)) / hat(B)
-      sgn(k_parallel)] 
-  - (10/3 + 2i b_"iso") Omega_d
-  - 2 a_"iso" hat(abs(omega_d))
+  - 4/3 sqrt(2/pi) ( K_(parallel||sqrt(T))
+  + i G_(sqrt(T) sgn) )
+  - (10/3 + 2 b_"iso") Omega_d
+  - 2 a_"iso" Omega_(d "abs")
   ) tilde(P) 
   \
-  - ( 
-    i 4/3 sqrt(2/pi)
-      hat(B) hat(nabla)_parallel [
-      hat(T) sqrt(hat(T)) / hat(B)
-      sgn(k_parallel)] 
-  - (10/3 + 2i b_"iso") Omega_(d T)
-  - 2 a_"iso" hat(T) hat(abs(omega_d)) 
+  + ( 
+  4/3 sqrt(2/pi) ( hat(T) K_(parallel||sqrt(T))
+  + i hat(T) G_(sqrt(T) sgn) )
+  + (10/3 + 2 b_"iso") Omega_(d T)
+  + 2 a_"iso" Omega_(d "abs" T) 
   ) tilde(n)
 $
 
@@ -1211,7 +1325,7 @@ $
    A_(3 1), 0, A_(3 3), A_(3 4);
    )
   vec(tilde(n), tilde(V)_parallel, tilde(P), phi) 
-  + vec(0,0,5/3 E_T pdv(tilde(n), macron(t)))
+  + vec(0,0,5/3 M_T pdv(tilde(n), macron(t)))
 $
 
 $phi$ given by gyrokinetic Poisson equation.
