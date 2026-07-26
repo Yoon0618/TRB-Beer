@@ -445,7 +445,7 @@ $
   hat(n) hat(nabla)_parallel f \
   f hat(nabla)_parallel ln hat(B) \
 
-  hat(B) hat(nabla)_parallel [ (hat(n)sqrt(hat(T)))/hat(B) sgn(k_parallel) hat(T) ] \
+  hat(B) hat(nabla)_parallel [ (hat(n)sqrt(hat(T)))/hat(B) sgn(k_parallel) tilde(T) ] \
   hat(T) pdv(tilde(n), macron(t)) \
   
 $
@@ -490,7 +490,7 @@ $
   F_(m n) (rho, t) = sum_p F(t) W_(m n p)(rho)
 $
 
-Non zonal mode, 즉 $n = m != 0$일 때는 Hermite function을 radial basis로 사용한다.
+Non zonal mode, 즉 $n != 0, m != 0$일 때는 Hermite function을 radial basis로 사용한다.
 Zonal mode는 Bessel basis를 사용한다.
 
 $
@@ -934,7 +934,7 @@ $
 
   i hat(omega)_d = i t_"ref" omega_d \
   i hat(omega)_d = underbrace(t_"ref" T_"ref"/(e B) 1/a 1/R, C_omega_d ) hat(T) ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) ) <- (B_"ref" R_"ref" = B R) \
-  C_omega_d = t_"ref" c^2 m_i/(e B_"ref") 1/a 1/R_"ref" hat(T) = t_"ref" c^2/omega 1/a^2 epsilon = c/omega 1/a epsilon = rho_* epsilon \
+  C_omega_d = t_"ref" c^2 m_i/(e B_"ref") 1/a 1/R_"ref" = t_"ref" c^2/omega 1/a^2 epsilon = c/omega 1/a epsilon = rho_* epsilon \
 
   i hat(omega)_d = rho_* epsilon hat(T) ( 1/rho cos theta pdv(, theta) + sin theta pdv(, rho) )
 
@@ -1051,7 +1051,8 @@ $
   &= H_k (rho, theta) sgn(W_k)
 $
 
-
+$W_(k') = 0$인 점에서는 $sgn(W_(k')) = 0$을 사용한다.
+이 선택은 단일 점의 적분값에는 영향을 주지 않지만, radial grid를 증가시키며 수렴 확인 필요.
 
 행렬 표현
 $
@@ -1119,7 +1120,7 @@ $
 
 $
   K_(parallel|| sqrt(T)) equiv sqrt(hat(T)) abs(hat(k)_parallel) equiv "K_parallel_abs_sqrtT" \
-  G_(sqrt(T) sgn) equiv (hat(nabla)_parallel ln hat(B)) hat(S) = "G_sqrtT_sgn"
+  G_(sqrt(T) sgn) equiv sqrt(hat(T)) (hat(nabla)_parallel ln hat(B)) hat(S) = "G_sqrtT_sgn"
 $
 
 $
