@@ -32,7 +32,7 @@ def main():
         title="K Parallel Operator Matrix",
         mode_table=indices["mode_table"],
     )
-
+    
     visualize_operator_matrix(
         operators["same_nm_operators"]["L_perp"],
         title="L Perpendicular Operator Matrix",

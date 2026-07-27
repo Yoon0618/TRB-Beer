@@ -52,7 +52,7 @@ $
   rho_i = v_(t i)/omega_i quad ("ion thermal gyroradius") \
   v_(t i) = sqrt(T_i/m_i) quad ("ion thermal velocity") \
   omega_i = (e B)/(m_i) quad ("ion cyclotron frequency") \
-  rho_i = rho_(s,"ref") sqrt(T_i/T_(i,"ref")) = rho_(s,"ref") sqrt(hat(T)_i (r)) \
+  rho_i = rho_(s,"ref") sqrt(T_i/T_(i,"ref")) 1/hat(B) = rho_(s,"ref") sqrt(hat(T)_i (r))/hat(B) \
 $
 
 평형과 섭동의 정규화 상수를 달리함으로서 비슷한 스케일($hat(f) ~ tilde(f) ~ 1$)에 있게 한다.
@@ -156,7 +156,7 @@ $
 n_(e 1) + n_0 (1 - Gamma_0) (e phi / T_0) = macron(n)_i = Gamma_1 n_(i 1) + (n_0 / T_0) Gamma_2 T_1 quad ("SI") \
 rho_* n_"ref" tilde(n)_e + n_"ref" hat(n) (1-Gamma_0) rho_* tilde(phi)/hat(T) = rho_* n_"ref" tilde(macron(n))_i = rho_* n_"ref" Gamma_1 tilde(n)_i + (n_"ref" hat(n))/(T_"ref" hat(T)) rho_* T_"ref" Gamma_2 tilde(T)
 \
-tilde(n)_e + hat(n)/hat(T) (1-Gamma_0) tilde(phi) = tilde(macron(n))_i = Gamma_1 tilde(n)_i + hat(n)/hat(T) Gamma_2 hat(T) <- "assume" Gamma_0 1/hat(T) approx 1/hat(T) Gamma_0
+tilde(n)_e + hat(n)/hat(T) (1-Gamma_0) tilde(phi) = tilde(macron(n))_i = Gamma_1 tilde(n)_i + hat(n)/hat(T) Gamma_2 tilde(T) <- "assume" Gamma_0 1/hat(T) approx 1/hat(T) Gamma_0
 $
 
 
@@ -1076,13 +1076,14 @@ $
 이때 $H$는 $pi$의 주기를 가진다(증명 필요). 
 $Delta m equiv m-m'$이 홀수일 경우 지수함수의 주기는 $pi$의 짝수배가 된다. 그러면 적분에 대한 기여가 상쇄되어 총 적분은 0이 된다(증명 필요).
 
-$
-  hat(H)_(k' m'-m) = cases(
-    0 &quad "if" m-m' = "odd number",
-    "FT of" H_(k' m-m') &quad "if" m-m' = "even number"
-  )
-$
 
+$
+  hat(H)_(k', ell) = cases(
+  0 & "if" ell " is odd",
+  "FT coefficient of " H_(k') & "if" ell " is even",
+)
+quad ell = m - m'
+$
 표기법
 
 $
@@ -1112,8 +1113,8 @@ $
   &= C hat(a) [ i hat(nabla)_parallel hat(S) tilde(T) - i ( hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) ]\
   &= C hat(a) [ - abs(hat(k)_parallel) tilde(T) - i(hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) ] <- i hat(k)_parallel = hat(nabla)_parallel, hat(k)_parallel sgn(hat(k)_parallel) = abs(hat(k)_parallel) \
 
-  "first term" &= - C hat(a) abs(hat(k)_parallel) tilde(T) = - C hat(n) K_(parallel || sqrt(T)) tilde(T) \
-  "second term" &= - i C hat(a) (hat(nabla)_parallel ln hat(B)) hat(S) tilde(T) = -i C hat(n) G_(sqrt(T) sgn) tilde(T)
+  "first term" &= - C hat(a) abs(hat(k)_parallel) tilde(T) \
+  "second term" &= - i C hat(a) (hat(nabla)_parallel ln hat(B)) hat(S) tilde(T)
 $
 
 표기
@@ -1124,7 +1125,7 @@ $
 $
 
 $
-  -> "Heat flux term" = - C hat(n) K_(parallel|| sqrt(T)) tilde(T) - i C hat(n) G_(sqrt(T) sgn) tilde(T)
+  -> "Heat flux term" = - C K_(parallel|| n sqrt(T)) tilde(T) - i C G_(n sqrt(T) sgn) tilde(T)
 $
 
 
@@ -1143,18 +1144,24 @@ $
 
 $
   hat(T) pdv(tilde(n), macron(t)) \
-  hat(F)(rho) hat(O) tilde(f)
+  hat(F)(rho) hat(O) tilde(f) \
+  tilde(T) = 1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n)
 $
 
 $
   M_T equiv hat(T)(rho) equiv "multiply_T" \
-
+  M_(1/n) equiv 1/hat(n)(rho) equiv "multiply_one_over_n" \
+  M_(T/n) equiv hat(T)(rho)/hat(n)(rho) equiv "multiply_T_over_n" \
 $
 
 multiplication의 M를 따왔다.
 
 $
   M_(T k k') = braket(k, hat(T), k') = delta_(n n') delta_(m m') integral_0^1 rho dif rho W_k hat(T) W_k'
+$
+
+$
+  tilde(T) = M_(1/n) tilde(P) - M_(T/n) tilde(n)
 $
 
 === PDE to Matrix equation
@@ -1219,11 +1226,11 @@ $
   - 2 a_5 Omega_(d "abs") tilde(V)_parallel 
   - 2 b_5 Omega_d tilde(V)_parallel \
 
-  pdv(tilde(P)_parallel, macron(t)) &= 
+  pdv(tilde(P), macron(t)) &= 
   - Omega_(* n) Gamma_1 phi 
   - Omega_(* eta n) Gamma_1 phi 
-  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
-  + i hat(n) G_(sqrt(T) sgn) ) tilde(T)
+  - 4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
+  + i G_(n sqrt(T) sgn) ) tilde(T)
   - 10/3 Omega_(d n) tilde(T) 
   + 5/3 M_T pdv(tilde(n), macron(t)) \
   &+ 5/3 Omega_(* n) Gamma_1 phi 
@@ -1246,8 +1253,8 @@ $
 
   - Omega_(* n/T) Gamma_1 phi 
   - 2 Omega_(d n/T) Gamma_1 phi 
-  + Omega_(* eta n/T) (G^2-G) phi 
-  - Omega_(d n/T) (G^2-G) phi \
+  + Omega_(* eta n/T) (Gamma_1^2-G) phi 
+  - Omega_(d n/T) (Gamma_1^2-G) phi \
 
   &= 
   ( -i K_(parallel n) + G_n ) tilde(V)_parallel
@@ -1261,20 +1268,22 @@ $
   pdv(tilde(V)_parallel, macron(t)) &= 
   ( - 4 Omega_d 
   - 2 a_5 Omega_(d "abs")
-  - 2 b_5 Omega_d tilde(V)_parallel
+  - 2 b_5 Omega_d )
+  tilde(V)_parallel
 
   - i K_(parallel 1/n) tilde(P) 
 
 
-  + ( - i K_parallel Gamma_1 - hat(nabla)_parallel ln hat(B) (Gamma_1^2-Gamma_1) ) phi 
+  + ( - i K_parallel Gamma_1 - hat(nabla)_parallel ln hat(B) (Gamma_1^2-Gamma_1) ) 
+  phi 
 
   \
 
 
   pdv(tilde(P), macron(t)) &= 
   ( 
-  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
-  + i hat(n) G_(sqrt(T) sgn) )
+  - 4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
+  + i  G_(n sqrt(T) sgn) )
   - 10/3 Omega_(d n) 
   - 2 a_"iso" Omega_(d "abs" n)
   - 2 b_"iso" Omega_(d n)
@@ -1285,8 +1294,8 @@ $
 
   &+ ( 
     2/3 Omega_(* n) Gamma_1^2 
-  + 2/3 Omega_(* eta n) (2G^3 - 3G^2 - 1/2 G) 
-  - 2/3 Omega_(d n) (2G^3 - G^2 - G) 
+  + 2/3 Omega_(* eta n) (2Gamma_1^3 - 3Gamma_1^2 - 1/2 Gamma_1) 
+  - 2/3 Omega_(d n) (2Gamma_1^3 - Gamma_1^2 - Gamma_1) 
   ) 
   phi
 
@@ -1294,27 +1303,27 @@ $
 
 $
   "Temperature term" = ( 
-  - 4/3 sqrt(2/pi) ( hat(n) K_(parallel|| sqrt(T)) 
-  + i hat(n) G_(sqrt(T) sgn) )
-  - 10/3 Omega_(d n) 
+  - 4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
+  + i G_(n sqrt(T) sgn) )
+  - (10/3 + 2 b_"iso") Omega_(d n) 
   - 2 a_"iso" Omega_(d "abs" n)
-  - 2 b_"iso" Omega(d n)
   )
-  (1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n)) <- tilde(T) = 1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n) \
+  (M_(1/n) tilde(P) - M_(T/n) tilde(n)) <- tilde(T) = 1/hat(n) tilde(P) - hat(T)/hat(n) tilde(n) \
 
-  = ( 
-  - 4/3 sqrt(2/pi) ( K_(parallel||sqrt(T))
-  + i G_(sqrt(T) sgn) )
-  - (10/3 + 2 b_"iso") Omega_d
-  - 2 a_"iso" Omega_(d "abs")
-  ) tilde(P) 
+  = (
+  - 4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
+  + i G_(n sqrt(T) sgn) )
+  - (10/3 + 2 b_"iso") Omega_(d n) 
+  - 2 a_"iso" Omega_(d "abs" n)
+  ) M_(1/n) tilde(P) 
   \
-  + ( 
-  4/3 sqrt(2/pi) ( hat(T) K_(parallel||sqrt(T))
-  + i hat(T) G_(sqrt(T) sgn) )
-  + (10/3 + 2 b_"iso") Omega_(d T)
-  + 2 a_"iso" Omega_(d "abs" T) 
-  ) tilde(n)
+  + (
+  4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
+  + i G_(n sqrt(T) sgn) )
+  + ( 10/3 + 2 b_"iso" )Omega_(d n) 
+  + 2 a_"iso" Omega_(d "abs" n)
+  )
+  M_(T/n) tilde(n)
 $
 
 
@@ -1329,11 +1338,422 @@ $
   + vec(0,0,5/3 M_T pdv(tilde(n), macron(t)))
 $
 
+$
+  5/3 M_T pdv(tilde(n), macron(t)) 
+  &= 5/3 M_T ( A_(1 2) V + A_(1 3) P + A_(1 4) phi )
+  &= 5/3 M_T vec(0, A_(1 2), A_(1 3), A_(1 4)) dot vec(tilde(n), tilde(V)_parallel, tilde(P), phi) 
+$
 $phi$ given by gyrokinetic Poisson equation.
 
 == Thomas algorithm
 
 삼중대각행렬을 $O(n)$으로 풀 수 있는 알고리즘.
+
+Gyro-average 연산자를 통해 gyro-averaged potential을 구하기 위해서는 삼중 대각 행렬을 풀어야 한다.
+
+더 정확히는, 다음을 풀어야 한다.
+Padé 근사로 정의한 gyro-average 연산자는
+
+$
+  Phi = Gamma_1 phi,
+  quad Gamma_1 = (I + b / 2)^(-1),
+  quad b = -rho_i^2 nabla_perp^2
+$
+
+이다. $Gamma_1$의 역역산자를 직접 구하지 않고 다음 선형계를 직접 푼다.
+
+$
+  A Phi = phi,
+  quad A = Gamma_1^(-1) = I + b / 2
+$
+
+
+$
+  mat(
+    Gamma_(1 1), Gamma_(1 2), Gamma_(1 3), ..., Gamma_(1 N);
+    Gamma_(2 1), Gamma_(2 2), Gamma_(2 3), ..., Gamma_(2 N);
+    dots.v, dots.v, dots.v, dots.down, dots.v,;
+    Gamma_(N 1), Gamma_(N 2), Gamma_(N 3), ..., Gamma_(N N);
+  ) vec(Phi_1, Phi_2, Phi_3, dots.v, Phi_N) = vec(phi_1, phi_2, phi_3, dots.v, phi_N) 
+$
+
+계수들을 $(n,m)$ 모드별로 묶으면 각 블록 행렬은 삼중대각행렬이 된다.
+
+$
+  
+$
+
+== Thomas algorithm
+
+Thomas algorithm은 삼중대각 선형계를 행렬의 크기에 비례하는 $O(N)$ 연산으로 푸는 알고리즘이다.
+
+Padé 근사로 정의한 gyro-average 연산자는
+
+$
+  Phi = Gamma_1 phi,
+  quad Gamma_1 = (I + b / 2)^(-1),
+  quad b = -rho_i^2 nabla_perp^2
+$
+
+이므로, $Gamma_1 = A^(-1)$을 명시적으로 구성하지 않고 다음 선형계를 직접 푼다.
+
+$
+  A Phi = phi,
+  quad A = Gamma_1^(-1) = I + b / 2
+$
+
+여기서 $I$는 항등연산자이다. 따라서 Thomas algorithm에 입력되는 행렬은 $Gamma_1$ 자체가 아니라 그 역연산자인 $A = I + b / 2$이다.
+
+$A$는 $n$과 $m$을 바꾸지 않으므로, 전체 행렬은 $(n, m)$별 블록대각행렬이다. 즉,
+
+$
+  A_(n m p, n' m' p')
+  = delta_(n n') delta_(m m') A_(p p')^(n m)
+$
+
+이며, 고정된 $(n, m)$ 블록에서는
+
+$
+  A_(p p')^(n m)
+  = delta_(p p') + 1 / 2 b_(p p')^(n m)
+$
+
+를 이용하여
+
+$
+  sum_(p') A_(p p')^(n m) Phi_(n m p') = phi_(n m p)
+$
+
+를 푼다.
+
+TRB의 Hermite 기저에서 $b$의 반경방향 부분은 $p$를 $p - 2$, $p$, $p + 2$에만 결합한다. 따라서 원래의 $p = 0, 1, 2, dots.h$ 순서에서는 행렬이 두 칸 떨어진 대각선을 가지며, 그대로는 보통 의미의 삼중대각행렬이 아니다.
+
+이를 짝수와 홀수 $p$로 분리한다. 하나의 parity $sigma = 0, 1$을 고정하고
+
+$
+  p_j = 2 (j - 1) + sigma,
+  quad j = 1, 2, dots.h, M_sigma
+$
+
+로 재배열하면, 각 $(n, m, sigma)$에 대해 독립적인 삼중대각 선형계를 얻는다. 이 블록에서
+
+$
+  x_j = Phi_(n m p_j),
+  quad s_j = phi_(n m p_j)
+$
+
+로 두고, 아래쪽 대각성분, 주대각성분, 위쪽 대각성분을 각각
+
+$
+  a_j = 1 / 2 b_(p_j, p_(j - 1))^(n m),
+  quad d_j = 1 + 1 / 2 b_(p_j, p_j)^(n m),
+  quad c_j = 1 / 2 b_(p_j, p_(j + 1))^(n m)
+$
+
+로 정의한다. 경계에서는 $a_1 = 0$, $c_(M_sigma) = 0$으로 둔다. 그러면 풀어야 할 선형계는
+
+$
+  mat(
+    d_1, c_1, 0, dots.h, 0;
+    a_2, d_2, c_2, dots.h, 0;
+    0, a_3, d_3, dots.down, dots.v;
+    dots.v, dots.down, dots.down, d_(M_sigma - 1), c_(M_sigma - 1);
+    0, dots.h, 0, a_(M_sigma), d_(M_sigma)
+  )
+  vec(
+    x_1,
+    x_2,
+    x_3,
+    dots.v,
+    x_(M_sigma)
+  )
+  =
+  vec(
+    s_1,
+    s_2,
+    s_3,
+    dots.v,
+    s_(M_sigma)
+  )
+$
+
+이 된다.
+
+Thomas algorithm은 먼저 전진 소거를 수행한다. 보조 변수 $beta_j$, $g_j$, $y_j$를 도입하여
+
+$
+  beta_1 = d_1,
+  quad y_1 = s_1 / beta_1
+$
+
+로 시작하고, $j = 2, 3, dots.h, M_sigma$에 대해
+
+$
+  g_j = c_(j - 1) / beta_(j - 1),
+  quad beta_j = d_j - a_j g_j,
+  quad y_j = (s_j - a_j y_(j - 1)) / beta_j
+$
+
+를 순서대로 계산한다.
+
+그다음 후진 대입을 수행한다. 먼저
+
+$
+  x_(M_sigma) = y_(M_sigma)
+$
+
+로 두고, $j = M_sigma - 1$부터 $j = 1$까지 역순으로
+
+$
+  x_j = y_j - g_(j + 1) x_(j + 1)
+$
+
+를 계산한다. 마지막으로 짝수와 홀수 블록의 해를 원래 $p = 0, 1, 2, dots.h$ 순서로 다시 배치하면 gyro-averaged potential의 계수 $Phi_(n m p)$를 얻는다.
+
+한 $(n, m)$ 블록의 전체 radial basis 수를 $N_p$라 하면, 두 parity 블록을 모두 푸는 계산량과 추가 저장공간은 $O(N_p)$이다. 또한 평형과 기저가 고정되어 행렬 $A$가 변하지 않고 우변 $phi$만 바뀌는 경우에는 $beta_j$와 $g_j$를 한 번 계산하여 재사용할 수 있다.
+
+TRB의 `invtridiag` 루틴은 이름과 달리 역행렬을 명시적으로 만들지 않는다. 위의 전진 소거와 후진 대입으로 $A x = s$를 직접 푼다. 계산 과정에서는 모든 $beta_j$가 0이 아니어야 하며, 어떤 $beta_j$가 0에 매우 가까우면 pivoting을 포함한 다른 선형계 풀이가 필요하다.
+
+위의 짝수·홀수 분리는 resonant helical mode에 사용하는 Hermite 기저에 해당한다. 반경방향 Bessel 기저에서는 $b$가 대각행렬이므로 각 계수를 해당 주대각성분으로 나누면 되고, Thomas algorithm이 필요하지 않다.
+
+$A = I + b / 2$라 두고, $p = 0, 1, dots.h, N_p - 1$로 둔다.
+
+전체 모드 지수를 $k = (n, m, p)$로 쓰면 선형계의 원소별 표현은
+
+$
+  sum_(n') sum_(m') sum_(p')
+  A_(n m p, n' m' p') Phi_(n' m' p')
+  = phi_(n m p)
+$
+
+이다. $A$는 $n$과 $m$을 바꾸지 않으므로,
+
+$
+  A_(n m p, n' m' p')
+  = delta_(n n') delta_(m m') A_(p p')^(n m),
+  quad
+  A_(p p')^(n m)
+  = delta_(p p') + 1 / 2 b_(p p')^(n m)
+$
+
+로 쓸 수 있다.
+
+Hermite 기저에서 $b$는 같은 $(n,m)$ 블록 안의
+$p - 2$, $p$, $p + 2$만 결합한다. 다음과 같이 세 대각성분을 정의하자.
+
+$
+  ell_p^(n m) &= 1 / 2 b_(p, p - 2)^(n m), \
+  d_p^(n m) &= 1 + 1 / 2 b_(p p)^(n m), \
+  u_p^(n m) &= 1 / 2 b_(p, p + 2)^(n m).
+$
+
+그러면
+
+$
+  A_(p p')^(n m)
+  = ell_p^(n m) delta_(p', p - 2)
+  + d_p^(n m) delta_(p' p)
+  + u_p^(n m) delta_(p', p + 2)
+$
+
+이고, 각 $p$에 대한 방정식은
+
+$
+  ell_p^(n m) Phi_(n m (p - 2))
+  + d_p^(n m) Phi_(n m p)
+  + u_p^(n m) Phi_(n m (p + 2))
+  = phi_(n m p)
+$
+
+가 된다. 존재하지 않는 $p - 2$ 또는 $p + 2$ 모드에 대응하는 항은
+첫 행과 마지막 행에서 생략한다.
+
+이하 하나의 $(n,m)$ 블록 안에서는 위첨자 $(n,m)$를 생략한다.
+자연스러운 $p = 0, 1, 2, dots.h$ 순서에서 위 선형계는
+
+$
+  mat(
+    d_0, 0, u_0, 0, 0, 0, dots.h;
+    0, d_1, 0, u_1, 0, 0, dots.h;
+    ell_2, 0, d_2, 0, u_2, 0, dots.h;
+    0, ell_3, 0, d_3, 0, u_3, dots.h;
+    0, 0, ell_4, 0, d_4, 0, dots.down;
+    0, 0, 0, ell_5, 0, d_5, dots.down;
+    dots.v, dots.v, dots.v, dots.v, dots.down, dots.down, dots.down
+  )
+  vec(
+    Phi_(n m 0),
+    Phi_(n m 1),
+    Phi_(n m 2),
+    Phi_(n m 3),
+    Phi_(n m 4),
+    Phi_(n m 5),
+    dots.v
+  )
+  =
+  vec(
+    phi_(n m 0),
+    phi_(n m 1),
+    phi_(n m 2),
+    phi_(n m 3),
+    phi_(n m 4),
+    phi_(n m 5),
+    dots.v
+  )
+$
+
+와 같다. 즉, 원래 $p$ 순서에서는 주대각선과 두 칸 떨어진
+위·아래 대각선만 0이 아니다.
+
+서로 다른 $(n,m)$ 모드들을
+$(n_1,m_1), (n_2,m_2), dots.h, (n_J,m_J)$라 하자.
+각 $(n_i,m_i)$ 블록의 계수벡터를
+
+$
+  Phi^(n_i m_i)
+  = vec(
+    Phi_(n_i m_i 0),
+    Phi_(n_i m_i 1),
+    Phi_(n_i m_i 2),
+    dots.v
+  ),
+  quad
+  phi^(n_i m_i)
+  = vec(
+    phi_(n_i m_i 0),
+    phi_(n_i m_i 1),
+    phi_(n_i m_i 2),
+    dots.v
+  )
+$
+
+로 정의하면 전체 선형계는
+
+$
+  mat(
+    A^(n_1 m_1), 0, dots.h, 0;
+    0, A^(n_2 m_2), dots.h, 0;
+    dots.v, dots.v, dots.down, dots.v;
+    0, 0, dots.h, A^(n_J m_J)
+  )
+  vec(
+    Phi^(n_1 m_1),
+    Phi^(n_2 m_2),
+    dots.v,
+    Phi^(n_J m_J)
+  )
+  =
+  vec(
+    phi^(n_1 m_1),
+    phi^(n_2 m_2),
+    dots.v,
+    phi^(n_J m_J)
+  )
+$
+
+가 된다. 따라서 각 $(n,m)$ 블록은 서로 독립적으로
+
+$
+  (I + b / 2)^(n_1 m_1) Phi^(n_1 m_1)
+  &= phi^(n_1 m_1), \
+  (I + b / 2)^(n_2 m_2) Phi^(n_2 m_2)
+  &= phi^(n_2 m_2), \
+  &dots.v \
+  (I + b / 2)^(n_J m_J) Phi^(n_J m_J)
+  &= phi^(n_J m_J)
+$
+
+을 만족한다.
+
+이제 하나의 $(n,m)$ 블록에서 $p$를 짝수와 홀수로 나눈다.
+
+$
+  Phi_"even"^(n m)
+  = vec(
+    Phi_(n m 0),
+    Phi_(n m 2),
+    Phi_(n m 4),
+    dots.v
+  ),
+  quad
+  Phi_"odd"^(n m)
+  = vec(
+    Phi_(n m 1),
+    Phi_(n m 3),
+    Phi_(n m 5),
+    dots.v
+  )
+$
+
+로 정의하고, $phi_"even"^(n m)$과 $phi_"odd"^(n m)$도 같은 방식으로
+정의한다. 즉, 원래 계수벡터의 순서를
+
+$
+  Phi^(n m)
+  ->
+  vec(
+    Phi_"even"^(n m),
+    Phi_"odd"^(n m)
+  )
+$
+
+로 재배열한다.
+
+$p$가 $p - 2$와 $p + 2$에만 결합하므로 짝수 $p$는 짝수 $p$와만,
+홀수 $p$는 홀수 $p$와만 결합한다. 따라서 재배열된 선형계는
+
+$
+  mat(
+    A_"even"^(n m), 0;
+    0, A_"odd"^(n m)
+  )
+  vec(
+    Phi_"even"^(n m),
+    Phi_"odd"^(n m)
+  )
+  =
+  vec(
+    phi_"even"^(n m),
+    phi_"odd"^(n m)
+  )
+$
+
+가 된다. 두 parity 블록은 각각
+
+$
+  A_"even"^(n m)
+  = mat(
+    d_0, u_0, 0, dots.h;
+    ell_2, d_2, u_2, dots.h;
+    0, ell_4, d_4, dots.down;
+    dots.v, dots.down, dots.down, dots.down
+  ),
+  quad
+  A_"odd"^(n m)
+  = mat(
+    d_1, u_1, 0, dots.h;
+    ell_3, d_3, u_3, dots.h;
+    0, ell_5, d_5, dots.down;
+    dots.v, dots.down, dots.down, dots.down
+  )
+$
+
+와 같은 삼중대각행렬이다.
+
+원소별로도 짝수와 홀수 방정식은 각각
+
+$
+  ell_(2 j) Phi_(n m (2 j - 2))
+  + d_(2 j) Phi_(n m (2 j))
+  + u_(2 j) Phi_(n m (2 j + 2))
+  &= phi_(n m (2 j)), \
+  ell_(2 j + 1) Phi_(n m (2 j - 1))
+  + d_(2 j + 1) Phi_(n m (2 j + 1))
+  + u_(2 j + 1) Phi_(n m (2 j + 3))
+  &= phi_(n m (2 j + 1))
+$
+
+로 분리된다. 첫 행과 마지막 행에서는 범위를 벗어나는 항을 생략한다.
 
 == Time evolution of coefficient vector
 
