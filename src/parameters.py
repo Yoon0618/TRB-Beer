@@ -24,7 +24,7 @@ class Parameters():
 
     # --------------------------------------------------------------------
     # Physics parameters
-    rhos0 : float # normalized? Larmor radius
+    rho_star : float # normalized reference Larmor radius
     kyrhoi_cut : float
     hermite_width : float # Hermite 기저 함수 폭 스케일
     w_0 : float = field(init=False) # Hermite 기저 함수 기본폭 w_0 = hermite_width * rhos0
