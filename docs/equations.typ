@@ -83,7 +83,7 @@ $
 단, $V_(parallel 0) = phi_0 = 0$, $V_parallel = V_(parallel 1)$, $phi = phi_1$이다. 
 
 $n$은 ion guiding center density, $V_parallel$은 이온 평행 속력, $P$는 이온 압력, $T$는 ion 온도, $Phi$는 gyro-averaged potential, $phi$는 potential, 이다.
-$m_i$는 이온 질량이다. $rho_i$는 $a rho_*$이다.
+$m_i$는 이온 질량이다. $rho_i$는 Lamor radius이다.
 
 
 $nu_j$는 토로이달 닫음 계수이다. Beer-Hammett model은 gyrokinetic 결과와 맞추기 위한 계수들을 도입하는데, 논문에 값이 주어져 있다.
@@ -595,6 +595,20 @@ $
 
 로 써진다.
 
+평형 프로파일 $hat(F)$이 $hat(k)$ 앞에 곱해진 경우, 연산자는 적분을 통해 얻거나 국소 근사를 통해 얻는다.
+
+적분:
+
+$
+  (hat(F)(rho) hat(k)_parallel)_(k k') = braket(k, hat(F) hat(k)_parallel, k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) braket(W_(p-1), hat(F), W_p') + sqrt((p+1)/2) braket(W_(p+1), hat(F), W_p') ]
+$
+
+국소 근사:
+$
+  
+$
+
+
 - $abs(hat(k)_parallel)$
 
 한편 $abs(hat(k)_parallel)$ 연산자는 언뜻 보았을 때는
@@ -653,8 +667,17 @@ $
 
 $
   sin theta = -i (e^(i theta) - e^(-i theta))/2 \
-  sin theta phi_k = -i/2 [ phi_(m+1,n,p) - phi_(m-1,n,p) ] \
+  (sin theta) phi_k = -i/2 [ phi_(m+1,n,p) - phi_(m-1,n,p) ] \
 $
+
+따라서 $hat(nabla)_parallel ln hat(B)$ 연산자를 쓰면
+
+$
+  (hat(nabla)_parallel ln hat(B))_(k k') = - i/2 epsilon^2 delta_(n n') [ braket(W_(m+1,n,p), rho/q, W_(m',n',p')) - braket(W_(m-1,n,p), rho/q, W_(m',n',p') ) ]
+$
+
+dense?
+
 
 최종적인 식은
 
@@ -677,6 +700,8 @@ $
 $
   K_parallel equiv -i hat(nabla)_parallel equiv "k_parallel" \
   K_(parallel n) equiv -i hat(n) hat(nabla)_parallel equiv "k_parallel_n" \
+  "k abs" equiv ["작업 필요"] equiv "k_abs" \
+
   G equiv hat(nabla)_parallel ln hat(B) = epsilon^2 rho/q sin theta equiv "G" \  
   G_n equiv hat(n) hat(nabla)_parallel ln hat(B) equiv "G_n" \  
 $
@@ -734,10 +759,10 @@ $
 $
   Gamma_1 = 1/(1+b/2) \
   b = - rho_i^2 nabla_perp^2 \
-  b = - rho_i^2 nabla_perp^2 = - (rho_(s,"ref")^2 hat(T)_i (r) ) (1/rho_(s,"ref")^2 tilde(nabla)_perp^2) = - hat(T)_i (r) tilde(nabla)_perp^2 \
+  b = - rho_i^2 nabla_perp^2 = - rho_(s,"ref")^2 hat(T)_i /hat(B)^2 (1/rho_(s,"ref")^2 tilde(nabla)_perp^2) = - hat(T)_i/hat(B)^2 tilde(nabla)_perp^2 \
 $
 
-Hermite 기저는 $rho approx rho_(m n)$에 국소화 되므로, $hat(T)_i (r) approx hat(T)_i (rho_(m n))$로 근사할 수 있다. 그러면 $b$ 연산자 또한 삼중대각화된다.
+Hermite 기저는 $rho approx rho_(m n)$에 국소화 되므로, $hat(T)_i (r) approx hat(T)_i (rho_(m n))$로 근사할 수 있다. 여기에 $hat(B) approx 1$로 근사하면 $b$ 연산자 또한 삼중대각화된다.
 
 $
   b_(k k') = braket(k, b, k') = - hat(T)_i (rho_(m n)) tilde(nabla)^2_(perp k k') \
@@ -1149,9 +1174,9 @@ $
 $
 
 $
-  M_T equiv hat(T)(rho) equiv "multiply_T" \
-  M_(1/n) equiv 1/hat(n)(rho) equiv "multiply_one_over_n" \
-  M_(T/n) equiv hat(T)(rho)/hat(n)(rho) equiv "multiply_T_over_n" \
+  M_T equiv hat(T)(rho) equiv "M_T" \
+  M_(1/n) equiv 1/hat(n)(rho) equiv "M_one_over_n" \
+  M_(T/n) equiv hat(T)(rho)/hat(n)(rho) equiv "M_T_over_n" \
 $
 
 multiplication의 M를 따왔다.
@@ -1253,8 +1278,8 @@ $
 
   - Omega_(* n/T) Gamma_1 phi 
   - 2 Omega_(d n/T) Gamma_1 phi 
-  + Omega_(* eta n/T) (Gamma_1^2-G) phi 
-  - Omega_(d n/T) (Gamma_1^2-G) phi \
+  + Omega_(* eta n/T) (Gamma_1^2-Gamma_1) phi 
+  - Omega_(d n/T) (Gamma_1^2-Gamma_1) phi \
 
   &= 
   ( -i K_(parallel n) + G_n ) tilde(V)_parallel
@@ -1273,8 +1298,7 @@ $
 
   - i K_(parallel 1/n) tilde(P) 
 
-
-  + ( - i K_parallel Gamma_1 - hat(nabla)_parallel ln hat(B) (Gamma_1^2-Gamma_1) ) 
+  + ( - i K_parallel Gamma_1 - G (Gamma_1^2-Gamma_1) ) 
   phi 
 
   \
