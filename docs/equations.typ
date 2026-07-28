@@ -498,6 +498,10 @@ $
 $
 where $x = (rho - rho_(m n))/w_(m n), quad q(rho_(m n)) = m/n, quad nu_p = 2^(p/2) Gamma(p+1)^(1/2) pi^(1/4)$
 
+- Recurrence relation
+
+
+
 === Basis representation of operators
 
 각 항들이 이제 다음 연산자들과의 조합으로 표현되므로, Hermite 기저에서 연산자 표현을 정리하자.
@@ -670,21 +674,23 @@ $
   (sin theta) phi_k = -i/2 [ phi_(m+1,n,p) - phi_(m-1,n,p) ] \
 $
 
-따라서 $hat(nabla)_parallel ln hat(B)$ 연산자를 쓰면
+따라서 $G = hat(nabla)_parallel ln hat(B)$ 연산자를 쓰면
 
 $
-  (hat(nabla)_parallel ln hat(B))_(k k') = - i/2 epsilon^2 delta_(n n') [ braket(W_(m+1,n,p), rho/q, W_(m',n',p')) - braket(W_(m-1,n,p), rho/q, W_(m',n',p') ) ]
+  G_(k k') = epsilon^2 braket(k, rho/q sin theta, k') \
+  = -i/2 epsilon^2 [ braket(k, rho/q e^(i theta), k') - braket(k, rho/q e^(-i theta), k') ] \
+  = -i/2 epsilon^2 delta_(n n') [ integral_0^1 rho d rho W_k (rho) rho/q(rho) W_k (rho) 1/(2pi) integral_0^(2pi) d theta e^(i (m'+1-m)theta ) - integral_0^1 rho d rho W_k (rho) rho/q(rho) W_k (rho) 1/(2pi) integral_0^(2pi) d theta e^(i (m'-1-m)theta )] \
+
+  = -i/2 epsilon^2 delta_(n n') [ delta_(m,m'+1) braket(W_k, rho/q(rho), W_k') - delta_(m,m'-1) braket(W_k, rho/q(rho), W_k') ] \
 $
 
-dense?
-
-
-최종적인 식은
+결론적으로, 문제의 항을 정의된 연산자들로 표현하면
 
 $
-  hat(B) hat(nabla)_parallel f/hat(B) = hat(nabla)_parallel f - epsilon^2 rho/q(rho) sin (theta) f
+  hat(B) hat(nabla)_parallel f/hat(B) = hat(nabla)_parallel f - G f
 $
 
+이다.
 
 실제 방정식에 등장하는 $hat(nabla)_parallel$ 관련 항들은 다음과 같다:
 
