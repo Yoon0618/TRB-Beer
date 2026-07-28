@@ -57,6 +57,6 @@ class Parameters():
 
     def __post_init__(self):
         self.dr = 1/self.r_num # 분모에 -1을 해줘야 하나?
-        self.w_mn = self.hermite_width * self.rhos0
-        self.eps = 1/self.A
+        self.w_0 = self.hermite_width * self.rho_star
+        self.eps = 1/self.R_hat
 
