@@ -92,12 +92,13 @@ def build_p_operators(param, indices, profiles, basis):
     index_of_mode = indices["index_of_mode"]
     rho_index_of_mode = indices["rho_index_of_mode"]
     N_k = indices["N_k"]
-    rdrs = basis["rdrs"]
-    drs = basis["drs"]
+    w_of_mode = indices["w_of_mode"]
 
     # 기저함수 가져오기
     W = basis["W"]
-
+    rdrs = basis["rdrs"]
+    drs = basis["drs"]
+    
     # 프로파일 가져오기
     rs = profiles["rs"]
     q_profile = profiles["q_profile"]
@@ -112,22 +113,22 @@ def build_p_operators(param, indices, profiles, basis):
     sqrtT = np.sqrt(T)
 
     # 연산자 초기화
-    K_parallel = np.zeros((N_k, N_k))
-    k_parallel_n = np.zeros((N_k, N_k))
-    k_parallel_one_over_n = np.zeros((N_k, N_k))
-    k_parallel_abs_n_sqrtT = np.zeros((N_k, N_k))
-    omega_star_n = np.zeros((N_k, N_k))
-    omega_star_n_over_T = np.zeros((N_k, N_k))
-    omega_star_eta_n_over_T = np.zeros((N_k, N_k))
-
+    K = np.zeros((N_k, N_k))
+    K_n = np.zeros((N_k, N_k))
+    K_one_over_n = np.zeros((N_k, N_k))
+    absK_n_sqrtT = np.zeros((N_k, N_k))
+    Omega_star_n = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_star_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_star_eta_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
 
     for i, (n1, m1, p1) in enumerate(mode_table):
         q_mn = q_of_mode[n1, m1]
         dqdr_mn = dqdr_of_mode[n1, m1]
-        omega_star_coef = 1j*m1*param.rho_star
-        kappa_mn = param.epsilon * m1 / q_mn**2 * dqdr_mn
+        w_mn = w_of_mode[n1, m1]
+        Omega_star_coef = 1j*m1*param.rho_star
+        kappa_mn = param.eps * m1 * w_mn / q_mn**2 * dqdr_mn
         k_mn = m1/q_mn-n1
-        k_abs_mn = np.abs(k_mn)
+        k_abs_mn = np.abs( m1/q_profile - n1)
         if k_mn > 0:
             sign_k_mn = 1
         elif k_mn < 0:
@@ -143,27 +144,27 @@ def build_p_operators(param, indices, profiles, basis):
 
             # K_parallel
             if p1-1 == p2:
-                K_parallel[i, j] += - kappa_mn * np.sqrt(p1)
+                K[i, j] += - kappa_mn * np.sqrt(p1/2)
             elif p1+1 == p2:
-                K_parallel[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
+                K[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
 
             # k_parallel_n, k_parallel_one_over_n
             i_p_minus = index_of_mode[n1,m1,p1-1] # int. p-1 모드가 있으면 그 인덱스를 반환. 없으면 -1
             i_p_plus = index_of_mode[n1,m1,p1+1] # 동일
             if i_p_minus != -1:
-                k_parallel_n[i, j] += - kappa_mn * np.sqrt(p1) * np.sum(rdrs*W[i_p_minus]*W[j]*n)
-                k_parallel_one_over_n[i, j] += - kappa_mn * np.sqrt(p1) * np.sum(rdrs*W[i_p_minus]*W[j]*1/n)
-            elif i_p_plus != -1:
-                k_parallel_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * np.sum(rdrs*W[i_p_plus]*W[j]*n)
-                k_parallel_one_over_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * np.sum(rdrs*W[i_p_plus]*W[j]*1/n)
+                K_n[i, j] += - kappa_mn * np.sqrt(p1) * np.sum(rdrs*W[i_p_minus]*W[j]*n)
+                K_one_over_n[i, j] += - kappa_mn * np.sqrt(p1) * np.sum(rdrs*W[i_p_minus]*W[j]*1/n)
+            if i_p_plus != -1:
+                K_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * np.sum(rdrs*W[i_p_plus]*W[j]*n)
+                K_one_over_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * np.sum(rdrs*W[i_p_plus]*W[j]*1/n)
 
             # k_parallel_abs_n_sqrtT 
-            k_parallel_abs_n_sqrtT[i, j] = - kappa_mn * np.sum(rdrs_Wi_Wj*k_abs_mn*n*sqrtT)
+            absK_n_sqrtT[i, j] = - * np.sum(rdrs_Wi_Wj*k_abs_mn*n*sqrtT)
 
             # omega_star
-            omega_star_n[i, j] = omega_star_coef * np.sum(drs_Wi_Wj*T*dndr)
-            omega_star_n_over_T[i, j] = omega_star_coef * np.sum(drs_Wi_Wj*dndr)
-            omega_star_eta_n_over_T[i, j] = omega_star_coef * np.sum(drs_Wi_Wj*n*grad_ln_T)
+            Omega_star_n[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*T*dndr)
+            Omega_star_n_over_T[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*dndr)
+            Omega_star_eta_n_over_T[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*n*grad_ln_T)
 
     return {
         
@@ -193,7 +194,7 @@ def build_Gamma_operator(param, profiles, indices,):
         rho_mn = rho_of_mode[n1, m1]
         w_mn = w_of_mode[n1, m1]
         T_mn = T[rho_index_of_mode[n1,m1]]
-        L_coef = param.rho_star / w_of_mode[n1, m1]
+        L_coef = param.rho_star**2 / w_of_mode[n1, m1]**2
         for j_offset, p2 in enumerate(range(param.p)):
             j = i + j_offset
 
@@ -232,13 +233,13 @@ def build_m_operators(param, profiles, indices, basis):
     drs = basis["drs"]
 
     # 연산자 초기화
-    Omega_d_one_over_T = np.zeros((N_k, N_k))
-    Omega_d_n_over_T = np.zeros((N_k, N_k))
-    Omega_d = np.zeros((N_k, N_k))
-    Omega_d_n = np.zeros((N_k, N_k))
-    G_n = np.zeros((N_k, N_k))
-    G_n_sqrtT = np.zeros((N_k, N_k))
-    G_n_sqrtT_sgn = np.zeros((N_k, N_k))
+    Omega_d_one_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_d_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_d = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_d_n = np.zeros((N_k, N_k), dtype=np.complex128)
+    G_n = np.zeros((N_k, N_k), dtype=np.complex128)
+    G_n_sqrtT = np.zeros((N_k, N_k), dtype=np.complex128)
+    G_n_sqrtT_sgn = np.zeros((N_k, N_k), dtype=np.complex128)
 
 
     for n에_해당하는_인덱스들 in enumerate(각_n블록별_인덱스_묵음):
@@ -286,9 +287,9 @@ def build_M_operators(indices, param, profiles, basis):
             j = i + j_offset
 
             rdrs_Wi_Wk = rdrs * W[i] * W[j] 
-            M_T[i, j] = rdrs_Wi_Wk * T
-            M_one_over_n = rdrs_Wi_Wk * 1/n
-            M_T_over_n = rdrs_Wi_Wk * T/n
+            M_T[i, j] = np.sum(rdrs_Wi_Wk * T)
+            M_one_over_n[i, j] = np.sum(rdrs_Wi_Wk * 1/n)
+            M_T_over_n[i, j] = np.sum(rdrs_Wi_Wk * T/n)
 
     return {
         "M_T": M_T,
