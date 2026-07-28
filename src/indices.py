@@ -39,7 +39,7 @@ ps = {0, 1, ..., Np}
 
 import numpy as np
 
-def find_rho_mn(q_mn, q_profile, rs):
+def find_rho_of_mode(q_mn, q_profile):
     '''
     q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
 
@@ -48,13 +48,28 @@ def find_rho_mn(q_mn, q_profile, rs):
     '''
 
     rho_mn_index = int(np.argmin(np.abs(q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
-    rho_mn = rs[rho_mn_index]
     return rho_mn_index
 
-def build_indices(param, profiles):
-    kyrhoi_cut = param.kyrhoi_cut
+def mode_is_allowed(test_n, test_m, param, profiles):
     q_profile = profiles["q_profile"]
     q_min, q_max = np.min(q_profile), np.max(q_profile)
+
+    
+    # 모드의 q값이 가능한 값인지 확인
+    q_test = test_m/test_n
+    if q_test < q_min or q_test > q_max:
+        return False
+
+    # 모드가 kyrhoi 조건을 만족하는지 확인한다.
+    rho_test = find_rho_of_mode(q_test, q_profile)
+    if test_m/rho_test * param.rho_star > param.kyrhoi_cut:
+        return False
+
+    # 모든 조건을 만족하면 True 반환
+    return True
+
+def build_indices(param, profiles):
+    q_profile = profiles["q_profile"]
     rs = profiles["rs"]
     dqdr_profile = profiles["dqdr_profile"]
 
@@ -66,12 +81,18 @@ def build_indices(param, profiles):
     RHO_HIGH = 1 - 4/7 * param.p * param.w_0
 
     mode_table = [] # shape (K, 3) int ndarray, = [(n1, m1, p1), (n1, m1, p2), (n1, m2, p1) ..., (N, M, P)]
-    index_of_mode = np.full((len(ns), len(ms), len(ps)), -1, dtype=int) # shape (N_n, N_m, N_p) int ndarray, 
+    index_of_mode = np.full(
+        (param.n_end + 1, param.m + 1, param.p),
+        -1,
+        dtype=int,
+    )
+    
+    # n_block_indices = [] # [ (110 111 112 120 121 122 ...), (210 211 212 ...), ...] shape (N_n)
+    # nm_block_indices = [] # [ (110 111 112 ...), (120 121 122 ...), ...] shape (N_n, N_m) list of list of int, where k_ij is the index of the basis function with n_i and m_j.
+    n_block_slices: dict[int, slice] = {}
+    nm_block_slices: dict[tuple[int, int], slice] = {}
 
-    n_block_indices = [] # [ (110 111 112 120 121 122 ...), (210 211 212 ...), ...] shape (N_n)
-    nm_block_indices = [] # [ (110 111 112 ...), (120 121 122 ...), ...] shape (N_n, N_m) list of list of int, where k_ij is the index of the basis function with n_i and m_j.
-
-    rho_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
+    rho_index_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=int)
     rho_of_mode = np.full((param.n_end + 1, param.m + 1), -1.0, dtype=float) 
 
     # q_index_of_mode = np.full((len(ns), len(ms)), -1, dtype=int) 
@@ -83,45 +104,51 @@ def build_indices(param, profiles):
     counter = 0
 
     for n in ns:
+        n_start = len(mode_table)
+
         for m in ms:
-            q_mn = m/n
-
-            # q_mn이 q_profile 범위 안에 있는지 확인한다.
-            if q_mn < q_min or q_mn > q_max:
+            if not mode_is_allowed(n, m, param, profiles):
                 continue
-            
-            # 모드의 반경 위치를 기록한다.
-            rho_mn_index = find_rho_mn(q_mn, q_profile, rs)
-            rho_mn = rs[rho_mn_index]
 
-            # 모드가 kyrhoi 조건을 만족하는지 확인한다.
-            if m/rho_mn * param.rhos0 > kyrhoi_cut:
-                continue
+            nm_start = len(mode_table)
+
+            # # 모드의 반경 위치를 기록한다.
+            # rho_mn_index = find_rho_of_mode(q_mn, q_profile, rs)
+            # rho_mn = rs[rho_mn_index]
             
-            # 가장자리 근처의 모드는 폭을 조정해준다.
-            if rho_mn < RHO_LOW:
-                w_mn = 7/5 * rho_mn / param.p
-            elif rho_mn > RHO_HIGH:
-                w_mn = 7/4 * (1-rho_mn)/param.p
-            else:
-                w_mn = param.w_0
+            # # 가장자리 근처의 모드는 폭을 조정해준다.
+            # if rho_mn < RHO_LOW:
+            #     w_mn = 7/5 * rho_mn / param.p
+            # elif rho_mn > RHO_HIGH:
+            #     w_mn = 7/4 * (1-rho_mn)/param.p
+            # else:
+            #     w_mn = param.w_0
             
             # 모든 조건을 만족한 (n, m) 모드만 생성한다.
             for p in ps:
+                k = len(mode_table)
                 mode_table.append((n, m, p))
-                index_of_mode[ns.index(n), ms.index(m), ps.index(p)] = counter
-                
-                counter += 1
+                index_of_mode[n, m, p] = k
+
+            nm_block_slices[(n,m)] = slice(
+                nm_start, len(mode_table)
+            )
+
             
-            rho_index_of_mode[n, m] = rho_mn_index
-            rho_of_mode[n, m] = rho_mn
-            # q_index_of_mode[n, m] = q_mn_index
-            q_of_mode[n, m] = q_mn
-            dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
-            w_of_mode[n, m] = w_mn
+            # rho_index_of_mode[n, m] = rho_mn_index
+            # rho_of_mode[n, m] = rho_mn
+            # # q_index_of_mode[n, m] = q_mn_index
+            # q_of_mode[n, m] = q_mn
+            # dqdr_of_mode[n, m] = dqdr_profile[rho_mn_index]
+            # w_of_mode[n, m] = w_mn
+
+        if len(mode_table) > n_start: # 이 n에 대해 m,p-모드가 추가되었을 때만 저장
+            n_block_slices[n] = slice(
+                n_start, len(mode_table)
+            )
 
     # 추가적인 데이터 생성
-    N_k = len(mode_table)
+    N_k = len(mode_table) # 총 모드 개수
 
 
     return {
