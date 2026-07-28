@@ -64,7 +64,8 @@ def build_basis(param, profiles, indices):
 
         xs = (rs - rho_mn) / w_mn
         raw_W = 1/np.sqrt(rs) * sp.eval_hermite(p, xs) * np.exp(-xs**2 / 2)
-        norm = np.sqrt(np.trapz(raw_W**2, integral_vars["rdrs"]))
+        norm2 = np.sum(integral_vars["rdrs"] * raw_W**2)
+        norm = np.sqrt(norm2)
         W[k, :] = raw_W / norm
     
     for k, (n, m, p) in enumerate(mode_table):
