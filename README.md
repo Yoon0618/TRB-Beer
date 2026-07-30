@@ -1,1 +1,1 @@
-Empty, yet
+Solve Beer-Hammett model using spectral methods in Python.
