@@ -107,11 +107,13 @@ def build_equilibrium_profiles(rs, param):
 def build_profiles(param):
 
     rs = np.linspace(param.dr, 1.0, param.r_num)
+    thetas = np.linspace(0, 2*np.pi, param.theta_num, endpoint=False)
     q_profile_dict = build_q_profile(rs, param)
     equilibrium_profiles_dict = build_equilibrium_profiles(rs, param)
     
     return {
         "rs": rs,
+        "thetas": thetas,
         **q_profile_dict,
         **equilibrium_profiles_dict,
     }

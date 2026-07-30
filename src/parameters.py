@@ -21,6 +21,7 @@ class Parameters():
     r_end : float
     r_num : int
     dr : float = field(init=False)
+    theta_num : int
 
     # --------------------------------------------------------------------
     # Physics parameters
