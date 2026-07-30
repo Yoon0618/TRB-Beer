@@ -45,22 +45,17 @@ def build_basis(param, profiles, indices):
 
     # indices data load
     mode_table = indices["mode_table"]
-    index_of_mode = indices["index_of_mode"]
-    N_k = indices["N_k"]
-    rho_of_mode = indices["rho_of_mode"]
-    q_of_mode = indices["q_of_mode"]
-    dqdr_of_mode = indices["dqdr_of_mode"]
-    w_of_mode = indices["w_of_mode"]
 
     integral_vars = _build_integral_grid(param, profiles)
 
-    # 
-    W = np.empty((N_k, len(rs)))
+    # 초기화
+    W = np.empty((indices["N_k"], len(rs)))
     dWdr = np.empty_like(W)
 
     for k, (n, m, p) in enumerate(mode_table):
-        rho_mn = rho_of_mode[n, m]
-        w_mn = w_of_mode[n, m]
+        info = indices["surface_info"][(n, m)]
+        rho_mn = info.rho
+        w_mn = info.width
 
         xs = (rs - rho_mn) / w_mn
         raw_W = 1/np.sqrt(rs) * sp.eval_hermite(p, xs) * np.exp(-xs**2 / 2)
@@ -69,8 +64,9 @@ def build_basis(param, profiles, indices):
         W[k, :] = raw_W / norm
     
     for k, (n, m, p) in enumerate(mode_table):
-        rho_mn = rho_of_mode[n, m]
-        w_mn = w_of_mode[n, m]
+        info = indices["surface_info"][(n, m)]
+        rho_mn = info.rho
+        w_mn = info.width
         xs = (rs - rho_mn) / w_mn
         # raw_dWdr = 1/np.sqrt(rs) * 1
         
