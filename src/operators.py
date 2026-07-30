@@ -85,7 +85,7 @@ def braket(W_i, W_j=1.0, weight=1.0, F=1.0):
     """
     return np.sum(weight * W_i * F * W_j)
 
-def build_p_operators(param, indices, profiles, basis):
+def build_p_operators(param, profiles, indices, basis):
     """
     K, omega_d 연산자는 같은 m,n 일 때만 값이 있다. 따라서 연산자들의 값을 0으로 초기화하고, (n, m) 블록 별로 for 문을 돌려 연산자들을 계산한다.
     """
@@ -104,8 +104,6 @@ def build_p_operators(param, indices, profiles, basis):
     # 프로파일 가져오기
     rs = profiles["rs"]
     q_profile = profiles["q_profile"]
-    q_of_mode = indices["q_of_mode"]
-    dqdr_of_mode = indices["dqdr_of_mode"]
     n = profiles["n_hat"]
     dndr = profiles["dndr"]
     dTdr = profiles["dTidr"]
@@ -147,7 +145,7 @@ def build_p_operators(param, indices, profiles, basis):
             sign_k_mn = 0
 
         # (n, m) 블록 안 모든 p 모드들을 순회한다.
-        block_enumerate = enumerate(range[block.start:block.stop])
+        block_enumerate = enumerate(range(block.start, block.stop))
         for i_local, i in block_enumerate:
             n1, m1, p1 = mode_table[i]
             for j_local, j in block_enumerate:
@@ -156,9 +154,9 @@ def build_p_operators(param, indices, profiles, basis):
                 drs_Wi_Wj = drs * W[i] * W[j] 
 
                 # K_parallel
-                if p1-1 == p2:
+                if p1 - 1 == p2:
                     K[i, j] += - kappa_mn * np.sqrt(p1/2)
-                elif p1+1 == p2:
+                elif p1 + 1 == p2:
                     K[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
 
                 # L
@@ -298,11 +296,12 @@ def build_m_operators(param, profiles, indices, basis):
     absOmega_d_coef = param.rho_star * param.eps
 
     # ---------------------------- 연산자 계산 --------------------------------
-    for n, block in enumerate(n_block_slices.items()):
-        block_enumerate = enumerate(range[block.start:block.stop])
-
+    for n, block in n_block_slices.items():
         # plus_block = nm_block_slices.get((n, m + 1))
         # minus_block = nm_block_slices.get((n, m - 1))
+        print(f"block = {block}, block.start = ")
+
+        block_enumerate = enumerate(range(block.start, block.stop))
         for i_local, i in block_enumerate:
             _, m1, p1 = mode_table[i]
             for j_local, j in block_enumerate:
@@ -364,10 +363,13 @@ def build_m_operators(param, profiles, indices, basis):
                     sgnWj = np.sign(W[j])
                     W_mesh, theta_mesh = np.meshgrid(W[j], thetas, indexing="ij")
                     dWdr_mesh, _ = np.meshgrid(dWdr[j], thetas, indexing="ij")
-                    H = np.abs( m2/rs * W_mesh * np.cos(theta_mesh) - 1j * dWdr_mesh * np.sin(theta_mesh) )
-                    H_FFT = np.fft.fft(H) # FFT of H for theta
-                    absOmega_d[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * H_FFT * sgnWj)
-                    absOmega_d_n[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * H_FFT * sgnWj * n)
+                    rs_mesh, _ = np.meshgrid(rs, thetas, indexing="ij")
+                    H = np.abs( m2/rs_mesh * W_mesh * np.cos(theta_mesh) - 1j * dWdr_mesh * np.sin(theta_mesh) )
+                    H_FFT = np.fft.rfft(H) # FFT of H for theta
+                    H_FFT_l = H_FFT[:, l//2] # select the l-th Fourier component
+                    print(f"i = {i}, j = {j}, l = {l}, H_FFT.shape = {H_FFT.shape}, W[i].shape = {W[i].shape}, sgnWj.shape = {sgnWj.shape}")
+                    absOmega_d[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * H_FFT_l * sgnWj)
+                    absOmega_d_n[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * H_FFT_l * sgnWj * n)
                 elif l % 2 == 1: # l이 홀수일 때
                     absOmega_d[i, j] = 0
                     absOmega_d_n[i, j] = 0
@@ -427,11 +429,12 @@ def build_m_operators(param, profiles, indices, basis):
     }
 
 def build_operators(param, profiles, indices, basis):
-    m_operators = build_m_operators(param, profiles, indices, basis)
     p_operators = build_p_operators(param, profiles, indices, basis)
 
+    m_operators = build_m_operators(param, profiles, indices, basis)
+
     return {
+        **p_operators,
         **m_operators,
-        **p_operators
     }
 

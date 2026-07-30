@@ -41,7 +41,7 @@ def visualize_operator_matrix(operator_matrix, title="Operator Matrix", mode_tab
 
             for k, mode in enumerate(mode_table[1:], start=1):
                 key = key_function(mode)
-                if key != current_key:
+                if not np.array_equal(key, current_key):
                     groups.append((current_key, group_start, k))
                     current_key = key
                     group_start = k

@@ -28,16 +28,22 @@ def main():
     
 
     visualize_operator_matrix(
-        operators["same_nm_operators"]["k_parallel"],
+        operators["K"],
         title="K Parallel Operator Matrix",
         mode_table=indices["mode_table"],
     )
     
     visualize_operator_matrix(
-        operators["same_nm_operators"]["L_perp"],
-        title="L Perpendicular Operator Matrix",
+        operators["Omega_d"],
+        title="Omega_d Perpendicular Operator Matrix",
         mode_table=indices["mode_table"],
     )
+
+    visualize_operator_matrix(
+            operators["absOmega_d"],
+            title="absOmega_d Perpendicular Operator Matrix",
+            mode_table=indices["mode_table"],
+        )
 
     # solution = solve(param, profiles, indices, operators)
 

@@ -38,16 +38,21 @@ class SurfaceInfo:
     dqdr: float
     width: float
 
-def find_rational_surface(q_mn, profiles):
+def find_rational_surface(n, m, profiles):
     '''
     q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
 
     q(r) - q_mn = 0을 가장 잘 만족하는 r을 찾는다.
     q_profile은 monotonic하다고 가정한다.
     '''
-
+    q_mn = m/n
     rho_mn_index = int(np.argmin(np.abs(profiles["q_profile"] - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
     rho_mn = profiles["rs"][rho_mn_index]
+
+    # rho가 rs 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
+    if rho_mn_index == 0 or rho_mn_index == len(profiles["rs"]) - 1:
+        return -1, None
+    
     return rho_mn_index, rho_mn
 
 def passes_kyrhoi_cutoff(n, m, rho, param):
@@ -144,7 +149,7 @@ def build_indices(param, profiles):
             )
 
     # 추가적인 데이터 생성
-    
+    print(f"n_block_slices = {n_block_slices}")
 
 
     return {
