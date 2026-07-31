@@ -1,6 +1,9 @@
 import argparse
 from pathlib import Path
 import yaml
+import logging
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent # ./src/의 부모 폴더를 작업 경로 저장
 
@@ -23,10 +26,10 @@ def parse_args():
         help="Path to saved data to resume from",
     )
 
-
     return parser.parse_args()
 
 def load_yaml(file_path):
+    logger.info(f"Loading YAML config from: {file_path}")
     file_path = Path(file_path)
     
     with file_path.open("r", encoding="utf-8") as f:
@@ -64,8 +67,10 @@ def load_yaml(file_path):
     return config
 
 def save_data():
+    logger.info("Saving data...")
     pass
 
 def load_saved_data(file_path):
+    logger.info(f"Loading saved data from: {file_path}")
     pass
 

@@ -1,7 +1,9 @@
 import numpy as np
 import scipy.special as sp
+import logging
 
-# 
+logger = logging.getLogger(__name__)
+
 def _build_integral_grid(param, profiles):
     '''
     radial 방향에 대한 내적을 계산하기 위해 필요한 rdrs, drs를 만든다.
@@ -40,6 +42,7 @@ def _build_integral_grid(param, profiles):
     }
 
 def build_basis(param, profiles, indices):
+    logger.info("Building basis functions...")
     # profiles data load
     rs = profiles["rs"]
 
@@ -70,7 +73,7 @@ def build_basis(param, profiles, indices):
         xs = (rs - rho_mn) / w_mn
         # raw_dWdr = 1/np.sqrt(rs) * 1
         
-
+    logger.info("Basis functions built successfully.")
     return {
         "W": W,
         "dWdr": dWdr,

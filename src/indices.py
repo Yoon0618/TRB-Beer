@@ -23,12 +23,13 @@ ns = {N1, N2, ..., Nn}
 ms = {1, 2, ..., Nm}
 ps = {0, 1, ..., Np}
 
-- mode index coupling map을 생성한다.
-
 '''
 
 import numpy as np
 from dataclasses import dataclass
+import logging
+
+logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class SurfaceInfo:
@@ -38,7 +39,7 @@ class SurfaceInfo:
     dqdr: float
     width: float
 
-def find_rational_surface(n, m, profiles):
+def find_rational_surface(n, m, param, profiles):
     '''
     q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
 
@@ -50,7 +51,7 @@ def find_rational_surface(n, m, profiles):
     rho_mn = profiles["rs"][rho_mn_index]
 
     # rho가 rs 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
-    if rho_mn_index == 0 or rho_mn_index == len(profiles["rs"]) - 1:
+    if rho_mn < param.r_start or rho_mn > param.r_end:
         return -1, None
     
     return rho_mn_index, rho_mn
@@ -83,7 +84,7 @@ def compute_mode_width(rho, param):
 
 def build_surface_info(n: int, m: int, param, profiles):
 
-    rho_mn_index, rho_mn = find_rational_surface(n=n, m=m, profiles=profiles)
+    rho_mn_index, rho_mn = find_rational_surface(n=n, m=m, param=param, profiles=profiles)
 
     if rho_mn_index == -1:
         return None
@@ -91,7 +92,7 @@ def build_surface_info(n: int, m: int, param, profiles):
     if not passes_kyrhoi_cutoff(n=n, m=m, rho=rho_mn, param=param):
         return None
 
-    q_mn = profiles["q_profile"][rho_mn_index]
+    q_mn = m/n
     dqdr_mn = profiles["dqdr_profile"][rho_mn_index]
     width = compute_mode_width(rho_mn, param)
 
@@ -105,6 +106,7 @@ def build_surface_info(n: int, m: int, param, profiles):
 
 
 def build_indices(param, profiles):
+    logger.info("Building indices...")
     ns = list(range(param.n_start, param.n_end + 1, param.n_delta))
     ms = list(range(1, param.m + 1))
     ps = list(range(param.p))
@@ -149,9 +151,9 @@ def build_indices(param, profiles):
             )
 
     # 추가적인 데이터 생성
-    print(f"n_block_slices = {n_block_slices}")
+    # print(f"n_block_slices = {n_block_slices}")
 
-
+    logger.info("Indices built successfully.")
     return {
         "mode_table": np.asarray(mode_table, dtype=np.int64),
         "index_of_mode": index_of_mode,

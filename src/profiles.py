@@ -1,7 +1,10 @@
 import numpy as np
-
 import sympy as sp
 from sympy import exp, log, tanh, lambdify, simplify, diff
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 """
 rs = [dr, 2*dr, ..., 1.0] shape = (r_num,)
@@ -11,22 +14,24 @@ dqdr_profile = [dq/dr(r) for r in rs] shape = (r_num,)
 
 """
 def build_q_profile(rs, param):
-
+    logger.info("Building q profile...")
     if param.q_profile_type == "monotonic":
-        q_profile_func = lambda r: param.q0 + (param.q1 - param.q0) * r**2
-        dqdr_profile_func = lambda r: 2 * (param.q1 - param.q0) * r
+        q_profile_func = lambda r: param.q0 + param.q1 * r**2
+        dqdr_profile_func = lambda r: 2 * param.q1 * r
     elif param.q_profile_type == "reversed":
         raise ValueError("Reversed q profile is not implemented yet.")
     
     q_profile = q_profile_func(rs)
     dqdr_profile = dqdr_profile_func(rs)
 
+    logger.info("q profile built successfully.")
     return {
         "q_profile": q_profile,
         "dqdr_profile": dqdr_profile
     }
 
 def build_equilibrium_profiles(rs, param):
+    logger.info("Building equilibrium profiles...")
     # -------------------------------------------------------------------
     # load parameters
     R_Lne = sp.Float(param.R_Lne)
@@ -105,12 +110,15 @@ def build_equilibrium_profiles(rs, param):
     }
 
 def build_profiles(param):
+    logger.info("Building profiles...")
 
     rs = np.linspace(param.dr, 1.0, param.r_num)
     thetas = np.linspace(0, 2*np.pi, param.theta_num, endpoint=False)
     q_profile_dict = build_q_profile(rs, param)
     equilibrium_profiles_dict = build_equilibrium_profiles(rs, param)
+
     
+    logger.info("Profiles built successfully.")
     return {
         "rs": rs,
         "thetas": thetas,

@@ -6,17 +6,28 @@ from src.basis import build_basis
 from src.operators import build_operators
 # from src.solvers import solve
 from src.plot import visualize_operator_matrix
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+)
+logging.getLogger("matplotlib").setLevel(logging.WARNING) # matplotlib의 디버그 로그를 숨기기 위해 WARNING 레벨로 설정
+
+logger = logging.getLogger(__name__)
 
 def main():
+    logger.info("Starting the simulation...")
+
     args = parse_args()
 
     if args.resume:
-        print(f"Resuming from saved data: {args.resume}")
+        logger.info(f"Resuming from saved data: {args.resume}")
 
         param, profiles, indices, operators, solution = load_saved_data(args.resume)
 
     else:
-        print("Starting new simulation.")
+        logger.info("Starting new simulation.")
 
         config = load_yaml(args.config)
 
