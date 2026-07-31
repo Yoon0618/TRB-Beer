@@ -3,8 +3,8 @@ basis:
   n_start: 4
   n_delta: 12
   n_end: 48
-  m: 20
-  p: 5
+  m: 30
+  p: 11
 
 # --------------------------------------------------------------------
 simulation:
@@ -41,7 +41,10 @@ model:
   gyroaverage : 1.0 # turn on/off gyroaverage effect in J0 matrix. 1.0 means on, 0.0 means off.
   damping_glf : 1.0 # turn on/off GLF damping effect in D_glf matrix. 1.0 means on, 0.0 means off.
   damping_c : 1.0 # turn on/off additional damping effect in Dc matrix. 1.0 means on, 0.0 means off.
-
+  a_5 : 0.515
+  b_5 : -0.958
+  a_iso : -0.351
+  b_iso : -0.822
 # --------------------------------------------------------------------
 output:
   suffix: "" # file name suffix for saving images

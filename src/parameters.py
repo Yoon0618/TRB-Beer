@@ -1,4 +1,7 @@
 from dataclasses import dataclass, field
+import logging
+
+logger = logging.getLogger(__name__)
 
 @dataclass
 class Parameters():
@@ -49,7 +52,11 @@ class Parameters():
     gyroaverage : float # turn on/off gyroaverage effect in J0 matrix. 1.0 means on, 0.0 means off.
     damping_glf : float # turn on/off GLF damping effect in D_glf matrix. 1.0 means on, 0.0 means off.
     damping_c : float # turn on/off additional damping effect in Dc matrix. 1.0 means on, 0.0 means off.
-
+    a_5 : float
+    b_5 : float
+    a_iso : float
+    a_iso : float
+    
     # --------------------------------------------------------------------
     # output parameters
     suffix: str # file name suffix for saving images
@@ -57,7 +64,9 @@ class Parameters():
     file_name: str # 파일 저장 이름 형식
 
     def __post_init__(self):
+        logger.info("post-initializing Parameters...")
         self.dr = 1/self.r_num # 분모에 -1을 해줘야 하나?
         self.w_0 = self.hermite_width * self.rho_star
         self.eps = 1/self.R_hat
+        logger.info("Parameters post-initialization complete.")
 
