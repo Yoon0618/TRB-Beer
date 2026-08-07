@@ -151,7 +151,10 @@ def build_indices(param, profiles):
             )
 
     # 추가적인 데이터 생성
-    # print(f"n_block_slices = {n_block_slices}")
+    N_k =len(mode_table) # 총 모드 개수
+    n_slice = slice(0, N_k) # 계수 벡터에서 밀도 모드 계수의 인덱스 범위
+    V_slice = slice(N_k, 2 * N_k) # 계수 벡터에서 전위 모드 계수의 인덱스 범위
+    P_slice = slice(2 * N_k, 3 * N_k) # 계수 벡터에서 압력 모드 계수의 인덱스 범위
 
     logger.info("Indices built successfully.")
     return {
@@ -160,5 +163,8 @@ def build_indices(param, profiles):
         "surface_info": surface_info,
         "n_block_slices": n_block_slices,
         "nm_block_slices": nm_block_slices,
-        "N_k": len(mode_table), # 총 모드 개수
+        "N_k": N_k,
+        "n_slice": n_slice,
+        "V_slice": V_slice,
+        "P_slice": P_slice,
     }

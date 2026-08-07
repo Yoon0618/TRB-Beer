@@ -19,6 +19,7 @@ class Parameters():
     method: str # "eigenproblem", "time_evolution"
     dt: float # time step for time evolution method
     T: float # total simulation time for time evolution method
+    N_steps: int = field(init=False)
     F0: float # initial perturbation amplitude for time evolution method
     r_start : float
     r_end : float
@@ -55,7 +56,7 @@ class Parameters():
     a_5 : float
     b_5 : float
     a_iso : float
-    a_iso : float
+    b_iso : float
     
     # --------------------------------------------------------------------
     # output parameters
@@ -65,6 +66,7 @@ class Parameters():
 
     def __post_init__(self):
         logger.info("post-initializing Parameters...")
+        self.N_steps = int(round(self.T/self.dt))
         self.dr = 1/self.r_num # 분모에 -1을 해줘야 하나?
         self.w_0 = self.hermite_width * self.rho_star
         self.eps = 1/self.R_hat
