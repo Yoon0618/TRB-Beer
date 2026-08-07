@@ -4,14 +4,23 @@ from src.profiles import build_profiles
 from src.indices import build_indices
 from src.basis import build_basis
 from src.operators import build_operators
-# from src.solvers import solve
+from src.solvers import solve
 from src.plot import visualize_operator_matrix
 import logging
 
 logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler(
+            "results/simulation.log",
+            mode="a",
+            encoding="utf-8",
+        ),
+    ],
 )
+
 logging.getLogger("matplotlib").setLevel(logging.WARNING) # matplotlib의 디버그 로그를 숨기기 위해 WARNING 레벨로 설정
 
 logger = logging.getLogger(__name__)
@@ -36,7 +45,9 @@ def main():
         indices = build_indices(param, profiles)
         basis = build_basis(param, profiles, indices)
         operators = build_operators(param, profiles, indices, basis)
-    
+        solution = None
+
+    solution = solve(param, profiles, indices, operators, solution)
 
     visualize_operator_matrix(
         operators["K"],
@@ -56,7 +67,6 @@ def main():
             mode_table=indices["mode_table"],
         )
 
-    # solution = solve(param, profiles, indices, operators)
 
     # save_data(param, profiles, indices, operators, solution)
 
