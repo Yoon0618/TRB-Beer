@@ -5,11 +5,11 @@ from src.indices import build_indices
 from src.basis import build_basis
 from src.operators import build_operators
 from src.solvers import solve
-from src.plot import visualize_operator_matrix
+from src.plot import visualize_lnF, visualize_operator_matrix
 import logging
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(),
@@ -49,23 +49,29 @@ def main():
 
     solution = solve(param, profiles, indices, operators, solution)
 
-    visualize_operator_matrix(
-        operators["K"],
-        title="K Parallel Operator Matrix",
-        mode_table=indices["mode_table"],
-    )
-    
-    visualize_operator_matrix(
-        operators["Omega_d"],
-        title="Omega_d Perpendicular Operator Matrix",
-        mode_table=indices["mode_table"],
+    solution["gammas"] = visualize_lnF(
+        param,
+        solution["lnFs"],
+        solution["n_values"],
     )
 
-    visualize_operator_matrix(
-            operators["absOmega_d"],
-            title="absOmega_d Perpendicular Operator Matrix",
-            mode_table=indices["mode_table"],
-        )
+    # visualize_operator_matrix(
+    #     operators["K"],
+    #     title="K Parallel Operator Matrix",
+    #     mode_table=indices["mode_table"],
+    # )
+    
+    # visualize_operator_matrix(
+    #     operators["Omega_d"],
+    #     title="Omega_d Perpendicular Operator Matrix",
+    #     mode_table=indices["mode_table"],
+    # )
+
+    # visualize_operator_matrix(
+    #         operators["absOmega_d"],
+    #         title="absOmega_d Perpendicular Operator Matrix",
+    #         mode_table=indices["mode_table"],
+    #     )
 
 
     # save_data(param, profiles, indices, operators, solution)

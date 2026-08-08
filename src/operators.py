@@ -361,7 +361,7 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
 
     total_fixed_operator = np.block([
         [A00, A12, A13],
-        [A00, A00, A23],
+        [A00, A22, A23],
         [A31, A00, A33]
     ])
     

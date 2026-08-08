@@ -10,7 +10,7 @@ basis:
 simulation:
   method: "time_evolution" # "eigenproblem", "time_evolution"
   dt: 1e-2 # time step for time evolution method
-  T: 30.0 # total simulation time for time evolution method
+  T: 3.0 # total simulation time for time evolution method
   F0: 1e-9 # initial perturbation amplitude for time evolution method
   r_start : 0.2
   r_end : 0.9

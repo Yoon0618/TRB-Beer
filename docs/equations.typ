@@ -117,7 +117,7 @@ $
   nu_4 = (0.478, -1.926) \
   nu_5 = (0.515, -0.958) \
 
-  nu_"iso" = ()
+  nu_"iso" approx (-0.351, -0.822)
 $
 
 == Governing equations: Beer '3+0' model
@@ -1098,9 +1098,9 @@ $
 $theta$에 대한 적분은 $H$에 대한 Fourier transform이므로,
 
 $
-  hat(H)_(k',m-m') (rho) equiv 1/(2pi) integral_0^(2pi) H_k' (rho, theta) e^(-i(m-m')theta) d theta \
+  hat(H)_k' (rho, m-m') equiv 1/(2pi) integral_0^(2pi) H_k' (rho, theta) e^(-i(m-m')theta) d theta \
 
-  -> hat(abs(omega_d))_(k k') = delta_(n n') epsilon rho_* integral_0^1 rho d rho hat(T)(rho) W_k (rho) hat(H)_(k', m-m') sgn(W_k') 
+  -> hat(abs(omega_d))_(k k') = delta_(n n') epsilon rho_* integral_0^1 rho d rho hat(T)(rho) W_k (rho) hat(H)_k'(rho, m-m') sgn(W_k') 
  
 $
 
@@ -1297,9 +1297,9 @@ $
 
 
   pdv(tilde(V)_parallel, macron(t)) &= 
-  ( - 4 Omega_d 
+  ( - (4 + 2 b_5) Omega_d 
   - 2 a_5 Omega_(d "abs")
-  - 2 b_5 Omega_d )
+  )
   tilde(V)_parallel
 
   - i K_(parallel 1/n) tilde(P) 
@@ -1308,7 +1308,6 @@ $
   phi 
 
   \
-
 
   pdv(tilde(P), macron(t)) &= 
   ( 

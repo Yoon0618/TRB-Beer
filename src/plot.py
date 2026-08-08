@@ -137,3 +137,121 @@ def visualize_operator_matrix(operator_matrix, title="Operator Matrix", mode_tab
     ax.set_xlabel('Column mode index $k_2$')
     ax.set_ylabel('Row mode index $k_1$')
     plt.show()
+
+def visualize_lnF(param, lnFs, n_values=None):
+    """
+    시간에 따른 ``ln ||F_n||``을 그리고 n별 성장률을 계산한다.
+
+    전체 시간의 마지막 20% 구간에서
+    ``ln ||F_n(t)|| = gamma_n * t + const``를 선형 회귀한다.
+
+    Parameters
+    ----------
+    param : Parameters
+        ``n_start``, ``n_end``, ``n_delta``, ``dt``를 가진 시뮬레이션
+        파라미터.
+    lnFs : array_like
+        n별 ``ln ||F_n||``. 형태는 ``(N_t, N_n)``이거나
+        ``(N_n, N_t)``이어야 한다.
+    n_values : array_like, optional
+        ``lnFs``의 n 순서. 생략하면 ``param``의 n 범위를 사용한다.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``n_values`` 순서의 n별 성장률.
+    """
+    lnFs = np.asarray(lnFs, dtype=float)
+    if lnFs.ndim != 2:
+        raise ValueError(
+            f"lnFs must be a 2-D array with shape (N_t, N_n) or (N_n, N_t), "
+            f"got {lnFs.shape}"
+        )
+
+    if n_values is None:
+        n_values = np.arange(
+            param.n_start,
+            param.n_end + 1,
+            param.n_delta,
+            dtype=int,
+        )
+    else:
+        n_values = np.asarray(n_values, dtype=int)
+
+    if n_values.ndim != 1 or len(n_values) == 0:
+        raise ValueError("n_values must be a non-empty 1-D array")
+
+    num_n = len(n_values)
+
+    # 이 프로젝트의 solve()는 시간 축을 먼저 둔다. 참고 코드에서
+    # 사용하는 (N_n, N_t) 형태도 바로 그릴 수 있게 허용한다.
+    if lnFs.shape[1] == num_n:
+        time_series = lnFs
+    elif lnFs.shape[0] == num_n:
+        time_series = lnFs.T
+    else:
+        raise ValueError(
+            "one axis of lnFs must match the number of n modes "
+            f"({num_n}), got {lnFs.shape}"
+        )
+
+    num_times = time_series.shape[0]
+    if num_times < 2:
+        raise ValueError("at least two time samples are required")
+
+    ts = np.arange(num_times, dtype=float) * param.dt
+    fit_start_index = min(
+        int(np.ceil(0.8 * (num_times - 1))),
+        num_times - 2,
+    )
+    fit_start_time = ts[fit_start_index]
+    gammas = np.empty(num_n, dtype=float)
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+
+    for i, n in enumerate(n_values):
+        lnF = time_series[:, i]
+        fit_mask = np.isfinite(lnF) & (ts >= fit_start_time)
+
+        if np.count_nonzero(fit_mask) < 2:
+            raise ValueError(
+                f"n={n}: at least two finite points are required in the fit interval"
+            )
+
+        fit_times = ts[fit_mask]
+        fit_values = lnF[fit_mask]
+        design_matrix = np.column_stack(
+            (fit_times, np.ones_like(fit_times))
+        )
+        gamma, intercept = np.linalg.lstsq(
+            design_matrix,
+            fit_values,
+            rcond=None,
+        )[0]
+        gammas[i] = gamma
+
+        line, = ax.plot(ts, lnF, label=fr"$n={n}$, $\gamma={gamma:.4g}$")
+        ax.plot(
+            fit_times,
+            gamma * fit_times + intercept,
+            linestyle="--",
+            color=line.get_color(),
+            linewidth=1.5,
+        )
+
+    ax.axvspan(
+        fit_start_time,
+        ts[-1],
+        color="gray",
+        alpha=0.15,
+        label="fit interval",
+    )
+    ax.set_title("Growth rates from time evolution")
+    ax.set_xlabel("Time")
+    ax.set_ylabel(r"$\ln \|F_n(t)\|$")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    plt.show()
+
+    return gammas
