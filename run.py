@@ -47,6 +47,24 @@ def main():
         operators = build_operators(param, profiles, indices, basis)
         solution = None
 
+    visualize_operator_matrix(
+        operators["K"],
+        title="K Parallel Operator Matrix",
+        mode_table=indices["mode_table"],
+    )
+    
+    visualize_operator_matrix(
+        operators["Omega_d"],
+        title="Omega_d Perpendicular Operator Matrix",
+        mode_table=indices["mode_table"],
+    )
+
+    visualize_operator_matrix(
+            operators["absOmega_d"],
+            title="absOmega_d Perpendicular Operator Matrix",
+            mode_table=indices["mode_table"],
+        )
+    
     solution = solve(param, profiles, indices, operators, solution)
 
     solution["gammas"] = visualize_lnF(
@@ -55,23 +73,6 @@ def main():
         solution["n_values"],
     )
 
-    # visualize_operator_matrix(
-    #     operators["K"],
-    #     title="K Parallel Operator Matrix",
-    #     mode_table=indices["mode_table"],
-    # )
-    
-    # visualize_operator_matrix(
-    #     operators["Omega_d"],
-    #     title="Omega_d Perpendicular Operator Matrix",
-    #     mode_table=indices["mode_table"],
-    # )
-
-    # visualize_operator_matrix(
-    #         operators["absOmega_d"],
-    #         title="absOmega_d Perpendicular Operator Matrix",
-    #         mode_table=indices["mode_table"],
-    #     )
 
 
     # save_data(param, profiles, indices, operators, solution)

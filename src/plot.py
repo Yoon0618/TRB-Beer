@@ -140,10 +140,12 @@ def visualize_operator_matrix(operator_matrix, title="Operator Matrix", mode_tab
 
 def visualize_lnF(param, lnFs, n_values=None):
     """
-    시간에 따른 ``ln ||F_n||``을 그리고 n별 성장률을 계산한다.
+    시간 이력에서 n별 성장률을 계산하고 ``k_y rho_i``에 대해 그린다.
 
     전체 시간의 마지막 20% 구간에서
     ``ln ||F_n(t)|| = gamma_n * t + const``를 선형 회귀한다.
+    Cyclone 기준 반경 ``rho=0.5``에서
+    ``k_y rho_i = n q(rho) rho_star / rho``를 사용한다.
 
     Parameters
     ----------
@@ -207,8 +209,6 @@ def visualize_lnF(param, lnFs, n_values=None):
     fit_start_time = ts[fit_start_index]
     gammas = np.empty(num_n, dtype=float)
 
-    fig, ax = plt.subplots(figsize=(10, 6))
-
     for i, n in enumerate(n_values):
         lnF = time_series[:, i]
         fit_mask = np.isfinite(lnF) & (ts >= fit_start_time)
@@ -223,32 +223,33 @@ def visualize_lnF(param, lnFs, n_values=None):
         design_matrix = np.column_stack(
             (fit_times, np.ones_like(fit_times))
         )
-        gamma, intercept = np.linalg.lstsq(
+        gamma, _ = np.linalg.lstsq(
             design_matrix,
             fit_values,
             rcond=None,
         )[0]
         gammas[i] = gamma
 
-        line, = ax.plot(ts, lnF, label=fr"$n={n}$, $\gamma={gamma:.4g}$")
-        ax.plot(
-            fit_times,
-            gamma * fit_times + intercept,
-            linestyle="--",
-            color=line.get_color(),
-            linewidth=1.5,
-        )
-
-    ax.axvspan(
-        fit_start_time,
-        ts[-1],
-        color="gray",
-        alpha=0.15,
-        label="fit interval",
+    rho_reference = 0.5
+    q_reference = param.q0 + param.q1 * rho_reference**2
+    kyrhois = (
+        n_values.astype(float)
+        * q_reference
+        / rho_reference
+        * param.rho_star
     )
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.plot(kyrhois, gammas, "o-", label=r"Growth rate $\gamma$")
     ax.set_title("Growth rates from time evolution")
-    ax.set_xlabel("Time")
-    ax.set_ylabel(r"$\ln \|F_n(t)\|$")
+    ax.set_xlabel(r"$k_y \rho_i$")
+    ax.set_ylabel(r"Growth rate $\gamma$")
+
+    ax_top = ax.secondary_xaxis("top")
+    ax_top.set_xticks(kyrhois)
+    ax_top.set_xticklabels([str(int(n)) for n in n_values], fontsize=8)
+    ax_top.set_xlabel(r"Toroidal mode number $n$")
+
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()

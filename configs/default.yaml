@@ -1,16 +1,16 @@
 basis:
   basis: "hermite" # "bessel" or "hermite"
   n_start: 4
-  n_delta: 12
+  n_delta: 4
   n_end: 48
-  m: 30
+  m: 50
   p: 11
 
 # --------------------------------------------------------------------
 simulation:
   method: "time_evolution" # "eigenproblem", "time_evolution"
   dt: 1e-2 # time step for time evolution method
-  T: 3.0 # total simulation time for time evolution method
+  T: 30.0 # total simulation time for time evolution method
   F0: 1e-9 # initial perturbation amplitude for time evolution method
   r_start : 0.2
   r_end : 0.9

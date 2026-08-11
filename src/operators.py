@@ -374,7 +374,7 @@ def build_operators(param, profiles, indices, basis):
     m_operators = build_m_operators(param, profiles, indices, basis)
 
     operators = {**p_operators, **m_operators}
-    print(operators)
+
     if logger.isEnabledFor(logging.DEBUG):
         for op_name, op_matrix in operators.items():
             print(f"Operator {op_name} : {type(op_matrix)}, shape {op_matrix.shape}")

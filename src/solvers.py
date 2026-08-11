@@ -20,6 +20,7 @@ def solve_inverse(A, x):
 def solve_factored(factor, rhs):
     return cho_solve(factor, rhs, check_finite=False)
 
+
 # https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solveh_banded.html
 def solve_banded(A, x):
     """
