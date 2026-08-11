@@ -62,16 +62,16 @@ def build_basis(param, profiles, indices):
 
         xs = (rs - rho_mn) / w_mn
         raw_W = 1/np.sqrt(rs) * sp.eval_hermite(p, xs) * np.exp(-xs**2 / 2)
+        raw_dWdr = -(xs/w_mn + 1/(2*rs)) * raw_W
+        if p == 0:
+            raw_dWdr += 0
+        else:
+            raw_dWdr += 2*p/w_mn * 1/np.sqrt(rs) * sp.eval_hermite(p-1, xs) * np.exp(-0.5*xs**2)
+
         norm2 = np.sum(integral_vars["rdrs"] * raw_W**2)
         norm = np.sqrt(norm2)
         W[k, :] = raw_W / norm
-    
-    for k, (n, m, p) in enumerate(mode_table):
-        info = indices["surface_info"][(n, m)]
-        rho_mn = info.rho
-        w_mn = info.width
-        xs = (rs - rho_mn) / w_mn
-        # raw_dWdr = 1/np.sqrt(rs) * 1
+        dWdr[k, :] = raw_dWdr / norm
         
     logger.info("Basis functions built successfully.")
     return {
