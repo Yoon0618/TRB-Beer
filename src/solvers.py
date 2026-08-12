@@ -14,12 +14,15 @@ def solve_inverse(A, x):
     invGamma_1 Phi = phi -> Phi = invGamma_1^{-1} phi
 
     """
-    logger.debug(f"solve A:{A.shape}, x:{x.shape}")
     return np.linalg.solve(A, x)
 
 
 def solve_factored(factor, x):
-    return cho_solve(factor, x, overwrite_b=False, check_finite=False)
+    logger.debug("cho_solve start")
+    solution = cho_solve(factor, x, overwrite_b=False, check_finite=False)
+    logger.debug("cho_solve end")
+    return solution
+    
 
 
 # https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solveh_banded.html
@@ -181,15 +184,15 @@ def evaluate_rhs(state, profiles, indices, operators, factors):
     rhs를 전체 연산자 행렬 A와 계수 백터 F와의 곱으로 나타낼 수도 있지만,
     계산 효율성과 직관적인 코드를 위해 dndt 항과 potential 항을 따로 계산한 뒤 더해준다.
     """
-
+    logger.debug("evaluating rhs...")
     n_slice = indices["n_slice"]
     P_slice = indices["P_slice"]
     potential_terms = calculate_potential_terms(state, profiles, indices, operators, factors)
 
-    _rhs = operators["total_fixed_operator"] @ state + potential_terms
+    rhs = operators["total_fixed_operator"] @ state + potential_terms
 
-    _rhs[P_slice] += 5/3 * operators["M_T"] @ _rhs[n_slice]
-    rhs = _rhs
+    rhs[P_slice] += 5/3 * operators["M_T"] @ rhs[n_slice]
+    logger.debug("evaluation done.")
     return rhs
 
 def advance_micro_step(state, param, profiles, indices, operators, factors):
