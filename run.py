@@ -1,4 +1,4 @@
-from src.io import parse_args, load_saved_data, save_data, load_yaml
+from src.io import parse_args, load_saved_data, save_solution_data, load_yaml
 from src.parameters import Parameters
 from src.profiles import build_profiles
 from src.indices import build_indices
@@ -7,7 +7,9 @@ from src.operators import build_operators
 from src.solvers import solve
 from src.plot import visualize_lnF, visualize_operator_matrix
 import logging
+from pathlib import Path
 
+Path("results").mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
@@ -47,32 +49,39 @@ def main():
         operators = build_operators(param, profiles, indices, basis)
         solution = None
 
-    visualize_operator_matrix(
-        operators["K"],
-        title="K Parallel Operator Matrix",
-        mode_table=indices["mode_table"],
-    )
+    # visualize_operator_matrix(
+    #     operators["K"],
+    #     title="K Parallel Operator Matrix",
+    #     mode_table=indices["mode_table"],
+    # )
     
-    visualize_operator_matrix(
-        operators["Omega_d"],
-        title="Omega_d Perpendicular Operator Matrix",
-        mode_table=indices["mode_table"],
-    )
+    # visualize_operator_matrix(
+    #     operators["Omega_d"],
+    #     title="Omega_d Perpendicular Operator Matrix",
+    #     mode_table=indices["mode_table"],
+    # )
 
-    visualize_operator_matrix(
-            operators["absOmega_d"],
-            title="absOmega_d Perpendicular Operator Matrix",
-            mode_table=indices["mode_table"],
-        )
+    # visualize_operator_matrix(
+    #         operators["absOmega_d"],
+    #         title="absOmega_d Perpendicular Operator Matrix",
+    #         mode_table=indices["mode_table"],
+    #     )
+
+    # visualize_operator_matrix(
+    #     operators["M_T"],
+    #     title="absOmega_d Perpendicular Operator Matrix",
+    #     mode_table=indices["mode_table"],
+    # )
     
     solution = solve(param, profiles, indices, operators, solution)
+
+    save_solution_data(param, profiles, indices, basis, operators, solution)
 
     solution["gammas"] = visualize_lnF(
         param,
         solution["lnFs"],
         solution["n_values"],
     )
-
 
 
     # save_data(param, profiles, indices, operators, solution)

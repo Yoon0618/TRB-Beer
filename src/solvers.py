@@ -2,6 +2,7 @@ from scipy.linalg import cho_factor, cho_solve
 import numpy as np
 from scipy.linalg import solveh_banded
 import logging
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -17,8 +18,8 @@ def solve_inverse(A, x):
     return np.linalg.solve(A, x)
 
 
-def solve_factored(factor, rhs):
-    return cho_solve(factor, rhs, check_finite=False)
+def solve_factored(factor, x):
+    return cho_solve(factor, x, overwrite_b=False, check_finite=False)
 
 
 # https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.solveh_banded.html
@@ -30,14 +31,16 @@ def solve_banded(A, x):
 
     return solveh_banded(A, x, lower=True)
 
+
 def solve_tridiagonal(A, x):
     pass
 
 
 def init():
-    gamma_solver = "inverse"  # "inverse" or "banded" or "tridiagonal"
+    gamma_solver = "factored"  # "inverse" or "factored" or "banded" or "tridiagonal"
     gamma_solvers = {
     "inverse": solve_inverse,
+    "factored": solve_factored,
     "banded": solve_banded,
     "tridiagonal": solve_tridiagonal,
     }
@@ -50,31 +53,33 @@ def init():
 
     apply_Gamma_1 = gamma_solvers[gamma_solver]
     # advance_micro_step = time_advance_methods[time_advance_method]
-    
-    return apply_Gamma_1
 
-apply_Gamma_1 = init()
+    return {
+        "apply_Gamma_1": apply_Gamma_1, 
+    }
+
+init_data = init()
+
+apply_Gamma_1 = init_data["apply_Gamma_1"]
+
 
 def apply_Gamma_2(A, x):
     Gamma_1_x = apply_Gamma_1(A, x)
     return apply_Gamma_1(A, Gamma_1_x) - Gamma_1_x
 
-def solve_gyrokinetic_Poissson_eq(state, indices, operators):
+
+def solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_terms):
     """
     gyrokinetic Poisson equation를 풀어 phi를 구한다.
     Au = v 형태로 정리한 뒤, u를 구한다.
     
     """
-    n = state[indices["n_slice"]]
-    P = state[indices["P_slice"]]
-    T = operators["M_one_over_n"] * P - operators["M_T_over_n"] * n
-    A = operators["Poisson_matrix"]
-    invGamma_1 = operators["invGamma_1"]
-    Gamma_1_n = apply_Gamma_1(invGamma_1, n)
-    Gamma_2_T = apply_Gamma_2(invGamma_1, T)
-    rhs = operators["invGamma_0"] @ ( operators["M_T_over_n"] * Gamma_1_n + Gamma_2_T )
+    # invGamma_1 = operators["invGamma_1"]
+    # Gamma_1_n = apply_Gamma_1(invGamma_1, n)
+    # Gamma_2_T = apply_Gamma_2(invGamma_1, T)
+    rhs = operators["invGamma_0"] @ ( operators["M_T_over_n"] @ cached_terms["Gamma_1_n"] + cached_terms["Gamma_2_T"] )
 
-    phi = apply_Gamma_1(A, rhs)
+    phi = apply_Gamma_1(factors["Poisson"], rhs)
     return phi
 
 
@@ -130,20 +135,30 @@ def initialize_state(param, indices, solution):
     return initial_state
 
 
-def calculate_potential_terms(state, profiles, indices, operators):
+def calculate_potential_terms(state, profiles, indices, operators, factors):
     n = state[indices["n_slice"]]
     P = state[indices["P_slice"]]
-    T = operators["M_one_over_n"] * P - operators["M_T_over_n"] * n
-    phi = solve_gyrokinetic_Poissson_eq(state, indices, operators)
-    invGamma_1 = operators["invGamma_1"]
-    Phi_1 = apply_Gamma_1(invGamma_1, phi)
-    Phi_2 = apply_Gamma_1(invGamma_1, Phi_1)
-    Phi_3 = apply_Gamma_1(invGamma_1, Phi_2)
+    T = operators["M_one_over_n"] @ P - operators["M_T_over_n"] @ n
+
+    Gamma_1_factor = factors["Gamma_1"]
+    Gamma_1_n = apply_Gamma_1(Gamma_1_factor, n)
+    Gamma_2_T = apply_Gamma_2(Gamma_1_factor, T)
+
+
+    phi = solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_terms={"Gamma_1_n": Gamma_1_n, "Gamma_2_T": Gamma_2_T})
+    # invGamma_1 = operators["invGamma_1"]
+    # Phi_1 = apply_Gamma_1(invGamma_1, phi)
+    # Phi_2 = apply_Gamma_1(invGamma_1, Phi_1)
+    # Phi_3 = apply_Gamma_1(invGamma_1, Phi_2)
 
     # Gamma_1_n = apply_Gamma_1(invGamma_1, n)
     # Gamma_1_T = apply_Gamma_1(invGamma_1, T)
     # Gamma_1_square_T = apply_Gamma_1(invGamma_1, Gamma_1_T)
     # Gamma_2_T = Gamma_1_square_T - Gamma_1_T
+
+    Phi_1 = apply_Gamma_1(Gamma_1_factor, phi)
+    Phi_2 = apply_Gamma_1(Gamma_1_factor, Phi_1)
+    Phi_3 = apply_Gamma_1(Gamma_1_factor, Phi_2)
 
     K = operators["K"]
     G = operators["G"]
@@ -161,24 +176,23 @@ def calculate_potential_terms(state, profiles, indices, operators):
 
     return np.concatenate([A14, A24, A34])
 
-def evaluate_rhs(state, total_fixed_operator, profiles, indices, operators):
+def evaluate_rhs(state, profiles, indices, operators, factors):
     """
-    rhs 계산은 단순히 state에 A 행렬을 곱하는 것으로 구할 수 없다.
-    dndt항, potential 항이 rhs 계산을 단순한 행렬로 표현할 수 없게 하기 때문이다.
+    rhs를 전체 연산자 행렬 A와 계수 백터 F와의 곱으로 나타낼 수도 있지만,
+    계산 효율성과 직관적인 코드를 위해 dndt 항과 potential 항을 따로 계산한 뒤 더해준다.
+    """
 
-    따라서, 임시 rhs를 계산하고 여기에 dndt, potential 항을 더하여 최종 rhs 계산한 뒤 return한다.
-    """
     n_slice = indices["n_slice"]
     P_slice = indices["P_slice"]
-    potential_terms = calculate_potential_terms(state, profiles, indices, operators)
+    potential_terms = calculate_potential_terms(state, profiles, indices, operators, factors)
 
-    _rhs = total_fixed_operator @ state + potential_terms
+    _rhs = operators["total_fixed_operator"] @ state + potential_terms
 
-    _rhs[P_slice] += 5/3 * operators["M_T"] * _rhs[n_slice]
+    _rhs[P_slice] += 5/3 * operators["M_T"] @ _rhs[n_slice]
     rhs = _rhs
     return rhs
 
-def advance_micro_step(state, param, profiles, indices, operators, total_fixed_operator):
+def advance_micro_step(state, param, profiles, indices, operators, factors):
     """
     한 마이크로 스텝을 진행한다.
 
@@ -192,10 +206,9 @@ def advance_micro_step(state, param, profiles, indices, operators, total_fixed_o
 
     # RK2
     dt = param.dt
-    A = total_fixed_operator
 
-    state_half = state + dt/2 * evaluate_rhs(state, A, profiles, indices, operators)
-    state_next = state + dt * evaluate_rhs(state_half, A, profiles, indices, operators)
+    state_half = state + dt/2 * evaluate_rhs(state, profiles, indices, operators, factors)
+    state_next = state + dt * evaluate_rhs(state_half, profiles, indices, operators, factors)
 
     return state_next
     
@@ -203,6 +216,22 @@ def save_state(state, step, param):
     """
     """
     pass
+
+def prepare_factors(operators):
+    return {
+        "Gamma_1": cho_factor(
+            operators["invGamma_1"],
+            lower=True,
+            overwrite_a=False,
+            check_finite=True,
+        ),
+        "Poisson": cho_factor(
+            operators["Poisson_matrix"],
+            lower=True,
+            overwrite_a=False,
+            check_finite=True,
+        ),
+    }
 
 def solve(param, profiles, indices, operators, solution):
     """
@@ -213,7 +242,10 @@ def solve(param, profiles, indices, operators, solution):
     
     """
 
-    total_fixed_operator = operators["total_fixed_operator"]
+    time_start_solve = time.time()
+    factors = prepare_factors(operators)
+
+
     initial_state = initialize_state(param, indices, solution)
     # micro_states = np.empty((param.N_micro_steps, dim), dtype=np.complex128)
     
@@ -236,11 +268,15 @@ def solve(param, profiles, indices, operators, solution):
     for step in range(param.N_steps-1):
         logger.info(f"Processing step {step + 1}/{param.N_steps}")
 
-        states[step+1] = advance_micro_step(states[step], param, profiles, indices, operators, total_fixed_operator)
+        states[step+1] = advance_micro_step(states[step], param, profiles, indices, operators, factors)
         lnFs[step+1] = postprocessing(states[step+1], indices)
-    
+
+    time_finish_solve = time.time()
+    logger.info(f"solve in {time_finish_solve-time_start_solve} sec.")
+
     return {
         "states": states,
+        "final_state": states[-1],
         "lnFs": lnFs,
         "n_values": n_values,
     }

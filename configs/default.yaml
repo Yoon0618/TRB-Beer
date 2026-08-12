@@ -23,11 +23,11 @@ physics:
   kyrhoi_cut : 1.3
   hermite_width : 5 # w_0 = hermite_width*rhos0, Hermite 기저 함수 폭 스케일
 
-  R_hat : 2.7083333333333335 # R_hat = R/a = 1.3/0.5
+  R_hat : 2.7083333333333335 # R_hat = R/a = 1.3/0.48
   
   q_profile_type : "monotonic" # "monotonic" or "reversed"
-  q0 : 0.854 # q(r=0) = q0
-  q1 : 2.184 # q(r=1) = q1
+  q0 : 0.854 # q(rho) = q0 + q1 * rho**2
+  q1 : 2.184 #
 
   R_Lne : 2.22222222222 # 1/0.45
   R_Lte : 6.92

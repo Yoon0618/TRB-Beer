@@ -30,6 +30,14 @@ def build_q_profile(rs, param):
         "dqdr_profile": dqdr_profile
     }
 
+def evaluate_on_grid(func, grid):
+    value = np.asarray(func(grid), dtype=float)
+    return np.broadcast_to(value, grid.shape).copy()
+
+def evaluate_expression_on_grid(expr, symbol, grid):
+    func = sp.lambdify(symbol, expr, modules="numpy")
+    return evaluate_on_grid(func, grid)
+
 def build_equilibrium_profiles(rs, param):
     logger.info("Building equilibrium profiles...")
     # -------------------------------------------------------------------
@@ -70,24 +78,23 @@ def build_equilibrium_profiles(rs, param):
     # --------------------------------------------------------------------
     # evaluate the profiles at the given radial positions
 
-    modules = "numpy"
-    n_hat      = lambdify(x, n_hat_sp,     modules=modules)(rs)
-    Ti_hat     = lambdify(x, Ti_hat_sp,    modules=modules)(rs)
-    Te_hat     = lambdify(x, Te_hat_sp,    modules=modules)(rs)
-    tau_hat    = lambdify(x, tau_hat_sp,   modules=modules)(rs)
-    Pi_hat     = lambdify(x, Pi_hat_sp,    modules=modules)(rs)
+    n_hat = evaluate_expression_on_grid(n_hat_sp, x, rs)
+    Ti_hat = evaluate_expression_on_grid(Ti_hat_sp, x, rs)
+    Te_hat = evaluate_expression_on_grid(Te_hat_sp, x, rs)
+    tau_hat = evaluate_expression_on_grid(tau_hat_sp, x, rs)
+    Pi_hat = evaluate_expression_on_grid(Pi_hat_sp, x, rs)
 
-    dndr     = lambdify(x, dndr_sp,    modules=modules)(rs)
-    dTidr     = lambdify(x, dTidr_sp,    modules=modules)(rs)
-    dTedr     = lambdify(x, dTedr_sp,    modules=modules)(rs)
-    dtaudr     = lambdify(x, dtaudr_sp,    modules=modules)(rs)
-    dPidr     = lambdify(x, dPidr_sp,    modules=modules)(rs)
+    dndr = evaluate_expression_on_grid(dndr_sp, x, rs)
+    dTidr = evaluate_expression_on_grid(dTidr_sp, x, rs)
+    dTedr = evaluate_expression_on_grid(dTedr_sp, x, rs)
+    dtaudr = evaluate_expression_on_grid(dtaudr_sp, x, rs)
+    dPidr = evaluate_expression_on_grid(dPidr_sp, x, rs)
 
-    grad_ln_n     = lambdify(x, grad_ln_n_sp,    modules=modules)(rs)
-    grad_ln_Ti     = lambdify(x, grad_ln_Ti_sp,    modules=modules)(rs)
-    grad_ln_Te     = lambdify(x, grad_ln_Te_sp,    modules=modules)(rs)
-    grad_ln_tau     = lambdify(x, grad_ln_tau_sp,    modules=modules)(rs)
-    grad_ln_Pi     = lambdify(x, grad_ln_Pi_sp,    modules=modules)(rs)
+    grad_ln_n = evaluate_expression_on_grid(grad_ln_n_sp, x, rs)
+    grad_ln_Ti = evaluate_expression_on_grid(grad_ln_Ti_sp, x, rs)
+    grad_ln_Te = evaluate_expression_on_grid(grad_ln_Te_sp, x, rs)
+    grad_ln_tau = evaluate_expression_on_grid(grad_ln_tau_sp, x, rs)
+    grad_ln_Pi = evaluate_expression_on_grid(grad_ln_Pi_sp, x, rs)
 
     return {
         "n_hat": n_hat,

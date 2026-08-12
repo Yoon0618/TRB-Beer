@@ -2,10 +2,13 @@ import argparse
 from pathlib import Path
 import yaml
 import logging
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent # ./src/의 부모 폴더를 작업 경로 저장
+SAVE_DIR = BASE_DIR / Path("results")
+RUN_ID = "000"
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -66,9 +69,22 @@ def load_yaml(file_path):
 
     return config
 
-def save_data():
+def save_solution_data(data_dict):
     logger.info("Saving data...")
-    pass
+
+    SAVE_FILE_NAME = "results.npz"
+    SAVE_ = SAVE_DIR / SAVE_FILE_NAME
+    np.savez_compressed(
+        SAVE_,
+        states=data_dict["states"],
+        final_state=data_dict["final_state"],
+        lnFs=data_dict["lnFs"],
+        n_values=data_dict["n_values"],
+    )
+
+    logger.info("Results saved as %s", SAVE_)
+
+    return 0
 
 def load_saved_data(file_path):
     logger.info(f"Loading saved data from: {file_path}")

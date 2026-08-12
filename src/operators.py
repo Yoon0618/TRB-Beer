@@ -45,18 +45,19 @@ def build_p_operators(param, profiles, indices, basis):
     K_n = np.zeros((N_k, N_k))
     K_one_over_n = np.zeros((N_k, N_k))
     absK_n_sqrtT = np.zeros((N_k, N_k))
+
+    L = np.zeros((N_k, N_k))
     b = np.zeros((N_k, N_k))
     invGamma_0 = np.zeros((N_k, N_k))
     invGamma_1 = np.zeros((N_k, N_k))
-    tauI = np.eye(N_k)
     I = np.eye(N_k)
     Omega_star_n = np.zeros((N_k, N_k), dtype=np.complex128)
     Omega_star_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
     Omega_star_eta_n = np.zeros((N_k, N_k), dtype=np.complex128)
     Omega_star_eta_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
-    M_T = np.empty((N_k))
-    M_one_over_n = np.empty((N_k))
-    M_T_over_n = np.empty((N_k))
+    M_T = np.zeros((N_k, N_k))
+    M_one_over_n = np.zeros((N_k, N_k))
+    M_T_over_n = np.zeros((N_k, N_k))
 
     for (n, m), block in nm_block_slices.items():
         info = indices["surface_info"][(n, m)]
@@ -88,14 +89,13 @@ def build_p_operators(param, profiles, indices, basis):
                     K[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
 
                 # L
-                L = 0
                 if p1-2 == p2:
-                    L += L_coef * np.sqrt(p1*(p1-1))/2
+                    L[i, j] += L_coef * np.sqrt(p1*(p1-1))/2
                 elif p1 == p2:
-                    L += - L_coef * ( m1**2 * w_mn**2 / rho_mn**2 + p1 + 0.5 )
+                    L[i, j] += - L_coef * ( m1**2 * w_mn**2 / rho_mn**2 + p1 + 0.5 )
                 elif p1+2 == p2:
-                    L += L_coef * np.sqrt( (p1+1)*(p1+2) )/2
-                b[i, j] += - T_mn * L
+                    L[i, j] += L_coef * np.sqrt( (p1+1)*(p1+2) )/2
+                b[i, j] += - T_mn * L[i, j]
 
                 # k_parallel_n, k_parallel_one_over_n
                 if p1-1 >= 0: # p-1 모드가 존재하지 않을 가능성 차단
@@ -117,11 +117,17 @@ def build_p_operators(param, profiles, indices, basis):
                 Omega_star_eta_n_over_T[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*n_hat*grad_ln_T)
 
                 # M
-                if p1 == p2:
-                    M_T[i] = T_mn
-                    M_one_over_n[i] = 1/n_mn
-                    M_T_over_n[i] = T_mn/n_mn
+                # if p1 == p2: # 국소 근사일 경우
+                #     M_T[i] = T_mn
+                #     M_T_over_n[i] = T_mn/n_mn
+                #     M_one_over_n[i] = 1/n_mn
+                
+                # 국소 근사 없이 직접 적분할 경우
+                M_T[i, j] = np.sum(rdrs_Wi_Wj * T)
+                M_T_over_n[i, j] = np.sum(rdrs_Wi_Wj * T / n_hat)
+                M_one_over_n[i, j] = np.sum(rdrs_Wi_Wj / n_hat)
 
+    L2 = L @ L
     invGamma_0 = I + b
     invGamma_1 = I + b/2
     Poisson_matrix = tau*I + (tau + 1)*b
@@ -135,6 +141,8 @@ def build_p_operators(param, profiles, indices, basis):
 
         "absK_n_sqrtT": absK_n_sqrtT,
 
+        "L": L,
+        "L2": L2,
         "invGamma_0": invGamma_0,
         "invGamma_1": invGamma_1,
         "Poisson_matrix": Poisson_matrix,
@@ -314,6 +322,9 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     K_one_over_n = operators["K_one_over_n"]
     absK_n_sqrtT = operators["absK_n_sqrtT"]
 
+    L = operators["L"]
+    L2 = operators["L2"]
+
     Omega_d = operators["Omega_d"]
     Omega_d_n = operators["Omega_d_n"]
     Omega_d_one_over_T = operators["Omega_d_one_over_T"]
@@ -324,48 +335,40 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     G_n = operators["G_n"]
     G_n_sqrtT_sgn = operators["G_n_sqrtT_sgn"]
 
-    M_T = operators["M_T"]
     M_one_over_n = operators["M_one_over_n"]
     M_T_over_n = operators["M_T_over_n"]
-    
+
+    # damping operator
+    D_c = param.damping_c * ( param.mu1 * L - param.mu2 * L2 )
+
+    # ------------------------------------------------
     # n
     A12 = -1j * K_n + G_n
     A13 = -2 * Omega_d_one_over_T
-    # A14 = 
 
     # V
     A22 = - (4 + 2 * param.b_5) * Omega_d - 2 * param.a_5 * absOmega_d
     A23 = -1j * K_one_over_n
-    # A24 = 
 
     # P
     A31 = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) * M_T_over_n
     A33 = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) * M_one_over_n
-    # A34 = 
-
-    A_dndt = 5/3 * M_T
 
     A00 = np.zeros_like(A12)
-
-    # A1 = np.block([
-    #     A00, A12, A13
-    # ])
-
-    # A2 = np.block([
-    #     A00, A22, A23
-    # ])
-
-    # A3 = np.block([
-    #     A31, A00, A33
-    # ])
 
     total_fixed_operator = np.block([
         [A00, A12, A13],
         [A00, A22, A23],
         [A31, A00, A33]
     ])
+
+    damping_operator = np.block([
+        [D_c, A00, A00],
+        [A00, D_c, A00],
+        [A00, A00, D_c],
+    ])
     
-    return total_fixed_operator
+    return total_fixed_operator + damping_operator
 
 def build_operators(param, profiles, indices, basis):
     logger.info("Building operators...")
