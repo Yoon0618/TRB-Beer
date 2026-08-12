@@ -4,6 +4,12 @@ __pycache__
 # AI
 .agents
 
+# 
+/excercises/
 
 # generated simulation outputs
 /results/
+
+# 
+*.zip
+test.py
