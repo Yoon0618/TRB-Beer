@@ -17,9 +17,10 @@ def build_q_profile(rs, param):
     logger.info("Building q profile...")
     if param.q_profile_type == "monotonic":
         q_profile_func = lambda r: param.q0 + param.q1 * r**2
+        q_profile_root = lambda q: np.sqrt( (q-param.q0)/param.q1 )
         dqdr_profile_func = lambda r: 2 * param.q1 * r
     elif param.q_profile_type == "reversed":
-        raise ValueError("Reversed q profile is not implemented yet.")
+        raise NotImplementedError("Reversed q profile is not implemented yet.")
     
     q_profile = q_profile_func(rs)
     dqdr_profile = dqdr_profile_func(rs)
@@ -27,7 +28,9 @@ def build_q_profile(rs, param):
     logger.info("q profile built successfully.")
     return {
         "q_profile": q_profile,
-        "dqdr_profile": dqdr_profile
+        "q_profile_root": q_profile_root,
+        "dqdr_profile": dqdr_profile,
+        "dqdr_profile_func": dqdr_profile_func
     }
 
 def evaluate_on_grid(func, grid):
@@ -55,6 +58,7 @@ def build_equilibrium_profiles(rs, param):
     xx = (x - sp.Rational(1, 2)) / sp.Float(0.3)
 
     # ------------ equilibrium profiles based on cyclone case -----------
+
     n_hat_sp   = exp(-0.3*R_Lne/R_hat*tanh(xx))
     Ti_hat_sp  = exp(-0.3*R_Lti/R_hat*tanh(xx))
     Te_hat_sp  = 1/tau * exp(-0.3*R_Lte/R_hat*tanh(xx))

@@ -3,6 +3,24 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+
+def growth_rate_in_lne_units(param, gamma_raw):
+    """Convert ``gamma * a / v_ti`` to ``gamma * L_n / v_ti``.
+
+    The simulation time is normalized to ``a / v_ti``, so a fitted slope is
+    ``gamma_raw = gamma_physical * a / v_ti``.  The literature plots use
+    ``gamma_physical * L_n / v_ti``.  Since
+    ``a / L_n = (R / L_n) / (R / a) = R_Lne / R_hat``, the required
+    conversion is ``gamma_raw / (a / L_n) = gamma_raw * R_hat / R_Lne``.
+    """
+    a_over_lne = float(param.R_Lne) / float(param.R_hat)
+    if not np.isfinite(a_over_lne) or a_over_lne <= 0.0:
+        raise ValueError(
+            "R_Lne / R_hat must be finite and positive to normalize growth rates"
+        )
+    return np.asarray(gamma_raw, dtype=float) / a_over_lne
+
+
 def visualize_index_table(mode_table, title="Mode Table"):
     pass
 
@@ -161,7 +179,9 @@ def visualize_lnF(param, lnFs, n_values=None):
     Returns
     -------
     numpy.ndarray
-        ``n_values`` 순서의 n별 성장률.
+        ``n_values`` 순서의 문헌 단위 성장률
+        ``gamma_physical * L_n / v_ti``. 피팅된 원시 기울기
+        ``gamma_physical * a / v_ti``에는 ``R_hat / R_Lne``가 곱해진다.
     """
     lnFs = np.asarray(lnFs, dtype=float)
     if lnFs.ndim != 2:
@@ -207,7 +227,7 @@ def visualize_lnF(param, lnFs, n_values=None):
         num_times - 2,
     )
     fit_start_time = ts[fit_start_index]
-    gammas = np.empty(num_n, dtype=float)
+    gammas_raw = np.empty(num_n, dtype=float)
 
     for i, n in enumerate(n_values):
         lnF = time_series[:, i]
@@ -228,7 +248,9 @@ def visualize_lnF(param, lnFs, n_values=None):
             fit_values,
             rcond=None,
         )[0]
-        gammas[i] = gamma
+        gammas_raw[i] = gamma
+
+    gammas = growth_rate_in_lne_units(param, gammas_raw)
 
     rho_reference = 0.5
     q_reference = param.q0 + param.q1 * rho_reference**2
@@ -240,10 +262,15 @@ def visualize_lnF(param, lnFs, n_values=None):
     )
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    ax.plot(kyrhois, gammas, "o-", label=r"Growth rate $\gamma$")
+    ax.plot(
+        kyrhois,
+        gammas,
+        "o-",
+        label=r"Growth rate $\gamma L_n/v_{ti}$",
+    )
     ax.set_title("Growth rates from time evolution")
     ax.set_xlabel(r"$k_y \rho_i$")
-    ax.set_ylabel(r"Growth rate $\gamma$")
+    ax.set_ylabel(r"Growth rate $\gamma L_n/v_{ti}$")
 
     ax_top = ax.secondary_xaxis("top")
     ax_top.set_xticks(kyrhois)

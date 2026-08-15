@@ -40,12 +40,11 @@ def build_p_operators(param, profiles, indices, basis):
     n_profile = profiles["n_hat"]
     tau = param.tau
 
-    # 연산자 초기화
+    # --------------------------- 연산자 초기화 -------------------------------
     K = np.zeros((N_k, N_k))
     K_n = np.zeros((N_k, N_k))
     K_one_over_n = np.zeros((N_k, N_k))
     absK_n_sqrtT = np.zeros((N_k, N_k))
-
     L = np.zeros((N_k, N_k))
     b = np.zeros((N_k, N_k))
     invGamma_0 = np.zeros((N_k, N_k))
@@ -71,7 +70,6 @@ def build_p_operators(param, profiles, indices, basis):
         T_mn = T[info.rho_index]
         n_mn = n_profile[info.rho_index]
         Omega_star_coef = 1j*m*param.rho_star
-        k_mn = m/q_mn-n
         k_abs_mn = np.abs( m/q_profile - n)
 
         # (n, m) 블록 안 모든 p 모드들을 순회한다.
@@ -351,8 +349,8 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     A23 = -1j * K_one_over_n
 
     # P
-    A31 = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) * M_T_over_n
-    A33 = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) * M_one_over_n
+    A31 = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_T_over_n
+    A33 = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_one_over_n
 
     A00 = np.zeros_like(A12)
 

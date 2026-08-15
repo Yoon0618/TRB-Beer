@@ -48,7 +48,8 @@ def find_rational_surface(n, m, param, profiles):
     '''
     q_mn = m/n
     rho_mn_index = int(np.argmin(np.abs(profiles["q_profile"] - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
-    rho_mn = profiles["rs"][rho_mn_index]
+    # rho_mn_snapped = profiles["rs"][rho_mn_index] # r 격자에 snap된 rho 값
+    rho_mn = profiles["q_profile_root"](q_mn) # q_mn = q를 직접 풀어 얻은 rho 값
 
     # rho가 rs 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
     if rho_mn < param.r_start or rho_mn > param.r_end:
@@ -93,7 +94,7 @@ def build_surface_info(n: int, m: int, param, profiles):
         return None
 
     q_mn = m/n
-    dqdr_mn = profiles["dqdr_profile"][rho_mn_index]
+    dqdr_mn = profiles["dqdr_profile_func"](rho_mn)
     width = compute_mode_width(rho_mn, param)
 
     return SurfaceInfo(
@@ -151,7 +152,7 @@ def build_indices(param, profiles):
             )
 
     # 추가적인 데이터 생성
-    N_k =len(mode_table) # 총 모드 개수
+    N_k = len(mode_table) # 총 모드 개수
     n_slice = slice(0, N_k) # 계수 벡터에서 밀도 모드 계수의 인덱스 범위
     V_slice = slice(N_k, 2 * N_k) # 계수 벡터에서 전위 모드 계수의 인덱스 범위
     P_slice = slice(2 * N_k, 3 * N_k) # 계수 벡터에서 압력 모드 계수의 인덱스 범위
