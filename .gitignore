@@ -3,10 +3,19 @@ __pycache__
 
 # AI
 .agents
+AGENTS.md
+.playwright-cli
 
 # generated simulation outputs
 /results/
 
+/tmp
+
 # 
 *.zip
 test.py
+
+# local frontend dependencies
+/tools
+/tools/run-comparison/frontend/node_modules/
+/tools/run-comparison/*.log

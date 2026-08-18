@@ -67,11 +67,16 @@ def find_rational_surface(
     q_profile은 monotonic하다고 가정한다.
     '''
     q_mn = m/n
-    rho_mn_index = int(np.argmin(np.abs(profiles.q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
+    q_profile = profiles.q_profile
+    q_min, q_max = np.min(q_profile), np.max(q_profile)
+    if q_mn < q_min or q_mn > q_max:
+        return -1, None
+
+    rho_mn_index = int(np.argmin(np.abs(q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
     # rho_mn_snapped = profiles.rs[rho_mn_index] # r 격자에 snap된 rho 값
     rho_mn = profiles.q_profile_root(q_mn) # q_mn = q를 직접 풀어 얻은 rho 값
 
-    # rho가 rs 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
+    # rho가 r 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
     if rho_mn < param.r_start or rho_mn > param.r_end:
         return -1, None
     
@@ -130,6 +135,7 @@ def build_surface_info(
 
 def build_indices(param: Parameters, profiles) -> Indices:
     logger.info("Building indices...")
+    
     ns = list(range(param.n_start, param.n_end + 1, param.n_delta))
     ms = list(range(1, param.m + 1))
     ps = list(range(param.p))
@@ -180,6 +186,7 @@ def build_indices(param: Parameters, profiles) -> Indices:
     P_slice = slice(2 * N_k, 3 * N_k) # 계수 벡터에서 압력 모드 계수의 인덱스 범위
 
     logger.info("Indices built successfully.")
+
     return Indices(
         mode_table=np.asarray(mode_table, dtype=np.int64),
         index_of_mode=index_of_mode,

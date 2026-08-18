@@ -51,6 +51,7 @@ class Profiles():
 
 def build_q_profile(rs: NDArray, param: Parameters) -> dict:
     logger.info("Building q profile...")
+
     if param.q_profile_type == "monotonic":
         q_profile_func = lambda r: param.q0 + param.q1 * r**2
         q_profile_root = lambda q: np.sqrt( (q-param.q0)/param.q1 )
@@ -68,6 +69,7 @@ def build_q_profile(rs: NDArray, param: Parameters) -> dict:
         "dqdr_profile": dqdr_profile,
         "dqdr_profile_func": dqdr_profile_func
     }
+
 
 def evaluate_on_grid(func, grid):
     value = np.asarray(func(grid), dtype=float)
@@ -166,6 +168,7 @@ def build_profiles(param: Parameters) -> Profiles:
 
     
     logger.info("Profiles built successfully.")
+
     return Profiles(
         rs=rs,
         thetas=thetas,
