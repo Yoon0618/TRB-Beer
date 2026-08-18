@@ -4,6 +4,10 @@ from scipy.linalg import solveh_banded
 import logging
 import time
 
+from .parameters import Parameters
+from .indices import Indices
+from .operators import Operators
+
 logger = logging.getLogger(__name__)
 
 
@@ -77,10 +81,10 @@ def solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_ter
     Au = v 형태로 정리한 뒤, u를 구한다.
     
     """
-    # invGamma_1 = operators["invGamma_1"]
+    # invGamma_1 = operators.invGamma_1
     # Gamma_1_n = apply_Gamma_1(invGamma_1, n)
     # Gamma_2_T = apply_Gamma_2(invGamma_1, T)
-    rhs = operators["invGamma_0"] @ ( operators["M_T_over_n"] @ cached_terms["Gamma_1_n"] + cached_terms["Gamma_2_T"] )
+    rhs = operators.invGamma_0 @ ( operators.M_T_over_n @ cached_terms["Gamma_1_n"] + cached_terms["Gamma_2_T"] )
 
     phi = apply_Gamma_1(factors["Poisson"], rhs)
     return phi
@@ -105,8 +109,8 @@ def postprocessing(F, indices=None):
     if indices is None:
         return np.log(np.linalg.norm(F))
 
-    N_k = indices["N_k"]
-    n_block_slices = indices["n_block_slices"]
+    N_k = indices.N_k
+    n_block_slices = indices.n_block_slices
     lnFs = np.empty(len(n_block_slices), dtype=float)
 
     for i, mode_slice in enumerate(n_block_slices.values()):
@@ -133,15 +137,15 @@ def initialize_state(param, indices, solution):
         raise ValueError
         initial_state = solution["final_state"]
     else:
-        initial_state = np.full(3*indices["N_k"], fill_value=param.F0, dtype=np.complex128)
+        initial_state = np.full(3*indices.N_k, fill_value=param.F0, dtype=np.complex128)
 
     return initial_state
 
 
 def calculate_potential_terms(state, profiles, indices, operators, factors):
-    n = state[indices["n_slice"]]
-    P = state[indices["P_slice"]]
-    T = operators["M_one_over_n"] @ P - operators["M_T_over_n"] @ n
+    n = state[indices.n_slice]
+    P = state[indices.P_slice]
+    T = operators.M_one_over_n @ P - operators.M_T_over_n @ n
 
     Gamma_1_factor = factors["Gamma_1"]
     Gamma_1_n = apply_Gamma_1(Gamma_1_factor, n)
@@ -149,7 +153,7 @@ def calculate_potential_terms(state, profiles, indices, operators, factors):
 
 
     phi = solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_terms={"Gamma_1_n": Gamma_1_n, "Gamma_2_T": Gamma_2_T})
-    # invGamma_1 = operators["invGamma_1"]
+    # invGamma_1 = operators.invGamma_1
     # Phi_1 = apply_Gamma_1(invGamma_1, phi)
     # Phi_2 = apply_Gamma_1(invGamma_1, Phi_1)
     # Phi_3 = apply_Gamma_1(invGamma_1, Phi_2)
@@ -163,15 +167,15 @@ def calculate_potential_terms(state, profiles, indices, operators, factors):
     Phi_2 = apply_Gamma_1(Gamma_1_factor, Phi_1)
     Phi_3 = apply_Gamma_1(Gamma_1_factor, Phi_2)
 
-    K = operators["K"]
-    G = operators["G"]
+    K = operators.K
+    G = operators.G
     
-    Omega_d_n = operators["Omega_d_n"]
-    Omega_d_n_over_T = operators["Omega_d_n_over_T"]
-    Omega_star_n = operators["Omega_star_n"]
-    Omega_star_n_over_T = operators["Omega_star_n_over_T"]
-    Omega_star_eta_n = operators["Omega_star_eta_n"]
-    Omega_star_eta_n_over_T = operators["Omega_star_eta_n_over_T"]
+    Omega_d_n = operators.Omega_d_n
+    Omega_d_n_over_T = operators.Omega_d_n_over_T
+    Omega_star_n = operators.Omega_star_n
+    Omega_star_n_over_T = operators.Omega_star_n_over_T
+    Omega_star_eta_n = operators.Omega_star_eta_n
+    Omega_star_eta_n_over_T = operators.Omega_star_eta_n_over_T
 
     A14 = ( - Omega_star_n_over_T - Omega_d_n_over_T - Omega_star_eta_n_over_T ) @ Phi_1 + ( - Omega_d_n_over_T + Omega_star_eta_n_over_T ) @ Phi_2
     A24 = ( -1j * K + G ) @ Phi_1 - G @ Phi_2
@@ -185,13 +189,13 @@ def evaluate_rhs(state, profiles, indices, operators, factors):
     계산 효율성과 직관적인 코드를 위해 dndt 항과 potential 항을 따로 계산한 뒤 더해준다.
     """
     logger.debug("evaluating rhs...")
-    n_slice = indices["n_slice"]
-    P_slice = indices["P_slice"]
+    n_slice = indices.n_slice
+    P_slice = indices.P_slice
     potential_terms = calculate_potential_terms(state, profiles, indices, operators, factors)
 
-    rhs = operators["total_fixed_operator"] @ state + potential_terms
+    rhs = operators.total_fixed_operator @ state + potential_terms
 
-    rhs[P_slice] += 5/3 * operators["M_T"] @ rhs[n_slice]
+    rhs[P_slice] += 5/3 * operators.M_T @ rhs[n_slice]
     logger.debug("evaluation done.")
     return rhs
 
@@ -223,20 +227,26 @@ def save_state(state, step, param):
 def prepare_factors(operators):
     return {
         "Gamma_1": cho_factor(
-            operators["invGamma_1"],
+            operators.invGamma_1,
             lower=True,
             overwrite_a=False,
             check_finite=True,
         ),
         "Poisson": cho_factor(
-            operators["Poisson_matrix"],
+            operators.Poisson_matrix,
             lower=True,
             overwrite_a=False,
             check_finite=True,
         ),
     }
 
-def solve(param, profiles, indices, operators, solution):
+def solve(
+    param: Parameters,
+    profiles,
+    indices: Indices,
+    operators: Operators,
+    solution,
+):
     """
     필요한 아웃풋: 모드의 성장률
 
@@ -252,7 +262,7 @@ def solve(param, profiles, indices, operators, solution):
     initial_state = initialize_state(param, indices, solution)
     # micro_states = np.empty((param.N_micro_steps, dim), dtype=np.complex128)
     
-    dim = 3 * indices["N_k"]
+    dim = 3 * indices.N_k
     # for macro_step in range(param.N_macro_steps):
     #     logger.info(f"Processing macro step {macro_step + 1}/{param.N_macro_steps}")
 
@@ -265,7 +275,7 @@ def solve(param, profiles, indices, operators, solution):
     states = np.empty((param.N_steps, dim), dtype=np.complex128)
     states[0] = initial_state
 
-    n_values = np.asarray(list(indices["n_block_slices"]), dtype=int)
+    n_values = np.asarray(list(indices.n_block_slices), dtype=int)
     lnFs = np.empty((param.N_steps, len(n_values)), dtype=np.float64)
     lnFs[0] = postprocessing(states[0], indices)
     for step in range(param.N_steps-1):

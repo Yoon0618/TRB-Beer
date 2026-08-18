@@ -1,7 +1,13 @@
 import numpy as np
+from numpy.typing import NDArray
+from dataclasses import dataclass
+from typing import Any
+
 import sympy as sp
 from sympy import exp, log, tanh, lambdify, simplify, diff
 import logging
+
+from .parameters import Parameters
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +19,37 @@ dqdr_profile = [dq/dr(r) for r in rs] shape = (r_num,)
 
 
 """
-def build_q_profile(rs, param):
+FloatArray = NDArray[np.float64]
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Profiles():
+    rs: FloatArray
+    thetas: FloatArray
+
+    q_profile: FloatArray
+    dqdr_profile: FloatArray
+    q_profile_root: Any
+    dqdr_profile_func: Any
+
+    n_hat: FloatArray
+    Ti_hat: FloatArray
+    Te_hat: FloatArray
+    tau_hat: FloatArray
+    Pi_hat: FloatArray
+
+    dndr: FloatArray
+    dTidr: FloatArray
+    dTedr: FloatArray
+    dtaudr: FloatArray
+    dPidr: FloatArray
+
+    grad_ln_n: FloatArray
+    grad_ln_Ti: FloatArray
+    grad_ln_Te: FloatArray
+    grad_ln_tau: FloatArray
+    grad_ln_Pi: FloatArray
+
+def build_q_profile(rs: NDArray, param: Parameters) -> dict:
     logger.info("Building q profile...")
     if param.q_profile_type == "monotonic":
         q_profile_func = lambda r: param.q0 + param.q1 * r**2
@@ -41,7 +77,7 @@ def evaluate_expression_on_grid(expr, symbol, grid):
     func = sp.lambdify(symbol, expr, modules="numpy")
     return evaluate_on_grid(func, grid)
 
-def build_equilibrium_profiles(rs, param):
+def build_equilibrium_profiles(rs, param: Parameters):
     logger.info("Building equilibrium profiles...")
     # -------------------------------------------------------------------
     # load parameters
@@ -120,7 +156,7 @@ def build_equilibrium_profiles(rs, param):
         "grad_ln_Pi": grad_ln_Pi
     }
 
-def build_profiles(param):
+def build_profiles(param: Parameters) -> Profiles:
     logger.info("Building profiles...")
 
     rs = np.linspace(param.dr, 1.0, param.r_num)
@@ -130,9 +166,9 @@ def build_profiles(param):
 
     
     logger.info("Profiles built successfully.")
-    return {
-        "rs": rs,
-        "thetas": thetas,
+    return Profiles(
+        rs=rs,
+        thetas=thetas,
         **q_profile_dict,
         **equilibrium_profiles_dict,
-    }
+    )

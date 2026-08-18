@@ -1,10 +1,22 @@
 import numpy as np
+from numpy.typing import NDArray
 import scipy.special as sp
+from dataclasses import dataclass
 import logging
+
+from .parameters import Parameters
+from .indices import Indices
 
 logger = logging.getLogger(__name__)
 
-def _build_integral_grid(param, profiles):
+@dataclass(slots=True, frozen=True)
+class Basis():
+    W: NDArray[np.float64]
+    dWdr: NDArray[np.float64]
+    rdrs: NDArray[np.float64]
+    drs: NDArray[np.float64]
+
+def _build_integral_grid(param: Parameters, profiles) -> dict[str, NDArray]:
     '''
     radial 방향에 대한 내적을 계산하기 위해 필요한 rdrs, drs를 만든다.
     
@@ -34,29 +46,29 @@ def _build_integral_grid(param, profiles):
     drs[0] *= 0.5
     drs[-1] *= 0.5
 
-    rdrs = profiles["rs"] * drs
+    rdrs = profiles.rs * drs
 
     return {
         "rdrs": rdrs,
         "drs": drs
     }
 
-def build_basis(param, profiles, indices):
+def build_basis(param: Parameters, profiles, indices: Indices) -> Basis:
     logger.info("Building basis functions...")
     # profiles data load
-    rs = profiles["rs"]
+    rs = profiles.rs
 
     # indices data load
-    mode_table = indices["mode_table"]
+    mode_table = indices.mode_table
 
     integral_vars = _build_integral_grid(param, profiles)
 
     # 초기화
-    W = np.empty((indices["N_k"], len(rs)))
+    W = np.empty((indices.N_k, len(rs)))
     dWdr = np.empty_like(W)
 
     for k, (n, m, p) in enumerate(mode_table):
-        info = indices["surface_info"][(n, m)]
+        info = indices.surface_info[(n, m)]
         rho_mn = info.rho
         w_mn = info.width
 
@@ -74,8 +86,9 @@ def build_basis(param, profiles, indices):
         dWdr[k, :] = raw_dWdr / norm
         
     logger.info("Basis functions built successfully.")
-    return {
-        "W": W,
-        "dWdr": dWdr,
-        **integral_vars,
-    }
+    return Basis(
+        W=W,
+        dWdr=dWdr,
+        rdrs=integral_vars["rdrs"],
+        drs=integral_vars["drs"],
+    )

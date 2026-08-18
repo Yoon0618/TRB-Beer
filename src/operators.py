@@ -1,15 +1,54 @@
 import numpy as np
+from numpy.typing import NDArray
 import logging
+from dataclasses import dataclass
+
+from .parameters import Parameters
+from .indices import Indices
+from .basis import Basis
 
 logger = logging.getLogger(__name__)
 
-def braket(W_i, W_j=1.0, weight=1.0, F=1.0):
+@dataclass(slots=True, frozen=True)
+class Operators():
+    K: NDArray
+    K_n: NDArray
+    K_one_over_n: NDArray
+    absK_n_sqrtT: NDArray
+    L: NDArray
+    L2: NDArray
+    invGamma_0: NDArray
+    invGamma_1: NDArray
+    Poisson_matrix: NDArray
+    Omega_star_n: NDArray
+    Omega_star_n_over_T: NDArray
+    Omega_star_eta_n: NDArray
+    Omega_star_eta_n_over_T: NDArray
+    I: NDArray
+    Omega_d: NDArray
+    Omega_d_n: NDArray
+    Omega_d_one_over_T: NDArray
+    Omega_d_n_over_T: NDArray
+    absOmega_d: NDArray
+    absOmega_d_n: NDArray
+    G: NDArray
+    G_n: NDArray
+    G_n_sqrtT: NDArray
+    G_n_sqrtT_sgn: NDArray
+    M_T: NDArray
+    M_one_over_n: NDArray
+    M_T_over_n: NDArray
+    total_fixed_operator: NDArray
+
+def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
     """
     <W_i | F | W_j> = integral_0^1 rho drho  W_i^* F W_j
     """
     return np.sum(weight * W_i * F * W_j)
 
-def build_p_operators(param, profiles, indices, basis):
+def build_p_operators(
+        param: Parameters, profiles, indices: Indices, basis: Basis
+        ) -> dict[str, NDArray]:
     """
     K, omega_d 연산자는 같은 m,n 일 때만 값이 있다. 따라서 연산자들의 값을 0으로 초기화하고, (n, m) 블록 별로 for 문을 돌려 연산자들을 계산한다.
     """
@@ -17,27 +56,27 @@ def build_p_operators(param, profiles, indices, basis):
     logger.info("Building p operators...")
 
     # 필요한 인덱스 변수들을 가져온다.
-    mode_table = indices["mode_table"]
-    index_of_mode = indices["index_of_mode"]
-    nm_block_slices = indices["nm_block_slices"]
-    N_k = indices["N_k"]
+    mode_table = indices.mode_table
+    index_of_mode = indices.index_of_mode
+    nm_block_slices = indices.nm_block_slices
+    N_k = indices.N_k
 
     # 기저함수 가져오기
-    W = basis["W"]
-    rdrs = basis["rdrs"]
-    drs = basis["drs"]
+    W = basis.W
+    rdrs = basis.rdrs
+    drs = basis.drs
     
     # 프로파일 가져오기
-    rs = profiles["rs"]
-    q_profile = profiles["q_profile"]
-    n_hat = profiles["n_hat"]
-    dndr = profiles["dndr"]
-    dTdr = profiles["dTidr"]
-    grad_ln_n = profiles["grad_ln_n"]
-    grad_ln_T = profiles["grad_ln_Ti"]
-    T = profiles["Ti_hat"]
+    rs = profiles.rs
+    q_profile = profiles.q_profile
+    n_hat = profiles.n_hat
+    dndr = profiles.dndr
+    dTdr = profiles.dTidr
+    grad_ln_n = profiles.grad_ln_n
+    grad_ln_T = profiles.grad_ln_Ti
+    T = profiles.Ti_hat
     sqrtT = np.sqrt(T)
-    n_profile = profiles["n_hat"]
+    n_profile = profiles.n_hat
     tau = param.tau
 
     # --------------------------- 연산자 초기화 -------------------------------
@@ -59,7 +98,7 @@ def build_p_operators(param, profiles, indices, basis):
     M_T_over_n = np.zeros((N_k, N_k))
 
     for (n, m), block in nm_block_slices.items():
-        info = indices["surface_info"][(n, m)]
+        info = indices.surface_info[(n, m)]
         rho_mn = info.rho
         q_mn = info.q
         dqdr_mn = info.dqdr
@@ -157,7 +196,9 @@ def build_p_operators(param, profiles, indices, basis):
         "I": I
     }
 
-def build_m_operators(param, profiles, indices, basis):
+def build_m_operators(
+        param: Parameters, profiles, indices: Indices, basis: Basis
+    ) -> dict[str, NDArray]:
     """
     Omega_d, G 연산자는 delta n만 가지고, m 모드를 섞는다.
 
@@ -169,24 +210,24 @@ def build_m_operators(param, profiles, indices, basis):
 
     # ---------------------------- 필요한 변수 불러오기 ----------------------------
     # 필요한 인덱스 변수들을 가져온다.
-    mode_table = indices["mode_table"]
-    index_of_mode = indices["index_of_mode"]
-    n_block_slices = indices["n_block_slices"]
-    nm_block_slices = indices["nm_block_slices"]
-    N_k = indices["N_k"]
-    rdrs = basis["rdrs"]
-    drs = basis["drs"]
+    mode_table = indices.mode_table
+    index_of_mode = indices.index_of_mode
+    n_block_slices = indices.n_block_slices
+    nm_block_slices = indices.nm_block_slices
+    N_k = indices.N_k
+    rdrs = basis.rdrs
+    drs = basis.drs
 
     # 기저함수 가져오기
-    W = basis["W"]
-    dWdr = basis["dWdr"]
+    W = basis.W
+    dWdr = basis.dWdr
 
     # 프로파일 가져오기
-    rs = profiles["rs"]
-    thetas = profiles["thetas"]
-    q_profile = profiles["q_profile"]
-    n_hat = profiles["n_hat"]
-    T = profiles["Ti_hat"]
+    rs = profiles.rs
+    thetas = profiles.thetas
+    q_profile = profiles.q_profile
+    n_hat = profiles.n_hat
+    T = profiles.Ti_hat
     sqrtT = np.sqrt(T)
 
     # ---------------------------- 연산자 초기화 --------------------------------
@@ -368,7 +409,9 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     
     return total_fixed_operator + damping_operator
 
-def build_operators(param, profiles, indices, basis):
+def build_operators(
+        param: Parameters, profiles, indices: Indices, basis: Basis
+        ) -> Operators:
     logger.info("Building operators...")
     p_operators = build_p_operators(param, profiles, indices, basis)
 
@@ -387,5 +430,5 @@ def build_operators(param, profiles, indices, basis):
     logger.info("Fixed total operator built successfully")
 
     operators = {**operators, "total_fixed_operator": total_fixed_operator}
-    return operators
+    return Operators(**operators)
 

@@ -27,7 +27,10 @@ ps = {0, 1, ..., Np}
 
 import numpy as np
 from dataclasses import dataclass
+from numpy.typing import NDArray
 import logging
+
+from .parameters import Parameters
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +42,24 @@ class SurfaceInfo:
     dqdr: float
     width: float
 
-def find_rational_surface(n, m, param, profiles):
+@dataclass(frozen=True, slots=True)
+class Indices:
+    mode_table: NDArray[np.int64]
+    index_of_mode: NDArray[np.int64]
+
+    surface_info: dict[tuple[int, int], SurfaceInfo]
+    n_block_slices: dict[int, slice]
+    nm_block_slices: dict[tuple[int, int], slice]
+
+    N_k: int
+
+    n_slice: slice
+    V_slice: slice
+    P_slice: slice
+
+def find_rational_surface(
+        n: int, m: int, param: Parameters, profiles
+        ):
     '''
     q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
 
@@ -47,9 +67,9 @@ def find_rational_surface(n, m, param, profiles):
     q_profile은 monotonic하다고 가정한다.
     '''
     q_mn = m/n
-    rho_mn_index = int(np.argmin(np.abs(profiles["q_profile"] - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
-    # rho_mn_snapped = profiles["rs"][rho_mn_index] # r 격자에 snap된 rho 값
-    rho_mn = profiles["q_profile_root"](q_mn) # q_mn = q를 직접 풀어 얻은 rho 값
+    rho_mn_index = int(np.argmin(np.abs(profiles.q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
+    # rho_mn_snapped = profiles.rs[rho_mn_index] # r 격자에 snap된 rho 값
+    rho_mn = profiles.q_profile_root(q_mn) # q_mn = q를 직접 풀어 얻은 rho 값
 
     # rho가 rs 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
     if rho_mn < param.r_start or rho_mn > param.r_end:
@@ -83,7 +103,9 @@ def compute_mode_width(rho, param):
     return w_mn
 
 
-def build_surface_info(n: int, m: int, param, profiles):
+def build_surface_info(
+        n: int, m: int, param: Parameters, profiles
+        ):
 
     rho_mn_index, rho_mn = find_rational_surface(n=n, m=m, param=param, profiles=profiles)
 
@@ -94,7 +116,7 @@ def build_surface_info(n: int, m: int, param, profiles):
         return None
 
     q_mn = m/n
-    dqdr_mn = profiles["dqdr_profile_func"](rho_mn)
+    dqdr_mn = profiles.dqdr_profile_func(rho_mn)
     width = compute_mode_width(rho_mn, param)
 
     return SurfaceInfo(
@@ -106,7 +128,7 @@ def build_surface_info(n: int, m: int, param, profiles):
     )
 
 
-def build_indices(param, profiles):
+def build_indices(param: Parameters, profiles) -> Indices:
     logger.info("Building indices...")
     ns = list(range(param.n_start, param.n_end + 1, param.n_delta))
     ms = list(range(1, param.m + 1))
@@ -158,14 +180,14 @@ def build_indices(param, profiles):
     P_slice = slice(2 * N_k, 3 * N_k) # 계수 벡터에서 압력 모드 계수의 인덱스 범위
 
     logger.info("Indices built successfully.")
-    return {
-        "mode_table": np.asarray(mode_table, dtype=np.int64),
-        "index_of_mode": index_of_mode,
-        "surface_info": surface_info,
-        "n_block_slices": n_block_slices,
-        "nm_block_slices": nm_block_slices,
-        "N_k": N_k,
-        "n_slice": n_slice,
-        "V_slice": V_slice,
-        "P_slice": P_slice,
-    }
+    return Indices(
+        mode_table=np.asarray(mode_table, dtype=np.int64),
+        index_of_mode=index_of_mode,
+        surface_info=surface_info,
+        n_block_slices=n_block_slices,
+        nm_block_slices=nm_block_slices,
+        N_k=N_k,
+        n_slice=n_slice,
+        V_slice=V_slice,
+        P_slice=P_slice,
+    )

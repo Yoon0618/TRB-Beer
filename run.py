@@ -50,27 +50,27 @@ def main():
         solution = None
 
     # visualize_operator_matrix(
-    #     operators["K"],
+    #     operators.K,
     #     title="K Parallel Operator Matrix",
-    #     mode_table=indices["mode_table"],
+    #     mode_table=indices.mode_table,
     # )
     
     # visualize_operator_matrix(
-    #     operators["Omega_d"],
+    #     operators.Omega_d,
     #     title="Omega_d Perpendicular Operator Matrix",
-    #     mode_table=indices["mode_table"],
+    #     mode_table=indices.mode_table,
     # )
 
     # visualize_operator_matrix(
-    #         operators["absOmega_d"],
+    #         operators.absOmega_d,
     #         title="absOmega_d Perpendicular Operator Matrix",
-    #         mode_table=indices["mode_table"],
+    #         mode_table=indices.mode_table,
     #     )
 
     # visualize_operator_matrix(
-    #     operators["M_T"],
+    #     operators.M_T,
     #     title="absOmega_d Perpendicular Operator Matrix",
-    #     mode_table=indices["mode_table"],
+    #     mode_table=indices.mode_table,
     # )
     
     solution = solve(param, profiles, indices, operators, solution)
