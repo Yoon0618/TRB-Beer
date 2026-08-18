@@ -65,23 +65,6 @@ def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
 #     """
 #     return I
 
-def evaluate_zeros_of_k(
-        param: Parameters, indices: Indices, q_profile
-        ) -> dict[tuple[int, int], NDArray[np.float64]]:
-    """
-    K = m/q(r) - n = 0
-    n = m/q
-    qn = m
-    q = m/n 인 r을 구하기
-    """
-    zeross = {}
-
-    for (n, m) in indices.mode_table:
-
-        zeross[(n, m)] = 
-
-    return zeross
-
 # def build_one_mn_block_operators(block_idx: tuple, block_slice: slice, param, profiles, indices, basis):
 #     logger.info("Building p operators...")
 
@@ -301,7 +284,7 @@ def build_p_operators(
                 absK_n_sqrtT[i, j] = param.eps * np.sum(rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT)
                 # absK_n_sqrtT[i, j] = param.eps * quad(
                 #     lambda rho: rho*W_func(i, rho)*W_func(j, rho)*abs(m/q_func(rho)-n)*n_func(rho)*sqrtT_func(rho),
-                #     0, 1, points=k_zeross[j])[0] 
+                #     0, 1, points=[rho_mn])[0] 
 
                 # omega_star
                 Omega_star_n[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*T*dndr)
