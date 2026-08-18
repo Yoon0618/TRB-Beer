@@ -235,8 +235,8 @@ $
   &= -1/B vb(b) times grad n_0 dot grad Phi \
   &= -n_0/B vb(b) times (grad n_0)/n_0 dot grad Phi \
   &= -n_0/B vb(b) times grad ln n_0 dot grad Phi \
-  &= (e n_0)/T_0 ( T_0/(e B) vb(b) times grad ln n_0 dot grad ) Phi \
-  &= (e n_0)/T_0 (i omega_*) Phi
+  &= -(e n_0)/T_0 ( T_0/(e B) vb(b) times grad ln n_0 dot grad ) Phi \
+  &= -(e n_0)/T_0 (i omega_*) Phi
 $
 
 $
@@ -248,8 +248,8 @@ $
   grad P_0 &= P_0 (1 + eta_i) grad ln n_0 = T_0 (1+eta) grad n_0 \
   
   vb(V)_Phi dot grad P_0 &= T_0 (1+eta_i) vb(V)_Phi dot grad n_0 \
-  &= T_0 (1 + eta_i) ( (e n_0)/T_0 i omega_* Phi ) \
-  &= e (1+eta_i) n_0 i omega_* Phi 
+  &= -T_0 (1 + eta_i) ( (e n_0)/T_0 i omega_* Phi ) \
+  &= -e (1+eta_i) n_0 i omega_* Phi 
 $
 
 === Normalized-linearized equations
@@ -257,7 +257,7 @@ $
 - density equation
 
 $
-  pdv(n_1, t) + (e n_0)/T_0 (i omega_*) Phi &= -n_0 B nabla_parallel V_(parallel 1) / B
+  pdv(n_1, t) - (e n_0)/T_0 (i omega_*) Phi &= -n_0 B nabla_parallel V_(parallel 1) / B
   - (2 e n_0) / T_0 upright(i) omega_d Phi
   - 2 / T_0 upright(i) omega_d P_1
   + (e n_0) / T_0 eta_i upright(i) omega_* delta Phi
@@ -302,11 +302,11 @@ $
 ->
 
 $
-  pdv(tilde(n), macron(t)) + hat(n)/hat(T) i hat(omega)_* tilde(Phi) = - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi)
+  pdv(tilde(n), macron(t)) - hat(n)/hat(T) i hat(omega)_* tilde(Phi) = - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi)
 $
 
 $ markrect(
-  pdv(tilde(n), macron(t)) = - hat(n)/hat(T) i hat(omega)_* tilde(Phi) - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi) quad ("Normalized density eq.")
+  pdv(tilde(n), macron(t)) = + hat(n)/hat(T) i hat(omega)_* tilde(Phi) - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi) quad ("Normalized density eq.")
 )
 $
 
@@ -354,9 +354,9 @@ $
 - Pressure equation
 
 $
-  pdv(P_1, t) + e (1+eta_i) n_0 i omega_* Phi  &= -2/3 B nabla_parallel Q_(parallel 1)^(upright("LD")) / B
+  pdv(P_1, t) - e (1+eta_i) n_0 i omega_* Phi  &= -2/3 B nabla_parallel Q_(parallel 1)^(upright("LD")) / B
   - 10 / 3 n_0 upright(i) omega_d T_1
-  + 5 / 3 T_0 (pdv(n_1, t) + (e n_0)/T_0 i omega_* Phi ) \
+  + 5 / 3 T_0 (pdv(n_1, t) - (e n_0)/T_0 i omega_* Phi ) \
   &+ 2 / 3 e n_0 upright(i) omega_* (delta Phi + eta_i delta chi)
   - 2 / 3 e n_0 upright(i) omega_d (2 delta Phi + delta chi)
   - 2 n_0 abs(omega_d) nu T_1 
@@ -371,7 +371,7 @@ $
 $
   
 $
-  e (1+eta_i) n_0 i omega_* Phi = e (1+eta_i) n_"ref" hat(n) i 1/t_"ref" hat(omega)_* rho_*T_"ref"/e tilde(Phi) = rho_* (n_"ref" T_"ref")/t_"ref" (1+eta_i) hat(n) i hat(omega)_* tilde(Phi)
+  - e (1+eta_i) n_0 i omega_* Phi = - e (1+eta_i) n_"ref" hat(n) i 1/t_"ref" hat(omega)_* rho_*T_"ref"/e tilde(Phi) = - rho_* (n_"ref" T_"ref")/t_"ref" (1+eta_i) hat(n) i hat(omega)_* tilde(Phi)
 $
 
 $
@@ -388,7 +388,7 @@ $
 $
 
 $
-  5 / 3 T_0 (pdv(n_1, t) + vb(V)_Phi dot grad n_0) = 5/3 T_"ref" hat(T) ( pdv(rho_* n_"ref" tilde(n), t_"ref" macron(t)) + rho_* n_"ref"/t_"ref" hat(n)/hat(T) i hat(omega)_* tilde(Phi) ) = 5/3 rho_* (n_"ref" T_"ref") / t_"ref" ( hat(T) pdv(tilde(n), macron(t)) + hat(n) i hat(omega)_* tilde(Phi) )
+  5 / 3 T_0 (pdv(n_1, t) + vb(V)_Phi dot grad n_0) = 5/3 T_"ref" hat(T) ( pdv(rho_* n_"ref" tilde(n), t_"ref" macron(t)) - rho_* n_"ref"/t_"ref" hat(n)/hat(T) i hat(omega)_* tilde(Phi) ) = 5/3 rho_* (n_"ref" T_"ref") / t_"ref" ( hat(T) pdv(tilde(n), macron(t)) - hat(n) i hat(omega)_* tilde(Phi) )
 $
 
 $
@@ -406,7 +406,7 @@ $
   inset: (x: .4em, y: .4em),
 )[
   $pdv(tilde(P), macron(t)) &=
-    - (1 + eta_i) hat(n) i hat(omega)_* tilde(Phi)
+    + (1 + eta_i) hat(n) i hat(omega)_* tilde(Phi)
     + i 4/3 sqrt(2/pi)
       hat(B) hat(nabla)_parallel [
       (hat(n)sqrt(hat(T))) / hat(B)
@@ -414,7 +414,7 @@ $
     - 10/3 i hat(n) hat(omega)_d tilde(T)
     + 5/3 (
       hat(T) pdv(tilde(n), macron(t))
-      + hat(n) i hat(omega)_* tilde(Phi)
+      - hat(n) i hat(omega)_* tilde(Phi)
     )
     \
     &+ 2/3 hat(n) i hat(omega)_*
@@ -543,8 +543,8 @@ hat(k)_parallel = epsilon(m/q -n)"로 정의하면," \
 
 
   hat(nabla)_parallel F &= sum_(m n) i hat(k)_parallel F(rho, t) e^(i(m theta - n zeta)) \
-  hat(k)_parallel &equiv epsilon (m/q - n) \
-  &= epsilon m (1/q - 1/q_(m n)) 
+  hat(k)_parallel(rho) &equiv epsilon (m/q(rho) - n) \
+  &= epsilon m (1/q(rho) - 1/q_(m n)) 
 $
 
 $rho approx rho_(m n)$ 근처에서 $1/q$를 근사하자.
@@ -587,30 +587,25 @@ $
 
 마지막 정리 과정은 TRB 27p. 참고
 
-마지막으로 행렬로 바꾸면,
+국소 근사를 행렬로 바꾸면,
 
 $
   &hat(k)_(parallel k k') = braket(k, hat(k)_parallel, k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) braket(W_(p-1), W_p') + sqrt((p+1)/2) braket(W_(p+1), W_p') ] \
   
-  &markrect(
-    hat(k)_(parallel k k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) delta_(p-1, p') + sqrt((p+1)/2) delta_(p+1, p') ] quad kappa_(m n) equiv epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
-  )
+  &hat(k)_(parallel k k')^("local") = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) delta_(p-1, p') + sqrt((p+1)/2) delta_(p+1, p') ] quad kappa_(m n) equiv epsilon m w_(m n)/q_(m n)^2 pdv(q, rho)|_(m n)
 $
 
 로 써진다.
 
-평형 프로파일 $hat(F)$이 $hat(k)$ 앞에 곱해진 경우, 연산자는 적분을 통해 얻거나 국소 근사를 통해 얻는다.
-
-적분:
+평형 프로파일 $hat(F)$이 $hat(k)$ 앞에 곱해진 경우에도 full profile을 함께 적분한다.
 
 $
-  (hat(F)(rho) hat(k)_parallel)_(k k') = braket(k, hat(F) hat(k)_parallel, k') = -kappa_(m n) delta_(m m') delta_(n n') [ sqrt(p/2) braket(W_(p-1), hat(F), W_p') + sqrt((p+1)/2) braket(W_(p+1), hat(F), W_p') ]
+  markrect(
+    (hat(F)(rho) hat(k)_parallel)_(k k') = epsilon delta_(m m') delta_(n n') integral_0^1 rho dif rho W_k(rho) hat(F)(rho) (m'/q(rho) - n') W_k'(rho)
+  )
 $
 
-국소 근사:
-$
-  
-$
+따라서 $K_(parallel n)$에는 $hat(F)=hat(n)$을, $K_(parallel 1/n)$에는 $hat(F)=1/hat(n)$을 사용한다.
 
 
 - $abs(hat(k)_parallel)$
@@ -1198,7 +1193,7 @@ $
 === PDE to Matrix equation
 
 $ markrect(
-  pdv(tilde(n), macron(t)) = - hat(n)/hat(T) i hat(omega)_* tilde(Phi) - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi) quad ("Normalized density eq.")
+  pdv(tilde(n), macron(t)) = + hat(n)/hat(T) i hat(omega)_* tilde(Phi) - hat(n) hat(B) hat(nabla)_parallel tilde(V)_parallel/hat(B) - 2 hat(n)/hat(T) i hat(omega)_d tilde(Phi) - 2/hat(T) i hat(omega)_d tilde(P) + eta_i hat(n)/hat(T) i hat(omega)_* tilde(delta Phi) - hat(n)/hat(T) i hat(omega)_d tilde(delta Phi) quad ("Normalized density eq.")
 )
 $
 
@@ -1219,7 +1214,7 @@ $
   inset: (x: .4em, y: .4em),
 )[
   $pdv(tilde(P), macron(t)) &=
-    - (1 + eta_i) hat(n) i hat(omega)_* tilde(Phi)
+    + (1 + eta_i) hat(n) i hat(omega)_* tilde(Phi)
     + i 4/3 sqrt(2/pi)
       hat(B) hat(nabla)_parallel [
       (hat(n)sqrt(hat(T))) / hat(B)
@@ -1227,7 +1222,7 @@ $
     - 10/3 i hat(n) hat(omega)_d tilde(T)
     + 5/3 (
       hat(T) pdv(tilde(n), macron(t))
-      + hat(n) i hat(omega)_* tilde(Phi)
+      - hat(n) i hat(omega)_* tilde(Phi)
     )
     \
     &+ 2/3 hat(n) i hat(omega)_*
@@ -1241,7 +1236,7 @@ $
 
 $
   pdv(tilde(n), macron(t)) &= 
-  - Omega_(* n/T) Gamma_1 phi 
+  + Omega_(* n/T) Gamma_1 phi 
   - i K_(parallel n) tilde(V)_parallel 
   + G_n tilde(V)_parallel
   - 2 Omega_(d n/T) Gamma_1 phi 
@@ -1258,13 +1253,13 @@ $
   - 2 b_5 Omega_d tilde(V)_parallel \
 
   pdv(tilde(P), macron(t)) &= 
-  - Omega_(* n) Gamma_1 phi 
-  - Omega_(* eta n) Gamma_1 phi 
+  + Omega_(* n) Gamma_1 phi 
+  + Omega_(* eta n) Gamma_1 phi 
   - 4/3 sqrt(2/pi) ( K_(parallel|| n sqrt(T)) 
   + i G_(n sqrt(T) sgn) ) tilde(T)
   - 10/3 Omega_(d n) tilde(T) 
   + 5/3 M_T pdv(tilde(n), macron(t)) \
-  &+ 5/3 Omega_(* n) Gamma_1 phi 
+  &- 5/3 Omega_(* n) Gamma_1 phi 
   + 2/3 Omega_(* n) Gamma_2 phi 
   + 2/3 Omega_(* eta n) Gamma_3 phi 
   - 4/3 Omega_(d n) Gamma_2 phi 
@@ -1282,7 +1277,7 @@ $
 
   - 2 Omega_(d 1/T) tilde(P) 
 
-  - Omega_(* n/T) Gamma_1 phi 
+  + Omega_(* n/T) Gamma_1 phi 
   - 2 Omega_(d n/T) Gamma_1 phi 
   + Omega_(* eta n/T) (Gamma_1^2-Gamma_1) phi 
   - Omega_(d n/T) (Gamma_1^2-Gamma_1) phi \
@@ -1292,7 +1287,7 @@ $
 
   - 2 Omega_(d 1/T) tilde(P) 
 
-  + ( -Omega_(* n/T) Gamma_1 - Omega_(d n/T) (Gamma_1+Gamma_1^2) + Omega_(* eta n/T) (Gamma_1^2-Gamma_1) ) phi \
+  + ( +Omega_(* n/T) Gamma_1 - Omega_(d n/T) (Gamma_1+Gamma_1^2) + Omega_(* eta n/T) (Gamma_1^2-Gamma_1) ) phi \
 
 
 
@@ -1322,8 +1317,8 @@ $
   +5/3 M_T pdv(tilde(n), macron(t)) \
 
   &+ ( 
-    2/3 Omega_(* n) Gamma_1^2 
-  + 2/3 Omega_(* eta n) (2Gamma_1^3 - 3Gamma_1^2 - 1/2 Gamma_1) 
+    2/3 Omega_(* n) (Gamma_1^2 - 2 Gamma_1) 
+  + 2/3 Omega_(* eta n) (2Gamma_1^3 - 3Gamma_1^2 + 5/2 Gamma_1) 
   - 2/3 Omega_(d n) (2Gamma_1^3 - Gamma_1^2 - Gamma_1) 
   ) 
   phi
@@ -1798,3 +1793,63 @@ $
 $
 dv(bold(F)(t), t) = bold(A) bold(F)(t)
 $
+
+== Numerical integral
+
+컴퓨터를 이용해 적분을 수행하기 위해 수치적 방법이 사용되어야 한다.
+
+$
+  I = integral_0^1 f(rho) d rho 
+$
+
+`eigensolver_ITG`, `TRB` 는 수치 적분법으로 사다리꼴 방법을 사용한다.
+
+하지만 이 방법은 몇몇 새로운 연산자 계산에는 적합하지 않다.
+
+=== 사다리꼴 방법
+
+도메인을 이산화한 뒤, 각 구간 끝에서의 점으로부터 영역의 넓이를 사다리꼴로 보고 더한다.
+
+$
+  I = integral_0^1 f(rho) d rho &= [integral_0^r_1 + integral_(r_1)^r_2 + integral_(r_2)^r_3 + ... + integral_(r_(n-1))^1] f(rho) d rho \
+  &approx 1/2 Delta rho [ f(0) + f(r_1) ] + 1/2 Delta rho  [ f(r_1) + f(r_2) ] + ... + 1/2 Delta rho  [ f(r_(n-1)) + f(1) ] \
+  
+  &= Delta rho ( 1/2 f(rho_1) + sum_(q=2)^(N-1) f(rho_q) + 1/2 f(rho_N) )
+$
+
+
+=== 적분 구간 분할 법
+
+사다리꼴 방법은 매끄러운 함수에 대해서는 잘 작동하지만, 미분 불가능한 함수나, 불연속 함수에서 큰 오차를 만든다.
+
+이 문제를 해결하기 위해서는 적분 구간을 나누어 함수를 매끄러운 함수로 만드는 것이다.
+
+함수의 불연속 점의 위치를 $rho_(d, 1), rho_(d, 2), ... rho_(d, N)$ 이라 하면,
+
+$
+  I = integral_0^1 f(rho) d rho &= [integral_0^rho_(d,1) + integral_(rho_(d,1))^rho_(d,2) + integral_(rho_(d,2))^rho_(d,3) + ... + integral_(rho_(d,n-1))^1] f(rho) d rho \
+$
+
+으로 나눌 수 있다. 이제 각 적분은 매끄러운 함수에 대한 적분이므로 기존 적분법으로 적분할 수 있다.
+
+우리가 사용하는 연산자들에서 이런 문제가 발생하는 경우는
+
+$
+  sgn(k_parallel), quad sgn(W_k), quad abs(W_k)
+$
+
+등이다.
+
+다행히, 대수적으로 영점을 구할 수 있으므로 적분 구간 분할은 어렵지 않다. (Bessel 제외)
+
+=== 구현
+
+직접 구현하거나, `scipy.integrate`의 `quad`를 사용할 수 있다.
+
+직접 구현하는 경우, piecewise 계산과 적분 계산을 모두 구현해야 한다.
+
+적분 계산 구현은 라이브러리를 사용하자. Gauss-Legendre 방법은 `numpy.polynomial.legendre`의 `leggauss`를 사용하면 된다.
+
+`quad`는 breakpoints를 입력 받아 QUADPACK 기반의 adaptive quadrature로 적분을 계산한다.
+
+두 방법 중 어느것이 더 좋은 성능을 낼지는 비교해봐야 한다. 일단은 빠른 구현이 가능한 quad를 사용한다.

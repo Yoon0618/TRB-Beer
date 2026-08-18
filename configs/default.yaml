@@ -3,14 +3,14 @@ basis:
   n_start: 4
   n_delta: 4
   n_end: 48
-  m: 50
+  m: 150
   p: 11
 
 # --------------------------------------------------------------------
 simulation:
   method: "time_evolution" # "eigenproblem", "time_evolution"
   dt: 1e-2 # time step for time evolution method
-  T: 30.0 # total simulation time for time evolution method
+  T: 50.0 # total simulation time for time evolution method
   F0: 1e-9 # initial perturbation amplitude for time evolution method
   r_start : 0.2
   r_end : 0.9
@@ -36,7 +36,7 @@ physics:
 
 # --------------------------------------------------------------------
 model:
-  mu1 : 0.1 # viscosity coefficient
+  mu1 : 0.0 # viscosity coefficient
   mu2 : 0.0 # hyper-viscosity coefficient
   gyroaverage : 1.0 # turn on/off gyroaverage effect in J0 matrix. 1.0 means on, 0.0 means off.
   damping_glf : 1.0 # turn on/off GLF damping effect in D_glf matrix. 1.0 means on, 0.0 means off.
