@@ -2,6 +2,9 @@ import numpy as np
 from numpy.typing import NDArray
 import logging
 from dataclasses import dataclass
+from scipy import sparse
+from scipy.sparse import csr_matrix, spmatrix
+from scipy.integrate import quad
 
 from .parameters import Parameters
 from .indices import Indices
@@ -11,40 +14,199 @@ logger = logging.getLogger(__name__)
 
 @dataclass(slots=True, frozen=True)
 class Operators():
-    K: NDArray
-    K_n: NDArray
-    K_one_over_n: NDArray
-    absK_n_sqrtT: NDArray
-    L: NDArray
-    L2: NDArray
-    invGamma_0: NDArray
-    invGamma_1: NDArray
-    Poisson_matrix: NDArray
-    Omega_star_n: NDArray
-    Omega_star_n_over_T: NDArray
-    Omega_star_eta_n: NDArray
-    Omega_star_eta_n_over_T: NDArray
-    I: NDArray
-    Omega_d: NDArray
-    Omega_d_n: NDArray
-    Omega_d_one_over_T: NDArray
-    Omega_d_n_over_T: NDArray
-    absOmega_d: NDArray
-    absOmega_d_n: NDArray
-    G: NDArray
-    G_n: NDArray
-    G_n_sqrtT: NDArray
-    G_n_sqrtT_sgn: NDArray
-    M_T: NDArray
-    M_one_over_n: NDArray
-    M_T_over_n: NDArray
-    total_fixed_operator: NDArray
+    K: csr_matrix
+    K_n: csr_matrix
+    K_one_over_n: csr_matrix
+    absK_n_sqrtT: csr_matrix
+
+    L: csr_matrix
+    L2: csr_matrix
+    invGamma_0: csr_matrix
+    invGamma_1: csr_matrix
+    Poisson_matrix: csr_matrix
+
+    Omega_star_n: csr_matrix
+    Omega_star_n_over_T: csr_matrix
+    Omega_star_eta_n: csr_matrix
+    Omega_star_eta_n_over_T: csr_matrix
+
+    I: csr_matrix
+
+    Omega_d: csr_matrix
+    Omega_d_n: csr_matrix
+    Omega_d_one_over_T: csr_matrix
+    Omega_d_n_over_T: csr_matrix
+
+    absOmega_d: csr_matrix
+    absOmega_d_n: csr_matrix
+
+    G: csr_matrix
+    G_n: csr_matrix
+    G_n_sqrtT: csr_matrix
+    G_n_sqrtT_sgn: csr_matrix
+
+    M_T: csr_matrix
+    M_one_over_n: csr_matrix
+    M_T_over_n: csr_matrix
+
+    total_fixed_operator: spmatrix
+
+
 
 def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
     """
     <W_i | F | W_j> = integral_0^1 rho drho  W_i^* F W_j
     """
     return np.sum(weight * W_i * F * W_j)
+
+# def piecewise_quadrature(integrand, interval, zeros, quadrature_func) -> np.float64:
+#     """
+#     적분을 구간별로 나누어 계산한다.
+#     """
+#     return I
+
+def evaluate_zeros_of_k(
+        param: Parameters, indices: Indices, q_profile
+        ) -> dict[tuple[int, int], NDArray[np.float64]]:
+    """
+    K = m/q(r) - n = 0
+    n = m/q
+    qn = m
+    q = m/n 인 r을 구하기
+    """
+    zeross = {}
+
+    for (n, m) in indices.mode_table:
+
+        zeross[(n, m)] = 
+
+    return zeross
+
+# def build_one_mn_block_operators(block_idx: tuple, block_slice: slice, param, profiles, indices, basis):
+#     logger.info("Building p operators...")
+
+#     n, m = block_idx
+#     block_size = block_slice.stop - block_slice.start
+    
+#     # 필요한 인덱스 변수들을 가져온다.
+#     mode_table = indices.mode_table
+
+#     # 기저함수 가져오기
+#     W = basis.W
+#     rdrs = basis.rdrs
+#     drs = basis.drs
+    
+#     # 프로파일 가져오기
+#     rs = profiles.rs
+#     q_profile = profiles.q_profile
+#     n_hat = profiles.n_hat
+#     dndr = profiles.dndr
+#     dTdr = profiles.dTidr
+#     grad_ln_T = profiles.grad_ln_Ti
+#     T = profiles.Ti_hat
+#     sqrtT = np.sqrt(T)
+#     n_profile = profiles.n_hat
+#     tau = param.tau
+
+#     # --------------------------- 연산자 초기화 -------------------------------
+#     K = np.zeros((block_size, block_size))
+#     K_n = np.zeros((block_size, block_size))
+#     K_one_over_n = np.zeros((block_size, block_size))
+#     absK_n_sqrtT = np.zeros((block_size, block_size))
+#     L = np.zeros((block_size, block_size))
+#     b = np.zeros((block_size, block_size))
+#     invGamma_0 = np.zeros((block_size, block_size))
+#     invGamma_1 = np.zeros((block_size, block_size))
+#     I = np.eye(block_size)
+#     Omega_star_n = np.zeros((block_size, block_size), dtype=np.complex128)
+#     Omega_star_n_over_T = np.zeros((block_size, block_size), dtype=np.complex128)
+#     Omega_star_eta_n = np.zeros((block_size, block_size), dtype=np.complex128)
+#     Omega_star_eta_n_over_T = np.zeros((block_size, block_size), dtype=np.complex128)
+#     M_T = np.zeros((block_size, block_size))
+#     M_one_over_n = np.zeros((block_size, block_size))
+#     M_T_over_n = np.zeros((block_size, block_size))
+
+#     # --------------------------- nm mode의 값 불러오기 ------------------------
+#     info = indices.surface_info[block_idx]
+#     rho_mn = info.rho
+#     q_mn = info.q
+#     dqdr_mn = info.dqdr
+#     w_mn = info.width
+
+#     kappa_mn = param.eps * m * w_mn / q_mn**2 * dqdr_mn
+#     L_coef = param.rho_star**2 / w_mn**2
+#     T_mn = T[info.rho_index]
+#     n_mn = n_profile[info.rho_index]
+#     Omega_star_coef = 1j*m*param.rho_star
+#     k_abs_mn = np.abs( m/q_profile - n)
+
+#     # (n, m) 블록 안 모든 p 모드들을 순회한다.
+#     for i in range(block_slice.start, block_slice.stop):
+#         _, _, p1 = mode_table[i]
+#         for j in range(block_slice.start, block_slice.stop):
+#             _, _, p2 = mode_table[j]
+#             rdrs_Wi_Wj = rdrs * W[i] * W[j]
+#             drs_Wi_Wj = drs * W[i] * W[j]
+
+#             # K_parallel
+#             if p1 - 1 == p2:
+#                 K[i, j] += - kappa_mn * np.sqrt(p1/2)
+#             elif p1 + 1 == p2:
+#                 K[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
+
+#             # L
+#             if p1-2 == p2:
+#                 L[i, j] += L_coef * np.sqrt(p1*(p1-1))/2
+#             elif p1 == p2:
+#                 L[i, j] += - L_coef * ( m**2 * w_mn**2 / rho_mn**2 + p1 + 0.5 )
+#             elif p1+2 == p2:
+#                 L[i, j] += L_coef * np.sqrt( (p1+1)*(p1+2) )/2
+#             b[i, j] += - T_mn * L[i, j]
+
+#             # k_parallel_n, k_parallel_one_over_n
+#             if p1-1 >= 0: # p-1 모드가 존재하지 않을 가능성 차단
+#                 i_p_minus = i-1
+#                 K_n[i, j] += - kappa_mn * np.sqrt(p1/2) * braket(W[i_p_minus], W[j], rdrs, F=n_hat)
+#                 K_one_over_n[i, j] += - kappa_mn * np.sqrt(p1/2) * braket(W[i_p_minus], W[j], rdrs, F=1/n_hat)
+#             if p1+1 < param.p: # p+1 모드가 존재하지 않을 가능성 차단:
+#                 i_p_plus = i+1
+#                 K_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * braket(W[i_p_plus], W[j], rdrs, F=n_hat)
+#                 K_one_over_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * braket(W[i_p_plus], W[j], rdrs, F=1/n_hat)
+
+#             # k_parallel_abs_n_sqrtT 
+#             absK_n_sqrtT[i, j] = param.eps * np.sum(rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT)
+
+#             # omega_star
+#             Omega_star_n[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*T*dndr)
+#             Omega_star_n_over_T[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*dndr)
+#             Omega_star_eta_n[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*n_hat*dTdr)
+#             Omega_star_eta_n_over_T[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*n_hat*grad_ln_T)
+
+#             # M 연산자. 국소 근사 없이 직접 적분
+#             M_T[i, j] = np.sum(rdrs_Wi_Wj * T)
+#             M_T_over_n[i, j] = np.sum(rdrs_Wi_Wj * T / n_hat)
+#             M_one_over_n[i, j] = np.sum(rdrs_Wi_Wj / n_hat)
+    
+#     L2 = L @ L
+#     invGamma_0 = I + b
+#     invGamma_1 = I + b/2
+#     Poisson_matrix = tau*I + (tau + 1)*b
+    
+#     return one_mn_block_operators
+
+# def build_mn_block_operators(indices):
+#     nm_block_slices = indices.nm_block_slices
+
+#     blocks = []
+#     for (n, m), mode_slice in nm_block_slices.items():
+#         block = build_one_mn_block_operators(...)
+#         blocks.append(block)
+
+#     mn_block_operators = {
+#         "K": sparse.block_diag(blocks, format="csr")
+#     }
+
+#     return mn_block_operators
 
 def build_p_operators(
         param: Parameters, profiles, indices: Indices, basis: Basis
@@ -57,7 +219,6 @@ def build_p_operators(
 
     # 필요한 인덱스 변수들을 가져온다.
     mode_table = indices.mode_table
-    index_of_mode = indices.index_of_mode
     nm_block_slices = indices.nm_block_slices
     N_k = indices.N_k
 
@@ -80,22 +241,23 @@ def build_p_operators(
     tau = param.tau
 
     # --------------------------- 연산자 초기화 -------------------------------
-    K = np.zeros((N_k, N_k))
-    K_n = np.zeros((N_k, N_k))
-    K_one_over_n = np.zeros((N_k, N_k))
-    absK_n_sqrtT = np.zeros((N_k, N_k))
-    L = np.zeros((N_k, N_k))
-    b = np.zeros((N_k, N_k))
-    invGamma_0 = np.zeros((N_k, N_k))
-    invGamma_1 = np.zeros((N_k, N_k))
+    shape = (N_k, N_k)
+    K = np.zeros(shape)
+    K_n = np.zeros(shape)
+    K_one_over_n = np.zeros(shape)
+    absK_n_sqrtT = np.zeros(shape)
+    L = np.zeros(shape)
+    b = np.zeros(shape)
+    # invGamma_0 = np.zeros(shape) # 초기화 불필요
+    # invGamma_1 = np.zeros(shape) # 초기화 불필요
     I = np.eye(N_k)
-    Omega_star_n = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_star_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_star_eta_n = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_star_eta_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
-    M_T = np.zeros((N_k, N_k))
-    M_one_over_n = np.zeros((N_k, N_k))
-    M_T_over_n = np.zeros((N_k, N_k))
+    Omega_star_n = np.zeros(shape, dtype=np.complex128)
+    Omega_star_n_over_T = np.zeros(shape, dtype=np.complex128)
+    Omega_star_eta_n = np.zeros(shape, dtype=np.complex128)
+    Omega_star_eta_n_over_T = np.zeros(shape, dtype=np.complex128)
+    M_T = np.zeros(shape)
+    M_one_over_n = np.zeros(shape)
+    M_T_over_n = np.zeros(shape)
 
     for (n, m), block in nm_block_slices.items():
         info = indices.surface_info[(n, m)]
@@ -104,48 +266,42 @@ def build_p_operators(
         dqdr_mn = info.dqdr
         w_mn = info.width
 
-        kappa_mn = param.eps * m * w_mn / q_mn**2 * dqdr_mn
-        L_coef = param.rho_star**2 / w_mn**2
-        T_mn = T[info.rho_index]
-        n_mn = n_profile[info.rho_index]
-        Omega_star_coef = 1j*m*param.rho_star
-        k_abs_mn = np.abs( m/q_profile - n)
+        kappa_mn = param.eps * m * w_mn / q_mn**2 * dqdr_mn # K 연산자 계수, K 국소 근사 시에만 사용
+        L_coef = param.rho_star**2 / w_mn**2 # Laplacian 연산자 계수
+        T_mn = T[info.rho_index] # mn 모드의 반지름에서의 온도
+        n_mn = n_profile[info.rho_index] # mn 모드의 반지름에서의 밀도
+        Omega_star_coef = 1j*m*param.rho_star # Omega_star 연산자 계수
+        k_abs_mn = np.abs( m/q_profile - n) # k_parallel 절댓값
 
         # (n, m) 블록 안 모든 p 모드들을 순회한다.
         for i in range(block.start, block.stop):
-            n1, m1, p1 = mode_table[i]
+            _, _, p1 = mode_table[i]
             for j in range(block.start, block.stop):
-                n2, m2, p2 = mode_table[j]
+                _, _, p2 = mode_table[j]
                 rdrs_Wi_Wj = rdrs * W[i] * W[j]
                 drs_Wi_Wj = drs * W[i] * W[j]
 
                 # K_parallel
-                if p1 - 1 == p2:
-                    K[i, j] += - kappa_mn * np.sqrt(p1/2)
-                elif p1 + 1 == p2:
-                    K[i, j] += - kappa_mn * np.sqrt((p1+1)/2)
+                K[i, j] = param.eps * np.sum(rdrs_Wi_Wj * (m/q_profile - n))
 
                 # L
                 if p1-2 == p2:
                     L[i, j] += L_coef * np.sqrt(p1*(p1-1))/2
                 elif p1 == p2:
-                    L[i, j] += - L_coef * ( m1**2 * w_mn**2 / rho_mn**2 + p1 + 0.5 )
+                    L[i, j] += - L_coef * ( m**2 * w_mn**2 / rho_mn**2 + p1 + 0.5 )
                 elif p1+2 == p2:
                     L[i, j] += L_coef * np.sqrt( (p1+1)*(p1+2) )/2
                 b[i, j] += - T_mn * L[i, j]
 
                 # k_parallel_n, k_parallel_one_over_n
-                if p1-1 >= 0: # p-1 모드가 존재하지 않을 가능성 차단
-                    i_p_minus = i-1
-                    K_n[i, j] += - kappa_mn * np.sqrt(p1/2) * braket(W[i_p_minus], W[j], rdrs, F=n_hat)
-                    K_one_over_n[i, j] += - kappa_mn * np.sqrt(p1/2) * braket(W[i_p_minus], W[j], rdrs, F=1/n_hat)
-                if p1+1 < param.p: # p+1 모드가 존재하지 않을 가능성 차단:
-                    i_p_plus = i+1
-                    K_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * braket(W[i_p_plus], W[j], rdrs, F=n_hat)
-                    K_one_over_n[i, j] += - kappa_mn * np.sqrt((p1+1)/2) * braket(W[i_p_plus], W[j], rdrs, F=1/n_hat)
+                K_n[i, j] = param.eps * np.sum(rdrs_Wi_Wj * n_hat * (m/q_profile - n))
+                K_one_over_n[i, j] = param.eps * np.sum(rdrs_Wi_Wj * (m/q_profile - n) / n_hat)
 
                 # k_parallel_abs_n_sqrtT 
                 absK_n_sqrtT[i, j] = param.eps * np.sum(rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT)
+                # absK_n_sqrtT[i, j] = param.eps * quad(
+                #     lambda rho: rho*W_func(i, rho)*W_func(j, rho)*abs(m/q_func(rho)-n)*n_func(rho)*sqrtT_func(rho),
+                #     0, 1, points=k_zeross[j])[0] 
 
                 # omega_star
                 Omega_star_n[i, j] = Omega_star_coef * np.sum(drs_Wi_Wj*T*dndr)
@@ -211,16 +367,14 @@ def build_m_operators(
     # ---------------------------- 필요한 변수 불러오기 ----------------------------
     # 필요한 인덱스 변수들을 가져온다.
     mode_table = indices.mode_table
-    index_of_mode = indices.index_of_mode
     n_block_slices = indices.n_block_slices
-    nm_block_slices = indices.nm_block_slices
     N_k = indices.N_k
-    rdrs = basis.rdrs
-    drs = basis.drs
-
+    
     # 기저함수 가져오기
     W = basis.W
     dWdr = basis.dWdr
+    rdrs = basis.rdrs
+    drs = basis.drs
 
     # 프로파일 가져오기
     rs = profiles.rs
@@ -231,18 +385,20 @@ def build_m_operators(
     sqrtT = np.sqrt(T)
 
     # ---------------------------- 연산자 초기화 --------------------------------
-    Omega_d = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_d_n = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_d_one_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
-    Omega_d_n_over_T = np.zeros((N_k, N_k), dtype=np.complex128)
+    shape = (N_k, N_k)
 
-    absOmega_d = np.zeros((N_k, N_k), dtype=np.complex128)
-    absOmega_d_n = np.zeros((N_k, N_k), dtype=np.complex128)
+    Omega_d = np.zeros(shape, dtype=np.complex128)
+    Omega_d_n = np.zeros(shape, dtype=np.complex128)
+    Omega_d_one_over_T = np.zeros(shape, dtype=np.complex128)
+    Omega_d_n_over_T = np.zeros(shape, dtype=np.complex128)
 
-    G = np.zeros((N_k, N_k), dtype=np.complex128)
-    G_n = np.zeros((N_k, N_k), dtype=np.complex128)
-    G_n_sqrtT = np.zeros((N_k, N_k), dtype=np.complex128)
-    G_n_sqrtT_sgn = np.zeros((N_k, N_k), dtype=np.complex128)
+    absOmega_d = np.zeros(shape, dtype=np.complex128)
+    absOmega_d_n = np.zeros(shape, dtype=np.complex128)
+
+    G = np.zeros(shape, dtype=np.complex128)
+    G_n = np.zeros(shape, dtype=np.complex128)
+    G_n_sqrtT = np.zeros(shape, dtype=np.complex128)
+    G_n_sqrtT_sgn = np.zeros(shape, dtype=np.complex128)
 
     G_coef = -1j * 0.5 * param.eps**2
     Omega_d_coef = 1j * 0.5 * param.rho_star * param.eps
@@ -348,7 +504,7 @@ def build_m_operators(
         "G_n_sqrtT_sgn": G_n_sqrtT_sgn
     }
 
-def build_fixed_total_operator(param, profiles, indices, basis, operators):
+def build_fixed_total_operator(param: Parameters, ops: dict[NDArray]) -> NDArray:
     """
     단순히 행렬로 나타나는 연산자들과 그렇지 않은 연산자들로 나뉜다.
 
@@ -357,25 +513,25 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     """
 
     # 연산자 행렬 불러오기
-    K_n = operators["K_n"]
-    K_one_over_n = operators["K_one_over_n"]
-    absK_n_sqrtT = operators["absK_n_sqrtT"]
+    K_n = ops["K_n"]
+    K_one_over_n = ops["K_one_over_n"]
+    absK_n_sqrtT = ops["absK_n_sqrtT"]
 
-    L = operators["L"]
-    L2 = operators["L2"]
+    L = ops["L"]
+    L2 = ops["L2"]
 
-    Omega_d = operators["Omega_d"]
-    Omega_d_n = operators["Omega_d_n"]
-    Omega_d_one_over_T = operators["Omega_d_one_over_T"]
+    Omega_d = ops["Omega_d"]
+    Omega_d_n = ops["Omega_d_n"]
+    Omega_d_one_over_T = ops["Omega_d_one_over_T"]
 
-    absOmega_d = operators["absOmega_d"]
-    absOmega_d_n = operators["absOmega_d_n"]
+    absOmega_d = ops["absOmega_d"]
+    absOmega_d_n = ops["absOmega_d_n"]
 
-    G_n = operators["G_n"]
-    G_n_sqrtT_sgn = operators["G_n_sqrtT_sgn"]
+    G_n = ops["G_n"]
+    G_n_sqrtT_sgn = ops["G_n_sqrtT_sgn"]
 
-    M_one_over_n = operators["M_one_over_n"]
-    M_T_over_n = operators["M_T_over_n"]
+    M_one_over_n = ops["M_one_over_n"]
+    M_T_over_n = ops["M_T_over_n"]
 
     # damping operator
     D_c = param.damping_c * ( param.mu1 * L - param.mu2 * L2 )
@@ -393,42 +549,51 @@ def build_fixed_total_operator(param, profiles, indices, basis, operators):
     A31 = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_T_over_n
     A33 = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_one_over_n
 
-    A00 = np.zeros_like(A12)
-
-    total_fixed_operator = np.block([
-        [A00, A12, A13],
-        [A00, A22, A23],
-        [A31, A00, A33]
+    total_fixed_operator = sparse.bmat([
+        [None, A12, A13],
+        [None, A22, A23],
+        [A31, None, A33]
     ])
 
-    damping_operator = np.block([
-        [D_c, A00, A00],
-        [A00, D_c, A00],
-        [A00, A00, D_c],
-    ])
+    damping_operator = sparse.block_diag([D_c, D_c, D_c])
     
     return total_fixed_operator + damping_operator
+
+def dense_to_sparse(dense_ops_dict: dict[str, NDArray]) -> dict[csr_matrix]:
+    """
+    convert dense matrix into sparse matrix
+    """
+    logger.info("converting all operators into scipy sparse matrix...")
+
+    sparse_ops_dict = {}
+    for ops_name, dense_ops_mat in dense_ops_dict.items():
+        sparse_ops_dict[ops_name] = sparse.csr_matrix(dense_ops_mat)
+
+    logger.info("sparse convert done.")
+    return sparse_ops_dict
 
 def build_operators(
         param: Parameters, profiles, indices: Indices, basis: Basis
         ) -> Operators:
     logger.info("Building operators...")
-    p_operators = build_p_operators(param, profiles, indices, basis)
 
+    p_operators = build_p_operators(param, profiles, indices, basis)
     m_operators = build_m_operators(param, profiles, indices, basis)
 
-    operators = {**p_operators, **m_operators}
+    sparse_operators = dense_to_sparse({**p_operators, **m_operators})
 
     if logger.isEnabledFor(logging.DEBUG):
-        for op_name, op_matrix in operators.items():
+        for op_name, op_matrix in sparse_operators.items():
             print(f"Operator {op_name} : {type(op_matrix)}, shape {op_matrix.shape}")
 
     logger.info("Operators built successfully.")
 
-    total_fixed_operator = build_fixed_total_operator(param, profiles, indices, basis, operators)
+    total_fixed_operator = build_fixed_total_operator(param, sparse_operators)
 
     logger.info("Fixed total operator built successfully")
 
-    operators = {**operators, "total_fixed_operator": total_fixed_operator}
-    return Operators(**operators)
+    return Operators(
+        **sparse_operators, 
+        total_fixed_operator=total_fixed_operator
+    )
 

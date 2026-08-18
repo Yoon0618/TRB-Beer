@@ -5,13 +5,17 @@ from src.indices import build_indices
 from src.basis import build_basis
 from src.operators import build_operators
 from src.solvers import solve
-from src.plot import visualize_lnF, visualize_operator_matrix
+from src.plot import (
+    visualize_eigenmodes,
+    visualize_lnF,
+    visualize_operator_matrix,
+)
 import logging
 from pathlib import Path
 
 Path("results").mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.INFO,
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(),
@@ -73,9 +77,9 @@ def main():
     #     mode_table=indices.mode_table,
     # )
     
-    solution = solve(param, profiles, indices, operators, solution)
+    # save_ops(operators)
 
-    save_solution_data(param, profiles, indices, basis, operators, solution)
+    solution = solve(param, profiles, indices, operators, solution)
 
     solution["gammas"] = visualize_lnF(
         param,
@@ -83,8 +87,26 @@ def main():
         solution["n_values"],
     )
 
+    visualize_eigenmodes(
+        param,
+        profiles,
+        indices,
+        basis,
+        solution,
+        operators,
+    )
 
-    # save_data(param, profiles, indices, operators, solution)
+    # save_solution_data({
+    #     "param": param,
+    #     "profiles": profiles,
+    #     "indices": indices,
+    #     "basis": basis,
+    #     "operators": operators,
+    #     "solution": solution
+    #     })
+
+    save_solution_data(solution)
+
 
 if __name__ == "__main__":
     main()

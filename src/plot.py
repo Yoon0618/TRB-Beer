@@ -1,5 +1,8 @@
 # 연산자 행렬을 시각화하는 함수
 
+from collections.abc import Mapping
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -19,6 +22,206 @@ def growth_rate_in_lne_units(param, gamma_raw):
             "R_Lne / R_hat must be finite and positive to normalize growth rates"
         )
     return np.asarray(gamma_raw, dtype=float) / a_over_lne
+
+
+def _finish_figure(fig, save_path=None, save=True, show=True):
+    """Save/show a figure and always release its Matplotlib resources."""
+    output_path = None
+    if save:
+        if save_path is None:
+            raise ValueError("save_path is required when save=True")
+        output_path = Path(save_path)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(output_path, dpi=300, bbox_inches="tight")
+
+    if show:
+        plt.show()
+    plt.close(fig)
+    return output_path
+
+
+def visualize_eigenmodes(
+    param,
+    profiles,
+    indices,
+    basis,
+    solution,
+    operators,
+    *,
+    n_values=None,
+    normalize=True,
+    phase_align=True,
+    save=True,
+    show=True,
+    save_path=None,
+):
+    """Visualize the late-time electrostatic-potential mode for each ``n``.
+
+    This solver advances density, parallel velocity, and pressure rather than
+    potential.  The potential coefficients are first recovered with the same
+    gyrokinetic Poisson solve used by the time integrator.  Each toroidal block
+    is then reconstructed as
+
+    ``phi_n(r, theta) = sum_(m,p) phi_(n,m,p) W_(n,m,p)(r) exp(i m theta)``.
+
+    In a time-evolution run, the final state of each ``n`` block is its
+    dominant late-time eigenmode (provided the run has reached that regime).
+
+    Parameters
+    ----------
+    solution : mapping or array_like
+        A solution mapping containing ``final_state`` and optionally
+        ``n_values``, or the final state vector itself.
+    normalize : bool, default=True
+        Normalize each panel independently so that its largest absolute real
+        value is one.  This makes mode shapes comparable even when their
+        growth rates differ.
+    phase_align : bool, default=True
+        Remove the arbitrary complex phase by making the largest potential
+        coefficient in each ``n`` block real and positive.
+
+    Returns
+    -------
+    dict
+        Recovered potential coefficients, reconstructed complex fields, and
+        the output path (or ``None`` when not saved).
+    """
+    from .solvers import calculate_potential_coefficients
+
+    if isinstance(solution, Mapping):
+        if "final_state" not in solution:
+            raise KeyError("solution must contain 'final_state'")
+        final_state = np.asarray(solution["final_state"])
+        solution_n_values = solution.get("n_values")
+    else:
+        final_state = np.asarray(solution)
+        solution_n_values = None
+
+    mode_table = np.asarray(indices.mode_table)
+    W = np.asarray(basis.W)
+    rs = np.asarray(profiles.rs, dtype=float)
+    thetas = np.asarray(profiles.thetas, dtype=float)
+    n_blocks = indices.n_block_slices
+    num_modes = int(indices.N_k)
+
+    if mode_table.shape != (num_modes, 3):
+        raise ValueError(
+            f"mode_table must have shape ({num_modes}, 3), got {mode_table.shape}"
+        )
+    if W.shape != (num_modes, len(rs)):
+        raise ValueError(
+            f"basis.W must have shape ({num_modes}, {len(rs)}), got {W.shape}"
+        )
+    if rs.ndim != 1 or thetas.ndim != 1 or len(thetas) < 2:
+        raise ValueError("rs and thetas must be 1-D grids with at least two angles")
+
+    if n_values is None:
+        n_values = solution_n_values if solution_n_values is not None else n_blocks
+    n_values = np.asarray(list(n_values), dtype=int)
+    if n_values.ndim != 1 or len(n_values) == 0:
+        raise ValueError("n_values must be a non-empty 1-D sequence")
+
+    unavailable = [int(n) for n in n_values if int(n) not in n_blocks]
+    if unavailable:
+        raise ValueError(f"n modes are not present in the basis: {unavailable}")
+
+    phi_coefficients = calculate_potential_coefficients(
+        final_state,
+        profiles,
+        indices,
+        operators,
+    )
+
+    # Close the periodic seam so contourf fills the complete disk.
+    theta_closed = np.concatenate((thetas, [thetas[0] + 2.0 * np.pi]))
+    x = rs[:, None] * np.cos(theta_closed)[None, :]
+    y = rs[:, None] * np.sin(theta_closed)[None, :]
+
+    ncols = min(3, len(n_values))
+    nrows = int(np.ceil(len(n_values) / ncols))
+    fig, axes = plt.subplots(
+        nrows,
+        ncols,
+        figsize=(5.5 * ncols, 5.0 * nrows),
+        squeeze=False,
+    )
+    axes_flat = axes.ravel()
+    fields = {}
+
+    for panel_index, n in enumerate(n_values):
+        n = int(n)
+        mode_slice = n_blocks[n]
+        block_coefficients = np.asarray(
+            phi_coefficients[mode_slice],
+            dtype=np.complex128,
+        ).copy()
+
+        if phase_align and np.any(block_coefficients):
+            dominant = int(np.argmax(np.abs(block_coefficients)))
+            block_coefficients *= np.exp(
+                -1j * np.angle(block_coefficients[dominant])
+            )
+
+        m_values = mode_table[mode_slice, 1]
+        angular_basis = np.exp(
+            1j * m_values[:, None] * theta_closed[None, :]
+        )
+        phi = W[mode_slice].T @ (
+            block_coefficients[:, None] * angular_basis
+        )
+        fields[n] = phi
+
+        values = phi.real
+        if not np.all(np.isfinite(values)):
+            raise ValueError(f"reconstructed potential for n={n} is not finite")
+
+        amplitude = float(np.max(np.abs(values)))
+        if normalize and amplitude > 0.0:
+            values = values / amplitude
+            color_limit = 1.0
+            colorbar_label = r"Normalized $\mathrm{Re}(\phi_n)$"
+        else:
+            color_limit = amplitude if amplitude > 0.0 else 1.0
+            colorbar_label = r"$\mathrm{Re}(\phi_n)$"
+
+        levels = np.linspace(-color_limit, color_limit, 51)
+        ax = axes_flat[panel_index]
+        contour = ax.contourf(
+            x,
+            y,
+            values,
+            levels=levels,
+            cmap="RdBu_r",
+            extend="both",
+        )
+        fig.colorbar(contour, ax=ax, label=colorbar_label, shrink=0.82)
+        ax.set_aspect("equal")
+        ax.set_xlabel(r"$x/a$")
+        ax.set_ylabel(r"$y/a$")
+        ax.set_title(f"n={n} late-time mode")
+
+    for ax in axes_flat[len(n_values):]:
+        ax.set_visible(False)
+
+    fig.suptitle(f"Electrostatic-potential eigenmodes ({param.basis} basis)")
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.97))
+
+    if save_path is None:
+        file_name = str(getattr(param, "file_name", "")).strip()
+        image_name = f"{file_name}_eigenmodes.png" if file_name else "eigenmodes.png"
+        save_path = Path(param.save_dir) / image_name
+
+    output_path = _finish_figure(
+        fig,
+        save_path=save_path,
+        save=save,
+        show=show,
+    )
+    return {
+        "potential_coefficients": phi_coefficients,
+        "fields": fields,
+        "save_path": output_path,
+    }
 
 
 def visualize_index_table(mode_table, title="Mode Table"):
@@ -156,9 +359,9 @@ def visualize_operator_matrix(operator_matrix, title="Operator Matrix", mode_tab
     ax.set_ylabel('Row mode index $k_1$')
     plt.show()
 
-def visualize_lnF(param, lnFs, n_values=None):
+def calculate_growth_rates(param, lnFs, n_values=None):
     """
-    시간 이력에서 n별 성장률을 계산하고 ``k_y rho_i``에 대해 그린다.
+    시간 이력에서 n별 성장률과 ``k_y rho_i``를 계산한다.
 
     전체 시간의 마지막 20% 구간에서
     ``ln ||F_n(t)|| = gamma_n * t + const``를 선형 회귀한다.
@@ -178,10 +381,9 @@ def visualize_lnF(param, lnFs, n_values=None):
 
     Returns
     -------
-    numpy.ndarray
-        ``n_values`` 순서의 문헌 단위 성장률
-        ``gamma_physical * L_n / v_ti``. 피팅된 원시 기울기
-        ``gamma_physical * a / v_ti``에는 ``R_hat / R_Lne``가 곱해진다.
+    tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+        ``n_values``, ``k_y rho_i``, 문헌 단위 성장률
+        ``gamma_physical * L_n / v_ti``.
     """
     lnFs = np.asarray(lnFs, dtype=float)
     if lnFs.ndim != 2:
@@ -234,9 +436,12 @@ def visualize_lnF(param, lnFs, n_values=None):
         fit_mask = np.isfinite(lnF) & (ts >= fit_start_time)
 
         if np.count_nonzero(fit_mask) < 2:
-            raise ValueError(
-                f"n={n}: at least two finite points are required in the fit interval"
+            gammas_raw[i] = np.nan
+            print(
+                f"Warning: n={n} has fewer than two finite points in the "
+                "fit interval; its growth rate is shown as NaN."
             )
+            continue
 
         fit_times = ts[fit_mask]
         fit_values = lnF[fit_mask]
@@ -259,6 +464,17 @@ def visualize_lnF(param, lnFs, n_values=None):
         * q_reference
         / rho_reference
         * param.rho_star
+    )
+
+    return n_values, kyrhois, gammas
+
+
+def visualize_lnF(param, lnFs, n_values=None):
+    """성장률을 계산하고 ``k_y rho_i``에 대해 그린다."""
+    n_values, kyrhois, gammas = calculate_growth_rates(
+        param,
+        lnFs,
+        n_values,
     )
 
     fig, ax = plt.subplots(figsize=(10, 6))

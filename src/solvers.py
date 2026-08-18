@@ -1,6 +1,6 @@
-from scipy.linalg import cho_factor, cho_solve
 import numpy as np
 from scipy.linalg import solveh_banded
+from scipy.sparse.linalg import splu
 import logging
 import time
 
@@ -22,9 +22,9 @@ def solve_inverse(A, x):
 
 
 def solve_factored(factor, x):
-    logger.debug("cho_solve start")
-    solution = cho_solve(factor, x, overwrite_b=False, check_finite=False)
-    logger.debug("cho_solve end")
+    logger.debug("sparse factor solve start")
+    solution = factor.solve(x)
+    logger.debug("sparse factor solve end")
     return solution
     
 
@@ -70,6 +70,20 @@ init_data = init()
 apply_Gamma_1 = init_data["apply_Gamma_1"]
 
 
+def log_l2_norm(values):
+    """Return log(||values||_2) without overflowing during squaring."""
+    absolute_values = np.abs(values)
+    scale = np.max(absolute_values)
+
+    if scale == 0:
+        return -np.inf
+    if not np.isfinite(scale):
+        return np.log(scale)
+
+    scaled_values = absolute_values / scale
+    return np.log(scale) + 0.5 * np.log(np.sum(scaled_values**2))
+
+
 def apply_Gamma_2(A, x):
     Gamma_1_x = apply_Gamma_1(A, x)
     return apply_Gamma_1(A, Gamma_1_x) - Gamma_1_x
@@ -107,7 +121,7 @@ def postprocessing(F, indices=None):
         lnF: shape (N_n,), 또는 indices가 없으면 scalar
     """
     if indices is None:
-        return np.log(np.linalg.norm(F))
+        return log_l2_norm(F)
 
     N_k = indices.N_k
     n_block_slices = indices.n_block_slices
@@ -121,7 +135,7 @@ def postprocessing(F, indices=None):
             F[N_k + start:N_k + stop],
             F[2 * N_k + start:2 * N_k + stop],
         ])
-        lnFs[i] = np.log(np.linalg.norm(F_n))
+        lnFs[i] = log_l2_norm(F_n)
 
     return lnFs
 
@@ -142,7 +156,30 @@ def initialize_state(param, indices, solution):
     return initial_state
 
 
-def calculate_potential_terms(state, profiles, indices, operators, factors):
+def calculate_potential_coefficients(
+    state,
+    profiles,
+    indices,
+    operators,
+    factors=None,
+):
+    """Recover the electrostatic-potential coefficients from a state vector.
+
+    The evolved state contains density, parallel-velocity, and pressure
+    coefficients.  The potential is therefore reconstructed with the same
+    gyrokinetic Poisson solve used during time advancement.
+    """
+    state = np.asarray(state)
+    expected_size = 3 * indices.N_k
+    if state.ndim != 1 or state.size != expected_size:
+        raise ValueError(
+            "state must be a 1-D array containing three coefficient blocks; "
+            f"expected ({expected_size},), got {state.shape}"
+        )
+
+    if factors is None:
+        factors = prepare_factors(operators)
+
     n = state[indices.n_slice]
     P = state[indices.P_slice]
     T = operators.M_one_over_n @ P - operators.M_T_over_n @ n
@@ -151,8 +188,27 @@ def calculate_potential_terms(state, profiles, indices, operators, factors):
     Gamma_1_n = apply_Gamma_1(Gamma_1_factor, n)
     Gamma_2_T = apply_Gamma_2(Gamma_1_factor, T)
 
+    return solve_gyrokinetic_Poissson_eq(
+        state,
+        indices,
+        operators,
+        factors,
+        cached_terms={
+            "Gamma_1_n": Gamma_1_n,
+            "Gamma_2_T": Gamma_2_T,
+        },
+    )
 
-    phi = solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_terms={"Gamma_1_n": Gamma_1_n, "Gamma_2_T": Gamma_2_T})
+
+def calculate_potential_terms(state, profiles, indices, operators, factors):
+    phi = calculate_potential_coefficients(
+        state,
+        profiles,
+        indices,
+        operators,
+        factors,
+    )
+    Gamma_1_factor = factors["Gamma_1"]
     # invGamma_1 = operators.invGamma_1
     # Phi_1 = apply_Gamma_1(invGamma_1, phi)
     # Phi_2 = apply_Gamma_1(invGamma_1, Phi_1)
@@ -177,9 +233,9 @@ def calculate_potential_terms(state, profiles, indices, operators, factors):
     Omega_star_eta_n = operators.Omega_star_eta_n
     Omega_star_eta_n_over_T = operators.Omega_star_eta_n_over_T
 
-    A14 = ( - Omega_star_n_over_T - Omega_d_n_over_T - Omega_star_eta_n_over_T ) @ Phi_1 + ( - Omega_d_n_over_T + Omega_star_eta_n_over_T ) @ Phi_2
+    A14 = ( Omega_star_n_over_T - Omega_d_n_over_T - Omega_star_eta_n_over_T ) @ Phi_1 + ( - Omega_d_n_over_T + Omega_star_eta_n_over_T ) @ Phi_2
     A24 = ( -1j * K + G ) @ Phi_1 - G @ Phi_2
-    A34 = ( - 1/3 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_1 + ( 2/3 * Omega_star_n - 2 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_2 + ( 4/3 * Omega_star_eta_n - 4/3 * Omega_d_n ) @ Phi_3
+    A34 = ( - 4/3 * Omega_star_n + 5/3 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_1 + ( 2/3 * Omega_star_n - 2 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_2 + ( 4/3 * Omega_star_eta_n - 4/3 * Omega_d_n ) @ Phi_3
 
     return np.concatenate([A14, A24, A34])
 
@@ -226,17 +282,11 @@ def save_state(state, step, param):
 
 def prepare_factors(operators):
     return {
-        "Gamma_1": cho_factor(
-            operators.invGamma_1,
-            lower=True,
-            overwrite_a=False,
-            check_finite=True,
+        "Gamma_1": splu(
+            operators.invGamma_1.astype(np.complex128).tocsc(),
         ),
-        "Poisson": cho_factor(
-            operators.Poisson_matrix,
-            lower=True,
-            overwrite_a=False,
-            check_finite=True,
+        "Poisson": splu(
+            operators.Poisson_matrix.astype(np.complex128).tocsc(),
         ),
     }
 
@@ -246,6 +296,8 @@ def solve(
     indices: Indices,
     operators: Operators,
     solution,
+    *,
+    store_states=True,
 ):
     """
     필요한 아웃풋: 모드의 성장률
@@ -272,24 +324,39 @@ def solve(
 
     #     save_state()
 
-    states = np.empty((param.N_steps, dim), dtype=np.complex128)
-    states[0] = initial_state
-
     n_values = np.asarray(list(indices.n_block_slices), dtype=int)
     lnFs = np.empty((param.N_steps, len(n_values)), dtype=np.float64)
-    lnFs[0] = postprocessing(states[0], indices)
-    for step in range(param.N_steps-1):
-        logger.info(f"Processing step {step + 1}/{param.N_steps}")
+    lnFs[0] = postprocessing(initial_state, indices)
 
-        states[step+1] = advance_micro_step(states[step], param, profiles, indices, operators, factors)
-        lnFs[step+1] = postprocessing(states[step+1], indices)
+    if store_states:
+        states = np.empty((param.N_steps, dim), dtype=np.complex128)
+        states[0] = initial_state
+    else:
+        states = None
+
+    current_state = initial_state
+    for step in range(param.N_steps-1):
+        if (step + 1) % 100 == 0:
+            logger.info(f"Processing step {step + 1}/{param.N_steps}")
+
+        current_state = advance_micro_step(
+            current_state,
+            param,
+            profiles,
+            indices,
+            operators,
+            factors,
+        )
+        if store_states:
+            states[step + 1] = current_state
+        lnFs[step + 1] = postprocessing(current_state, indices)
 
     time_finish_solve = time.time()
     logger.info(f"solve in {time_finish_solve-time_start_solve} sec.")
 
     return {
         "states": states,
-        "final_state": states[-1],
+        "final_state": current_state,
         "lnFs": lnFs,
         "n_values": n_values,
     }
