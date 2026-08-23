@@ -51,6 +51,14 @@ class Operators():
 
     total_fixed_operator: spmatrix
 
+    n_from_Phi_1: csr_matrix
+    n_from_Phi_2: csr_matrix
+    V_from_Phi_1: csr_matrix
+    V_from_Phi_2: csr_matrix
+    P_from_Phi_1: csr_matrix
+    P_from_Phi_2: csr_matrix
+    P_from_Phi_3: csr_matrix
+
 
 
 def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
@@ -408,10 +416,10 @@ def build_m_operators(
             H_hat = np.fft.fft(H, axis=1) / param.theta_num
             logger.debug(f"FFT computed for n={n}, m2={m2}, p2={p2}")
 
+            sgn_k_parallel = np.sign(m2/q_profile - n)
+            sgnWj = np.sign(W[j])
             for i in range(block.start, block.stop):
                 _, m1, p1 = mode_table[i]
-                sgn_k_parallel = np.sign(m2/q_profile - n)
-
                 if m1 == m2 + 1:
                     Wi_Wj_drs = drs * W[i] * W[j]
                     Wi_dWj_rdrs = rdrs * W[i] * dWdr[j]
@@ -466,7 +474,6 @@ def build_m_operators(
                 # absOmega_d
                 l = m1 - m2
                 if l % 2 == 0: # l이 짝수일 때
-                    sgnWj = np.sign(W[j])
                     H_hat_l = H_hat[:, l % param.theta_num]
                     absOmega_d[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj)
                     absOmega_d_n[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj * n_hat)
@@ -487,7 +494,7 @@ def build_m_operators(
         "G_n_sqrtT_sgn": G_n_sqrtT_sgn
     }
 
-def build_fixed_total_operator(param: Parameters, ops: dict[NDArray]) -> NDArray:
+def build_fixed_total_operator(param: Parameters, ops: dict[str, NDArray]) -> NDArray:
     """
     단순히 행렬로 나타나는 연산자들과 그렇지 않은 연산자들로 나뉜다.
 
@@ -521,26 +528,47 @@ def build_fixed_total_operator(param: Parameters, ops: dict[NDArray]) -> NDArray
 
     # ------------------------------------------------
     # n
-    A12 = -1j * K_n + G_n
-    A13 = -2 * Omega_d_one_over_T
+    n_from_V = -1j * K_n + G_n
+    n_from_P = -2 * Omega_d_one_over_T
 
     # V
-    A22 = - (4 + 2 * param.b_5) * Omega_d - 2 * param.a_5 * absOmega_d
-    A23 = -1j * K_one_over_n
+    V_from_V = - (4 + 2 * param.b_5) * Omega_d - 2 * param.a_5 * absOmega_d
+    V_from_P = -1j * K_one_over_n
 
     # P
-    A31 = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_T_over_n
-    A33 = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_one_over_n
+    P_from_n = ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_T_over_n
+    P_from_P = - ( 4/3*np.sqrt(2/np.pi) * (absK_n_sqrtT + 1j* G_n_sqrtT_sgn) + (10/3 + 2*param.b_iso) * Omega_d_n + 2*param.a_iso*absOmega_d_n ) @ M_one_over_n
 
     total_fixed_operator = sparse.bmat([
-        [None, A12, A13],
-        [None, A22, A23],
-        [A31, None, A33]
+        [None, n_from_V, n_from_P],
+        [None, V_from_V, V_from_P],
+        [P_from_n, None, P_from_P]
     ])
 
     damping_operator = sparse.block_diag([D_c, D_c, D_c])
     
     return total_fixed_operator + damping_operator
+
+def build_total_potential_operators(param: Parameters, ops: dict[str, NDArray]) -> dict[str, NDArray]:
+    n_from_Phi_1 = ops["Omega_star_n_over_T"] - ops["Omega_d_n_over_T"] - ops["Omega_star_eta_n_over_T"]
+    n_from_Phi_2 = -ops["Omega_d_n_over_T"] + ops["Omega_star_eta_n_over_T"]
+
+    V_from_Phi_1 = -1j * ops["K"] + ops["G"]
+    V_from_Phi_2 = -ops["G"]
+
+    P_from_Phi_1 = -4/3 * ops["Omega_star_n"] + 5/3 * ops["Omega_star_eta_n"] + 2/3 * ops["Omega_d_n"]
+    P_from_Phi_2 = 2/3 * ops["Omega_star_n"] - 2 * ops["Omega_star_eta_n"] + 2/3 * ops["Omega_d_n"]
+    P_from_Phi_3 = 4/3 * ops["Omega_star_eta_n"] - 4/3 * ops["Omega_d_n"]
+
+    return {
+        "n_from_Phi_1": n_from_Phi_1,
+        "n_from_Phi_2": n_from_Phi_2,
+        "V_from_Phi_1": V_from_Phi_1,
+        "V_from_Phi_2": V_from_Phi_2,
+        "P_from_Phi_1": P_from_Phi_1,
+        "P_from_Phi_2": P_from_Phi_2,
+        "P_from_Phi_3": P_from_Phi_3,
+    }
 
 def dense_to_sparse(dense_ops_dict: dict[str, NDArray]) -> dict[csr_matrix]:
     """
@@ -572,11 +600,13 @@ def build_operators(
     logger.info("Operators built successfully.")
 
     total_fixed_operator = build_fixed_total_operator(param, sparse_operators)
+    total_potential_operators = build_total_potential_operators(param, sparse_operators)
 
     logger.info("Fixed total operator built successfully")
 
     return Operators(
         **sparse_operators, 
-        total_fixed_operator=total_fixed_operator
+        total_fixed_operator=total_fixed_operator,
+        **total_potential_operators,
     )
 

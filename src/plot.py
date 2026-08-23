@@ -86,7 +86,7 @@ def visualize_eigenmodes(
         Recovered potential coefficients, reconstructed complex fields, and
         the output path (or ``None`` when not saved).
     """
-    from .solvers import calculate_potential_coefficients
+    from .solvers import calculate_phi
 
     if isinstance(solution, Mapping):
         if "final_state" not in solution:
@@ -125,11 +125,10 @@ def visualize_eigenmodes(
     if unavailable:
         raise ValueError(f"n modes are not present in the basis: {unavailable}")
 
-    phi_coefficients = calculate_potential_coefficients(
-        final_state,
-        profiles,
-        indices,
-        operators,
+    phi_coefficients = calculate_phi(
+        state=final_state,
+        indices=indices,
+        operators=operators,
     )
 
     # Close the periodic seam so contourf fills the complete disk.

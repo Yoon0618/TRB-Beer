@@ -4,7 +4,9 @@ from scipy.sparse.linalg import splu
 import logging
 import time
 
+from numpy.typing import NDArray
 from .parameters import Parameters
+from .profiles import Profiles
 from .indices import Indices
 from .operators import Operators
 
@@ -156,13 +158,12 @@ def initialize_state(param, indices, solution):
     return initial_state
 
 
-def calculate_potential_coefficients(
-    state,
-    profiles,
-    indices,
-    operators,
+def calculate_phi(
+    state: NDArray,
+    indices: Indices,
+    operators: Operators,
     factors=None,
-):
+) -> NDArray:
     """Recover the electrostatic-potential coefficients from a state vector.
 
     The evolved state contains density, parallel-velocity, and pressure
@@ -188,7 +189,7 @@ def calculate_potential_coefficients(
     Gamma_1_n = apply_Gamma_1(Gamma_1_factor, n)
     Gamma_2_T = apply_Gamma_2(Gamma_1_factor, T)
 
-    return solve_gyrokinetic_Poissson_eq(
+    phi = solve_gyrokinetic_Poissson_eq(
         state,
         indices,
         operators,
@@ -198,18 +199,13 @@ def calculate_potential_coefficients(
             "Gamma_2_T": Gamma_2_T,
         },
     )
+    return phi
 
 
-def calculate_potential_terms(state, profiles, indices, operators, factors):
-    phi = calculate_potential_coefficients(
-        state,
-        profiles,
-        indices,
-        operators,
-        factors,
-    )
-    Gamma_1_factor = factors["Gamma_1"]
-    # invGamma_1 = operators.invGamma_1
+def calculate_potential_terms(state: NDArray, indices: Indices, ops: Operators, factors) -> NDArray:
+    phi = calculate_phi(state, indices, ops, factors)
+    
+    # invGamma_1 = ops.invGamma_1
     # Phi_1 = apply_Gamma_1(invGamma_1, phi)
     # Phi_2 = apply_Gamma_1(invGamma_1, Phi_1)
     # Phi_3 = apply_Gamma_1(invGamma_1, Phi_2)
@@ -219,25 +215,16 @@ def calculate_potential_terms(state, profiles, indices, operators, factors):
     # Gamma_1_square_T = apply_Gamma_1(invGamma_1, Gamma_1_T)
     # Gamma_2_T = Gamma_1_square_T - Gamma_1_T
 
+    Gamma_1_factor = factors["Gamma_1"]
     Phi_1 = apply_Gamma_1(Gamma_1_factor, phi)
     Phi_2 = apply_Gamma_1(Gamma_1_factor, Phi_1)
     Phi_3 = apply_Gamma_1(Gamma_1_factor, Phi_2)
 
-    K = operators.K
-    G = operators.G
-    
-    Omega_d_n = operators.Omega_d_n
-    Omega_d_n_over_T = operators.Omega_d_n_over_T
-    Omega_star_n = operators.Omega_star_n
-    Omega_star_n_over_T = operators.Omega_star_n_over_T
-    Omega_star_eta_n = operators.Omega_star_eta_n
-    Omega_star_eta_n_over_T = operators.Omega_star_eta_n_over_T
+    n_from_potential = ops.n_from_Phi_1 @ Phi_1 + ops.n_from_Phi_2 @ Phi_2
+    V_from_potential = ops.V_from_Phi_1 @ Phi_1 + ops.V_from_Phi_2 @ Phi_2
+    P_from_potential = ops.P_from_Phi_1 @ Phi_1 + ops.P_from_Phi_2 @ Phi_2 + ops.P_from_Phi_3 @ Phi_3
 
-    A14 = ( Omega_star_n_over_T - Omega_d_n_over_T - Omega_star_eta_n_over_T ) @ Phi_1 + ( - Omega_d_n_over_T + Omega_star_eta_n_over_T ) @ Phi_2
-    A24 = ( -1j * K + G ) @ Phi_1 - G @ Phi_2
-    A34 = ( - 4/3 * Omega_star_n + 5/3 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_1 + ( 2/3 * Omega_star_n - 2 * Omega_star_eta_n + 2/3 * Omega_d_n ) @ Phi_2 + ( 4/3 * Omega_star_eta_n - 4/3 * Omega_d_n ) @ Phi_3
-
-    return np.concatenate([A14, A24, A34])
+    return np.concatenate([n_from_potential, V_from_potential, P_from_potential])
 
 def evaluate_rhs(state, profiles, indices, operators, factors):
     """
@@ -245,13 +232,11 @@ def evaluate_rhs(state, profiles, indices, operators, factors):
     계산 효율성과 직관적인 코드를 위해 dndt 항과 potential 항을 따로 계산한 뒤 더해준다.
     """
     logger.debug("evaluating rhs...")
-    n_slice = indices.n_slice
-    P_slice = indices.P_slice
-    potential_terms = calculate_potential_terms(state, profiles, indices, operators, factors)
+    potential_terms = calculate_potential_terms(state, indices, operators, factors)
 
     rhs = operators.total_fixed_operator @ state + potential_terms
 
-    rhs[P_slice] += 5/3 * operators.M_T @ rhs[n_slice]
+    rhs[indices.P_slice] += 5/3 * operators.M_T @ rhs[indices.n_slice]
     logger.debug("evaluation done.")
     return rhs
 
