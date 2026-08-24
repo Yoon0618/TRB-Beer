@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class Basis():
     W: NDArray[np.float64]
     dWdr: NDArray[np.float64]
-    W_zeros: list[NDArray[np.float64]]
+    W_zeross: list[NDArray[np.float64]]
     rdrs: NDArray[np.float64]
     drs: NDArray[np.float64]
 
@@ -58,13 +58,14 @@ def _build_integral_grid(param: Parameters, profiles) -> dict[str, NDArray]:
 
 def eval_zeros_of_hermite_func(N_p: int) -> list[NDArray[np.float64]]:
     """
-    zeros: [ W[0]의 영점리스트, W[1]의 영점리스트, ... ]
+    zeross: [ W[0]의 영점리스트, W[1]의 영점리스트, ... ]
     W[0]의 영점리스트 = [ z1 z2 z3 ...]
     """
 
     zeross: list[NDArray[np.float64]] = []
     for p in range(N_p):
-        zeross.append(Hermite.basis(p).roots())
+        zeros = Hermite.basis(p).roots()
+        zeross.append(zeros)
     return zeross
 
 def build_basis(param: Parameters, profiles, indices: Indices) -> Basis:
@@ -75,14 +76,14 @@ def build_basis(param: Parameters, profiles, indices: Indices) -> Basis:
 
     # indices data load
     mode_table = indices.mode_table
-
+    
     integral_vars = _build_integral_grid(param, profiles)
     zeross = eval_zeros_of_hermite_func(param.p)
+
     # 초기화
     W = np.empty((indices.N_k, len(rs)))
     dWdr = np.empty_like(W)
-    W_zeros = []
-
+    W_zeross = []
     for k, (n, m, p) in enumerate(mode_table):
         info = indices.surface_info[(n, m)]
         rho_mn = info.rho
@@ -100,14 +101,14 @@ def build_basis(param: Parameters, profiles, indices: Indices) -> Basis:
         norm = np.sqrt(norm2)
         W[k, :] = raw_W / norm
         dWdr[k, :] = raw_dWdr / norm
-        W_zeros.append(zeross[p])
+        W_zeross.append(zeross[p])
         
     logger.info("Basis functions built successfully.")
 
     return Basis(
         W=W,
         dWdr=dWdr,
-        W_zeros=W_zeros,
+        zerosss=zeross,
         rdrs=integral_vars["rdrs"],
         drs=integral_vars["drs"],
     )

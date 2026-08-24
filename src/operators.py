@@ -67,6 +67,9 @@ def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
     """
     return np.sum(weight * W_i * F * W_j)
 
+def interval_split_integral(integrand, breaks):
+
+    return I
 # def piecewise_quadrature(integrand, interval, zeros, quadrature_func) -> np.float64:
 #     """
 #     적분을 구간별로 나누어 계산한다.
@@ -418,6 +421,8 @@ def build_m_operators(
 
             sgn_k_parallel = np.sign(m2/q_profile - n)
             sgnWj = np.sign(W[j])
+            zeros = basis.zeross[p2]
+
             for i in range(block.start, block.stop):
                 _, m1, p1 = mode_table[i]
                 if m1 == m2 + 1:
@@ -477,7 +482,7 @@ def build_m_operators(
                     H_hat_l = H_hat[:, l % param.theta_num]
                     absOmega_d[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj)
                     absOmega_d_n[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj * n_hat)
-
+                    absOmega_d[i, j] = absOmega_d_coef * interval_split_integral()
     logger.info("m operators built successfully.")
     return {
         "Omega_d": Omega_d,
