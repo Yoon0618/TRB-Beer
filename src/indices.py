@@ -13,7 +13,7 @@
                 index_of_mode[n, m, p] = k, where k is the index of the basis function.
                 존재하지 않는 모드이면 -1을 반환한다.
 
-            
+
 변수들:     
 K: 총 (n, m, p) 모드의 개수
 N_n: n 모드의 개수
@@ -29,8 +29,9 @@ import numpy as np
 from dataclasses import dataclass
 from numpy.typing import NDArray
 import logging
-
+import sympy as sp
 from .parameters import Parameters
+from profiles import ProfileModel
 
 logger = logging.getLogger(__name__)
 
@@ -57,8 +58,29 @@ class Indices:
     V_slice: slice
     P_slice: slice
 
+def monotonic_q_root(q_target, param):
+    q0 = param.q0
+    q1 = param.q1
+
+    a = param.r_start
+    b = param.r_end
+
+    r_squared = (q_target - q0) / q1
+
+    # 실근이 없음
+    if r_squared < 0.0:
+        return None
+
+    rho = np.sqrt(r_squared)
+
+    # 정의역 밖
+    if rho < a or rho > b:
+        return None
+
+    return float(rho)
+
 def find_rational_surface(
-        n: int, m: int, param: Parameters, profiles
+        n: int, m: int, param: Parameters
         ):
     '''
     q(rho_mn) = m/n을 만족하는 rho_mn을 찾는다.
@@ -67,20 +89,23 @@ def find_rational_surface(
     q_profile은 monotonic하다고 가정한다.
     '''
     q_mn = m/n
-    q_profile = profiles.q_profile
-    q_min, q_max = np.min(q_profile), np.max(q_profile)
-    if q_mn < q_min or q_mn > q_max:
+    rho_mn = monotonic_q_root(q_mn, param) # reverse shear는 다르게 구현해야 함
+
+    # 근이 존재하지 않을 경우
+    if rho_mn is None:
         return -1, None
 
-    rho_mn_index = int(np.argmin(np.abs(q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
+    # 이건 monotonic_q_root에서 이미 한 거니까 필요없음
+    # rho가 r 범위를 벗어날 경우
+    # if rho_mn <= param.r_start or rho_mn >= param.r_end:
+    #     return -1, None
+
+    # rho_mn_index는 rho_mn으로 대체 예정. F[rho_mn_index] -> F_func(rho_mn)
+    # rho_mn_index = int(np.argmin(np.abs(profiles.q_profile - q_mn))) # argmin은 가장 작은 index를 반환한다. 동률일 경우 가장 작은 index를 반환한다.
     # rho_mn_snapped = profiles.rs[rho_mn_index] # r 격자에 snap된 rho 값
-    rho_mn = profiles.q_profile_root(q_mn) # q_mn = q를 직접 풀어 얻은 rho 값
-
-    # rho가 r 범위를 벗어나거나 경계에 위치하면 -1을 반환한다.
-    if rho_mn < param.r_start or rho_mn > param.r_end:
-        return -1, None
     
-    return rho_mn_index, rho_mn
+    return rho_mn
+
 
 def passes_kyrhoi_cutoff(n, m, rho, param):
     '''

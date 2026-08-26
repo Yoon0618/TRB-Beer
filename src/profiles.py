@@ -21,6 +21,12 @@ dqdr_profile = [dq/dr(r) for r in rs] shape = (r_num,)
 """
 FloatArray = NDArray[np.float64]
 
+@dataclass(frozen=True, slots=True)
+class ProfileModel():
+    q_sp: Any
+    dqdr_sp: Any
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Profiles():
     rs: FloatArray
@@ -48,6 +54,23 @@ class Profiles():
     grad_ln_Te: FloatArray
     grad_ln_tau: FloatArray
     grad_ln_Pi: FloatArray
+
+    
+def build_q_function(param):
+    r = sp.symbols("x", real=True)
+
+    if param.q_profile_type == "monotonic":
+        q_expr = param.q0 + param.q1 * r**2
+
+    elif param.q_profile_type == "reversed":
+        raise NotImplementedError("Reversed q profile is not implemented yet.")
+
+    # domain
+    a, b = param.r_start, param.r_end
+
+    q_sp = sp.Poly(q_expr, r)
+
+    return q_sp
 
 def build_q_profile(rs: NDArray, param: Parameters) -> dict:
     logger.info("Building q profile...")

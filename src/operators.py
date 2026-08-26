@@ -67,14 +67,7 @@ def braket(W_i: NDArray, W_j=1.0, weight=1.0, F=1.0) -> np.float64:
     """
     return np.sum(weight * W_i * F * W_j)
 
-def interval_split_integral(integrand, breaks):
-
-    return I
-# def piecewise_quadrature(integrand, interval, zeros, quadrature_func) -> np.float64:
-#     """
-#     적분을 구간별로 나누어 계산한다.
-#     """
-#     return I
+# def trapezoid
 
 # def build_one_mn_block_operators(block_idx: tuple, block_slice: slice, param, profiles, indices, basis):
 #     logger.info("Building p operators...")
@@ -266,6 +259,16 @@ def build_p_operators(
         n_mn = n_profile[info.rho_index] # mn 모드의 반지름에서의 밀도
         Omega_star_coef = 1j*m*param.rho_star # Omega_star 연산자 계수
         k_abs_mn = np.abs( m/q_profile - n) # k_parallel 절댓값
+
+        # radial grid 증강
+        # 매끄럽지 않은 점을 알아내서, rs에 추가하기. 추가된 rs를 기준으로 필드량 새로 계산
+        m - n*q = 0
+        m = n(q0 + q1 r**2)
+        m/n - q0 = q1 r**2
+        r = +-sqrt(A-B) -> 불연속은 단 하나뿐!
+        augmented_rs = 어쩌구
+        rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT + 점 하나.
+
 
         # (n, m) 블록 안 모든 p 모드들을 순회한다.
         for i in range(block.start, block.stop):
