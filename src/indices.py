@@ -31,13 +31,13 @@ from numpy.typing import NDArray
 import logging
 import sympy as sp
 from .parameters import Parameters
-from profiles import ProfileModel
+from .profiles import ProfileModel
 
 logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class SurfaceInfo:
-    rho_index: int
+    # rho_index: int
     rho: float
     q: float
     dqdr: float
@@ -93,7 +93,7 @@ def find_rational_surface(
 
     # 근이 존재하지 않을 경우
     if rho_mn is None:
-        return -1, None
+        return None
 
     # 이건 monotonic_q_root에서 이미 한 거니까 필요없음
     # rho가 r 범위를 벗어날 경우
@@ -137,9 +137,9 @@ def build_surface_info(
         n: int, m: int, param: Parameters, profiles
         ):
 
-    rho_mn_index, rho_mn = find_rational_surface(n=n, m=m, param=param, profiles=profiles)
+    rho_mn = find_rational_surface(n=n, m=m, param=param)
 
-    if rho_mn_index == -1:
+    if rho_mn == None:
         return None
 
     if not passes_kyrhoi_cutoff(n=n, m=m, rho=rho_mn, param=param):
@@ -150,7 +150,7 @@ def build_surface_info(
     width = compute_mode_width(rho_mn, param)
 
     return SurfaceInfo(
-        rho_index=rho_mn_index,
+        # rho_index=rho_mn_index,
         rho=rho_mn,
         q=q_mn,
         dqdr=dqdr_mn,

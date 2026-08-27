@@ -223,6 +223,189 @@ def visualize_eigenmodes(
     }
 
 
+def visualize_combined_eigenmode(
+    param,
+    profiles,
+    indices,
+    basis,
+    solution,
+    operators,
+    *,
+    n_values=None,
+    normalize=True,
+    phase_align=True,
+    save=True,
+    show=True,
+    save_path=None,
+):
+    """Visualize the sum of all selected toroidal modes at ``zeta=0``.
+
+    Unlike :func:`visualize_eigenmodes`, this function preserves the relative
+    amplitudes and phases between ``n`` blocks.  If ``phase_align`` is enabled,
+    one common phase rotation is applied to the complete set of selected
+    potential coefficients before reconstructing
+
+    ``phi(r, theta, 0) = sum_(n,m,p) phi_(n,m,p) W_(n,m,p)(r) exp(i m theta)``.
+
+    Parameters
+    ----------
+    solution : mapping or array_like
+        A solution mapping containing ``final_state`` and optionally
+        ``n_values``, or the final state vector itself.
+    normalize : bool, default=True
+        Normalize the real part of the combined field by its largest absolute
+        value.  Relative amplitudes between different ``n`` blocks are never
+        normalized independently.
+    phase_align : bool, default=True
+        Remove only the single arbitrary global complex phase by making the
+        largest selected potential coefficient real and positive.
+
+    Returns
+    -------
+    dict
+        Recovered potential coefficients, the combined complex field, values
+        shown in the plot, selected mode indices, and the output path.
+    """
+    from .solvers import calculate_phi
+
+    if isinstance(solution, Mapping):
+        if "final_state" not in solution:
+            raise KeyError("solution must contain 'final_state'")
+        final_state = np.asarray(solution["final_state"])
+        solution_n_values = solution.get("n_values")
+    else:
+        final_state = np.asarray(solution)
+        solution_n_values = None
+
+    mode_table = np.asarray(indices.mode_table)
+    W = np.asarray(basis.W)
+    rs = np.asarray(profiles.rs, dtype=float)
+    thetas = np.asarray(profiles.thetas, dtype=float)
+    n_blocks = indices.n_block_slices
+    num_modes = int(indices.N_k)
+
+    if mode_table.shape != (num_modes, 3):
+        raise ValueError(
+            f"mode_table must have shape ({num_modes}, 3), got {mode_table.shape}"
+        )
+    if W.shape != (num_modes, len(rs)):
+        raise ValueError(
+            f"basis.W must have shape ({num_modes}, {len(rs)}), got {W.shape}"
+        )
+    if rs.ndim != 1 or thetas.ndim != 1 or len(thetas) < 2:
+        raise ValueError("rs and thetas must be 1-D grids with at least two angles")
+
+    if n_values is None:
+        n_values = solution_n_values if solution_n_values is not None else n_blocks
+    n_values = np.asarray(list(n_values), dtype=int)
+    if n_values.ndim != 1 or len(n_values) == 0:
+        raise ValueError("n_values must be a non-empty 1-D sequence")
+    if len(np.unique(n_values)) != len(n_values):
+        raise ValueError("n_values must not contain duplicates")
+
+    unavailable = [int(n) for n in n_values if int(n) not in n_blocks]
+    if unavailable:
+        raise ValueError(f"n modes are not present in the basis: {unavailable}")
+
+    phi_coefficients = calculate_phi(
+        state=final_state,
+        indices=indices,
+        operators=operators,
+    )
+    mode_indices = np.concatenate(
+        [
+            np.arange(n_blocks[int(n)].start, n_blocks[int(n)].stop)
+            for n in n_values
+        ]
+    )
+    selected_coefficients = np.asarray(
+        phi_coefficients[mode_indices],
+        dtype=np.complex128,
+    ).copy()
+
+    if phase_align and np.any(selected_coefficients):
+        dominant = int(np.argmax(np.abs(selected_coefficients)))
+        selected_coefficients *= np.exp(
+            -1j * np.angle(selected_coefficients[dominant])
+        )
+
+    # Aggregate equal-m contributions first.  This is algebraically identical
+    # to a dense mode-by-angle reconstruction, while avoiding a large temporary
+    # (number_of_modes, number_of_angles) complex array.
+    m_values = mode_table[mode_indices, 1]
+    unique_m = np.unique(m_values)
+    radial_by_m = np.empty((len(rs), len(unique_m)), dtype=np.complex128)
+    for column, m in enumerate(unique_m):
+        mask = m_values == m
+        radial_by_m[:, column] = (
+            W[mode_indices[mask]].T @ selected_coefficients[mask]
+        )
+
+    # Close the periodic seam so contourf fills the complete disk.
+    theta_closed = np.concatenate((thetas, [thetas[0] + 2.0 * np.pi]))
+    angular_basis = np.exp(1j * unique_m[:, None] * theta_closed[None, :])
+    combined_field = radial_by_m @ angular_basis
+    values = combined_field.real
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("reconstructed combined potential is not finite")
+
+    amplitude = float(np.max(np.abs(values)))
+    plotted_values = values.copy()
+    if normalize and amplitude > 0.0:
+        plotted_values /= amplitude
+        color_limit = 1.0
+        colorbar_label = r"Normalized $\mathrm{Re}(\sum_n \phi_n)$"
+    else:
+        color_limit = amplitude if amplitude > 0.0 else 1.0
+        colorbar_label = r"$\mathrm{Re}(\sum_n \phi_n)$"
+
+    x = rs[:, None] * np.cos(theta_closed)[None, :]
+    y = rs[:, None] * np.sin(theta_closed)[None, :]
+    levels = np.linspace(-color_limit, color_limit, 51)
+
+    fig, ax = plt.subplots(figsize=(7.2, 6.4))
+    contour = ax.contourf(
+        x,
+        y,
+        plotted_values,
+        levels=levels,
+        cmap="RdBu_r",
+        extend="both",
+    )
+    fig.colorbar(contour, ax=ax, label=colorbar_label, shrink=0.86)
+    ax.set_aspect("equal")
+    ax.set_xlabel(r"$x/a$")
+    ax.set_ylabel(r"$y/a$")
+    ax.set_title(r"Combined late-time mode, $\sum_n \phi_n$ at $\zeta=0$")
+    fig.suptitle(f"Electrostatic-potential eigenmode ({param.basis} basis)")
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.96))
+
+    if save_path is None:
+        file_name = str(getattr(param, "file_name", "")).strip()
+        image_name = (
+            f"{file_name}_combined_eigenmode.png"
+            if file_name
+            else "combined_eigenmode.png"
+        )
+        save_path = Path(param.save_dir) / image_name
+
+    output_path = _finish_figure(
+        fig,
+        save_path=save_path,
+        save=save,
+        show=show,
+    )
+    return {
+        "potential_coefficients": phi_coefficients,
+        "selected_coefficients": selected_coefficients,
+        "mode_indices": mode_indices,
+        "field": combined_field,
+        "plotted_values": plotted_values,
+        "save_path": output_path,
+    }
+
+
 def visualize_index_table(mode_table, title="Mode Table"):
     pass
 

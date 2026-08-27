@@ -37,6 +37,8 @@ class Profiles():
     q_profile_root: Any
     dqdr_profile_func: Any
 
+    T_np: Any
+
     n_hat: FloatArray
     Ti_hat: FloatArray
     Te_hat: FloatArray
@@ -162,6 +164,8 @@ def build_equilibrium_profiles(rs, param: Parameters):
     grad_ln_Pi = evaluate_expression_on_grid(grad_ln_Pi_sp, x, rs)
 
     return {
+        "T_np": sp.lambdify(x, Ti_hat_sp, modules="numpy"),
+
         "n_hat": n_hat,
         "Ti_hat": Ti_hat,
         "Te_hat": Te_hat,

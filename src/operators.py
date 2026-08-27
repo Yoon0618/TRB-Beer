@@ -220,7 +220,6 @@ def build_p_operators(
     n_hat = profiles.n_hat
     dndr = profiles.dndr
     dTdr = profiles.dTidr
-    grad_ln_n = profiles.grad_ln_n
     grad_ln_T = profiles.grad_ln_Ti
     T = profiles.Ti_hat
     sqrtT = np.sqrt(T)
@@ -255,19 +254,18 @@ def build_p_operators(
 
         kappa_mn = param.eps * m * w_mn / q_mn**2 * dqdr_mn # K 연산자 계수, K 국소 근사 시에만 사용
         L_coef = param.rho_star**2 / w_mn**2 # Laplacian 연산자 계수
-        T_mn = T[info.rho_index] # mn 모드의 반지름에서의 온도
-        n_mn = n_profile[info.rho_index] # mn 모드의 반지름에서의 밀도
+        T_mn = profiles.T_np(rho_mn) # mn 모드의 반지름에서의 온도
         Omega_star_coef = 1j*m*param.rho_star # Omega_star 연산자 계수
         k_abs_mn = np.abs( m/q_profile - n) # k_parallel 절댓값
 
         # radial grid 증강
         # 매끄럽지 않은 점을 알아내서, rs에 추가하기. 추가된 rs를 기준으로 필드량 새로 계산
-        m - n*q = 0
-        m = n(q0 + q1 r**2)
-        m/n - q0 = q1 r**2
-        r = +-sqrt(A-B) -> 불연속은 단 하나뿐!
-        augmented_rs = 어쩌구
-        rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT + 점 하나.
+        # m - n*q = 0
+        # m = n(q0 + q1 r**2)
+        # m/n - q0 = q1 r**2
+        # r = +-sqrt(A-B) -> 불연속은 단 하나뿐!
+        # augmented_rs = 어쩌구
+        # rdrs_Wi_Wj*k_abs_mn*n_hat*sqrtT + 점 하나.
 
 
         # (n, m) 블록 안 모든 p 모드들을 순회한다.
@@ -424,7 +422,7 @@ def build_m_operators(
 
             sgn_k_parallel = np.sign(m2/q_profile - n)
             sgnWj = np.sign(W[j])
-            zeros = basis.zeross[p2]
+            zeros = basis.W_zeross[p2]
 
             for i in range(block.start, block.stop):
                 _, m1, p1 = mode_table[i]
@@ -485,7 +483,7 @@ def build_m_operators(
                     H_hat_l = H_hat[:, l % param.theta_num]
                     absOmega_d[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj)
                     absOmega_d_n[i, j] = absOmega_d_coef * np.sum(rdrs * W[i] * T * H_hat_l * sgnWj * n_hat)
-                    absOmega_d[i, j] = absOmega_d_coef * interval_split_integral()
+                    # absOmega_d[i, j] = absOmega_d_coef * interval_split_integral()
     logger.info("m operators built successfully.")
     return {
         "Omega_d": Omega_d,

@@ -108,7 +108,7 @@ def build_basis(param: Parameters, profiles, indices: Indices) -> Basis:
     return Basis(
         W=W,
         dWdr=dWdr,
-        zerosss=zeross,
+        W_zeross=W_zeross,
         rdrs=integral_vars["rdrs"],
         drs=integral_vars["drs"],
     )
