@@ -14,7 +14,6 @@
 
 = Physics
 
-
 == Notation & Normalization
 
 Quantity :

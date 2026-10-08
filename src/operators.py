@@ -396,7 +396,7 @@ def build_m_operators(
     G_n_sqrtT_sgn = np.zeros(shape, dtype=np.complex128)
 
     G_coef = -1j * 0.5 * param.eps**2
-    Omega_d_coef = 1j * 0.5 * param.rho_star * param.eps
+    Omega_d_coef = -1j * 0.5 * param.rho_star * param.eps
     absOmega_d_coef = param.rho_star * param.eps
 
     sin_theta = np.sin(thetas)
