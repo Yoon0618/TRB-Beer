@@ -12,7 +12,7 @@
 
 관련 공부 모음
 
-= Origin of $B nabla_parallel F/B$
+= Origin of $B grad_parallel F/B$
 
 다음 식은 자기장 방향 열유속의 발산이다.
 
@@ -43,3 +43,6 @@ $
   B nabla_parallel Q_parallel/B &= nabla_parallel Q_parallel - Q_parallel (nabla_parallel B) / B \
   &= nabla_parallel Q_parallel - Q_parallel nabla_parallel ln B
 $
+
+= Origin of $B^2 grad_parallel (F/B^2)$
+
