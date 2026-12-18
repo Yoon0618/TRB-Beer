@@ -91,7 +91,7 @@ def apply_Gamma_2(A, x):
     return apply_Gamma_1(A, Gamma_1_x) - Gamma_1_x
 
 
-def solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_terms):
+def solve_gyrokinetic_Poisson_eq(operators, factors, cached_terms):
     """
     gyrokinetic Poisson equation를 풀어 phi를 구한다.
     Au = v 형태로 정리한 뒤, u를 구한다.
@@ -105,11 +105,6 @@ def solve_gyrokinetic_Poissson_eq(state, indices, operators, factors, cached_ter
     phi = apply_Gamma_1(factors["Poisson"], rhs)
     return phi
 
-
-# def solve_RK2(state, param, matrix):
-#     half = state + 0.5 * param["dt"] * ( matrix @ state )
-#     next = state + param["dt"] * ( matrix @ half )
-#     return next
 
 def postprocessing(F, indices=None):
     """
@@ -189,9 +184,7 @@ def calculate_phi(
     Gamma_1_n = apply_Gamma_1(Gamma_1_factor, n)
     Gamma_2_T = apply_Gamma_2(Gamma_1_factor, T)
 
-    phi = solve_gyrokinetic_Poissson_eq(
-        state,
-        indices,
+    phi = solve_gyrokinetic_Poisson_eq(
         operators,
         factors,
         cached_terms={
@@ -226,7 +219,7 @@ def calculate_potential_terms(state: NDArray, indices: Indices, ops: Operators, 
 
     return np.concatenate([n_from_potential, V_from_potential, P_from_potential])
 
-def evaluate_rhs(state, profiles, indices, operators, factors):
+def evaluate_rhs(state, indices, operators, factors):
     """
     rhs를 전체 연산자 행렬 A와 계수 백터 F와의 곱으로 나타낼 수도 있지만,
     계산 효율성과 직관적인 코드를 위해 dndt 항과 potential 항을 따로 계산한 뒤 더해준다.
@@ -240,7 +233,7 @@ def evaluate_rhs(state, profiles, indices, operators, factors):
     logger.debug("evaluation done.")
     return rhs
 
-def advance_micro_step(state, param, profiles, indices, operators, factors):
+def advance_micro_step(state, param, indices, operators, factors):
     """
     한 마이크로 스텝을 진행한다.
 
@@ -255,15 +248,11 @@ def advance_micro_step(state, param, profiles, indices, operators, factors):
     # RK2
     dt = param.dt
 
-    state_half = state + dt/2 * evaluate_rhs(state, profiles, indices, operators, factors)
-    state_next = state + dt * evaluate_rhs(state_half, profiles, indices, operators, factors)
+    state_half = state + dt/2 * evaluate_rhs(state, indices, operators, factors)
+    state_next = state + dt * evaluate_rhs(state_half, indices, operators, factors)
 
     return state_next
-    
-def save_state(state, step, param):
-    """
-    """
-    pass
+
 
 def prepare_factors(operators):
     return {
@@ -300,14 +289,6 @@ def solve(
     # micro_states = np.empty((param.N_micro_steps, dim), dtype=np.complex128)
     
     dim = 3 * indices.N_k
-    # for macro_step in range(param.N_macro_steps):
-    #     logger.info(f"Processing macro step {macro_step + 1}/{param.N_macro_steps}")
-
-    #     for micro_step in range(param.N_micro_steps):
-    #         logger.debug(f"Processing micro step {micro_step + 1}/{param.N_micro_steps}")
-    #         micro_states[micro_step+1] = advance_micro_step(micro_states[micro_step], param, operators)
-
-    #     save_state()
 
     n_values = np.asarray(list(indices.n_block_slices), dtype=int)
     lnFs = np.empty((param.N_steps, len(n_values)), dtype=np.float64)
@@ -327,7 +308,6 @@ def solve(
         current_state = advance_micro_step(
             current_state,
             param,
-            profiles,
             indices,
             operators,
             factors,
@@ -345,3 +325,44 @@ def solve(
         "lnFs": lnFs,
         "n_values": n_values,
     }
+
+def solve(param, model, ops):
+    rhs = make_rhs()
+    state = initialize_state(param, model)
+    history = Diagnostics()
+
+    for step in range(param.N_steps):
+        state = rk2_step(rhs, state, param.dt)
+        history.record(step, state)
+
+    return history.result(state)
+
+
+def make_rhs(param, ops):
+    if param.gamma_method == "inverse":
+        A_potential = 
+        A_full = np.stack( ops.A, A_potential )
+        def rhs(state):
+            return A_full @ state
+        
+    elif param.gamma_method == "lu":
+        raise NotImplementedError("LU factorization method is not implemented yet.")
+        def rhs(state):
+            return ops.A @ state + potential_terms(state)
+
+    return rhs
+
+
+def initialize_state(param, model):
+    if param.resume:
+        initial_state = io.load_data()
+    else:
+        initial_state = np.full(model.N_moments, fill_value=param.F0, dtype=np.complex128)
+
+    return initial_state
+
+
+def rk2_step(rhs, state, dt):
+    state_half = state + dt*0.5 * rhs(state)
+    state_next = state + dt * rhs(state_half)
+    return state_next

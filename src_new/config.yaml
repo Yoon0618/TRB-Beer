@@ -1,0 +1,37 @@
+mode:
+  n_min: 4 # minimum toroidal mode number
+  n_delta: 8 # 
+  n_max: 32 # maximum ...
+  m_max: 16 # maximum poloidal mode number. from m = 0 to m_max, all modes are included.
+
+  # r is normalized radial position, 0 <= r <= 1
+  r_mode_min: 0.2 # minimum radial position of the mode
+  r_mode_max: 0.9 # maximum ...
+
+  kyrhoi_max: 1.3 # 모드의 kyrhoi가 기준값보다 작도록 제한한다.
+
+basis:
+  N_p: 5 # 한 푸리에 모드에 대해 반경 기저의 개수. Hermite-Gauss 기저를 사용할 경우 p = 0, 1, ..., N_p-1까지의 Hermite 다항식이 사용된다.
+  hermite_width: 5.0 # 
+  width_rule: turning_point   # legacy | turning_point, 반경의 가장자리에서 절단 오차를 줄이기 위해 너비를 조절한다.
+
+physics:
+  rho_star: 7.086026e-03 # normalized reference Larmor radius, rho_ref / a, rho_ref = c_s/omega_i
+  R_over_a: 2.7083333333333335 # aspect ratio A = R/a, inverse aspect ratio epsilon = a/R = 1/A
+
+grid:
+  N_r: 256 # number of radial grid points
+  N_theta: 512 # number of poloidal grid points
+
+profiles:
+  Ti_over_Te: 1.0 # T_i/T_e, tau. 지금은 1.0만 지원한다.
+
+  R_over_Ln: 2.22222222222 # 1/0.45 # R/L_ne # ni_eq = ne_eq
+  R_over_LTe: 6.92 # R/L_Te
+  R_over_LTi: 6.92 # R/L_Ti
+
+  rho_center: 0.5 # center of the gradient region
+  w: 0.3 # width of the high gradient region
+
+  q0: 0.854 # q(rho) = q0 + q1 * rho**2
+  q1: 2.184

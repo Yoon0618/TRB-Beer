@@ -1,0 +1,80 @@
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+
+@dataclass(frozen=True)
+class ModeConfig:
+    n_min: int
+    n_delta: int
+    n_max: int
+    m_max: int
+
+    r_mode_min: float
+    r_mode_max: float
+    
+    kyrhoi_max: float
+
+
+@dataclass(frozen=True)
+class BasisConfig:
+    N_p: int
+    hermite_width: float
+    width_rule: str
+
+
+@dataclass(frozen=True)
+class PhysicsConfig:
+    rho_star: float
+    R_over_a: float # aspect ratio A = R/a
+
+    @property
+    def epsilon(self) -> float: # inverse aspect ratio a/R = 1/A
+        return 1.0 / self.R_over_a
+
+
+@dataclass(frozen=True)
+class GridConfig:
+    N_r: int
+    N_theta: int
+
+    @property
+    def dr(self) -> float:
+        return 1.0 / self.N_r
+
+
+@dataclass(frozen=True)
+class ProfileConfig:
+    rho_center: float
+    w: float
+
+    R_over_Ln: float
+    R_over_LTe: float
+    R_over_LTi: float
+    Ti_over_Te: float
+
+    q0: float
+    q1: float
+
+    
+@dataclass(frozen=True)
+class Config:
+    mode: ModeConfig
+    basis: BasisConfig
+    grid: GridConfig
+    physics: PhysicsConfig
+    profile: ProfileConfig
+
+
+def load_config(path=Path(__file__).with_name("config.yaml")) -> Config:
+    with open(path, encoding="utf-8") as f:
+        raw = yaml.safe_load(f) # {"grid": {"N_r": 256, "N_theta": 512}}
+
+    return Config(
+        mode=ModeConfig(**raw["mode"]),
+        basis=BasisConfig(**raw["basis"]),
+        physics=PhysicsConfig(**raw["physics"]),
+        grid=GridConfig(**raw["grid"]),
+        profile=ProfileConfig(**raw["profiles"]),
+    )
