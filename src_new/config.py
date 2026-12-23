@@ -23,6 +23,16 @@ class BasisConfig:
     hermite_width: float
     width_rule: str
 
+@dataclass(frozen=True)
+class SolverConfig:
+    method: str = "eigenvalue"
+
+    eigen_solver: str = "iterative"
+    k: int = 8
+
+    integrator: str = "rk4"
+    dt: float = 0.01
+    N_steps: int = 1000
 
 @dataclass(frozen=True)
 class PhysicsConfig:
@@ -62,6 +72,7 @@ class ProfileConfig:
 class Config:
     mode: ModeConfig
     basis: BasisConfig
+    solver: SolverConfig
     grid: GridConfig
     physics: PhysicsConfig
     profile: ProfileConfig
@@ -77,4 +88,5 @@ def load_config(path=Path(__file__).with_name("config.yaml")) -> Config:
         physics=PhysicsConfig(**raw["physics"]),
         grid=GridConfig(**raw["grid"]),
         profile=ProfileConfig(**raw["profiles"]),
+        solver=SolverConfig(**raw.get("solver", {})), # raw.get("solver", {}): yaml에 solver 항목이 없으면 기본값을 사용하도록 한다.
     )

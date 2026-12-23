@@ -2,7 +2,7 @@ mode:
   n_min: 4 # minimum toroidal mode number
   n_delta: 8 # 
   n_max: 32 # maximum ...
-  m_max: 16 # maximum poloidal mode number. from m = 0 to m_max, all modes are included.
+  m_max: 64 # maximum poloidal mode number. from m = 0 to m_max, all modes are included.
 
   # r is normalized radial position, 0 <= r <= 1
   r_mode_min: 0.2 # minimum radial position of the mode
@@ -14,6 +14,18 @@ basis:
   N_p: 5 # 한 푸리에 모드에 대해 반경 기저의 개수. Hermite-Gauss 기저를 사용할 경우 p = 0, 1, ..., N_p-1까지의 Hermite 다항식이 사용된다.
   hermite_width: 5.0 # 
   width_rule: turning_point   # legacy | turning_point, 반경의 가장자리에서 절단 오차를 줄이기 위해 너비를 조절한다.
+
+solver:
+  method: eigenvalue # eigenvalue | time
+
+  # method가 eigenvalue일 때 사용
+  eigen_solver: iterative # iterative (부분 고유값) | full (전체 고유값)
+  k: 8 # 두 방식 모두 성장률이 큰 순서로 보존할 고유모드 수
+
+  # method가 time일 때 사용
+  integrator: rk4 # rk2 | rk4
+  dt: 0.01 # 시간 간격
+  N_steps: 1000 # 적분 스텝 수
 
 physics:
   rho_star: 7.086026e-03 # normalized reference Larmor radius, rho_ref / a, rho_ref = c_s/omega_i

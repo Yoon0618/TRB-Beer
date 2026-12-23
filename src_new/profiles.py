@@ -6,17 +6,28 @@ from collections.abc import Callable
 
 
 @dataclass(frozen=True)
-class Profiles:
+class ProfileModel:
+    q_func: Callable
+    r_of_q: Callable
+
+    n_func: Callable
+    Ti_func: Callable
+
+    dln_n_dr_func: Callable
+    dln_Ti_dr_func: Callable
+
+
+@dataclass(frozen=True)
+class ProfilesArray:
     # 격자 위의 값, shape = (N_r,)
     q: NDArray[np.float64]
     n_eq: NDArray[np.float64]
     Ti_eq: NDArray[np.float64]
 
-    # 유리면 위의 값 계산용
-    q_func: Callable
-    r_of_q: Callable
-    Ti_func: Callable
-
+    # 격자 위의 로그 미분
+    dln_n_dr: NDArray[np.float64]
+    dln_Ti_dr: NDArray[np.float64]
+    
 
 def build_profiles(config, grid):
     pf = config.profile
@@ -34,6 +45,15 @@ def build_profiles(config, grid):
     Ti_func = lambda r: eq_profile(r, pf.R_over_LTi, config)
     Ti_eq = Ti_func(grid.rs)
 
+
+    dln_n_dr = dln_eq_profile_dr(
+        grid.rs, pf.R_over_Ln, config
+    )
+
+    dln_Ti_dr = dln_eq_profile_dr(
+        grid.rs, pf.R_over_LTi, config
+    )
+
     if pf.R_over_LTe != pf.R_over_LTi:
         raise NotImplementedError("R/LTe != R/LTi is not implemented yet.")
     
@@ -43,6 +63,9 @@ def build_profiles(config, grid):
         n_eq=n_eq,
         Ti_eq=Ti_eq,
 
+        dln_n_dr=dln_n_dr,
+        dln_Ti_dr=dln_Ti_dr,
+        
         q_func=q_func,
         Ti_func=Ti_func,
         r_of_q=r_of_q,

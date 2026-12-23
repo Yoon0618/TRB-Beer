@@ -89,7 +89,7 @@ def build_M(ctx: OperatorContext, weight=1.0):
 
     return sparse.block_diag(blocks, format="csr")
 
-def build_Os(ctx: OperatorContext, weight=1.0):
+def build_Os(ctx: OperatorContext, weight=1.0, with_eta=False):
     """
     Omega_star 연산자는 사실 평형 프로파일 곱셈 연산자의 하위 집합이다.
 
@@ -101,8 +101,13 @@ def build_Os(ctx: OperatorContext, weight=1.0):
     T = ctx.pf.Ti_eq
     dln_n_dr = ctx.pf.dln_n_dr
     drs = ctx.grid.drs
+    
+    if with_eta: # eta = dln_Ti_dr / dln_n_dr, eta * dln_n_dr = dln_Ti_dr 이므로, 나누기 0 오류를 방지하기 위해 따로 처리
+        gradient = ctx.pf.dln_Ti_dr
+    else:
+        gradient = ctx.pf.dln_n_dr
 
-    coeff = 1j * ctx.config.physics.rho_star * weight * T * dln_n_dr
+    coeff = 1j * ctx.config.physics.rho_star * weight * T * gradient
 
     blocks = []
 
@@ -158,7 +163,8 @@ def build_Od(ctx: OperatorContext, weight=1.0):
     return Od.tocsr()
 
 
-def build_G(ctx: OperatorContext, weight=1.0):
+
+def build_G(ctx: OperatorContext, weight=1.0, with_signK=False):
     """
     G 연산자는 m <-> m+1, m-1로 연결되는 연산자이다.
     G = 
@@ -166,8 +172,10 @@ def build_G(ctx: OperatorContext, weight=1.0):
 
     bss = ctx.basis
     grid = ctx.grid
+    q = ctx.pf.q
+    epsilon = ctx.config.physics.epsilon
 
-    coeff = -0.5j * ctx.config.physics.epsilon**2
+    coeff = -0.5j * epsilon**2
 
     G = sparse.lil_matrix(
         (bss.N_basis, bss.N_basis),
@@ -176,6 +184,10 @@ def build_G(ctx: OperatorContext, weight=1.0):
 
     for mode_j, slice_j in zip(bss.modes, bss.blocks, strict=True):
         Wj = bss.W[slice_j]
+
+        if with_signK:
+            k_par = epsilon * (mode_j.m/q - mode_j.n)
+            Wj = np.sign(k_par) * Wj
 
         for dm in (-1, 1):
             slice_i = bss.block_of.get((mode_j.n, mode_j.m + dm))
@@ -190,3 +202,36 @@ def build_G(ctx: OperatorContext, weight=1.0):
             G[slice_i, slice_j] = project(Wi, GWj, measure=grid.rdrs)
 
     return G.tocsr()
+
+
+def build_absOd(ctx: OperatorContext, weight=1.0):
+
+    bss = ctx.basis
+    grid = ctx.grid
+    physics = ctx.config.physics
+
+    coeff = physics.rho_star * physics.epsilon * ctx.pf.Ti_eq
+
+    absOd = sparse.lil_matrix(
+        (ctx.basis.N_basis, ctx.basis.N_basis),
+        dtype=complex,
+    )
+
+    for mode_j, slice_j in zip(bss.modes, bss.blocks, strict=True):
+        Wj = bss.W[slice_j]
+        dWj = bss.dWdr[slice_j]
+
+        for mode_i, slice_i in zip(bss.modes, bss.blocks, strict=True):
+            dm = mode_i.m - mode_j.m
+
+            if dm % 2 != 0:
+                continue
+
+            Wi = bss.W[slice_i]
+
+            H_hat = ...
+
+            absOdWj = weight * coeff * H_hat * sgn_dr
+
+
+            absOd[slice_i, slice_j] = project(Wi, absOdWj, measure=grid.rdrs)

@@ -26,7 +26,10 @@ for n, modes in mode_groups.items():
     model = beer4.build_model(ops, gyro_ops, closure)
 
     F0 = np.full((model.N_fields, basis.N_basis), 1e-6, dtype=np.complex128)
-    result = solve(model.rhs_test, F0, config)
+    
+    result = solve(model.rhs, F0, config)
+
+    results[n] = result
 
 """
 위의 것들은 결국 연산자 적분을 위한 것임.
