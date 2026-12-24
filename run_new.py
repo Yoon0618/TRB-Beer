@@ -3,27 +3,43 @@ import numpy as np
 from src_new.config import load_config
 from src_new.grid import build_grid
 from src_new.operators import OperatorContext
-from src_new.profiles import build_profiles
+from src_new.profiles import ProfileModel
 from src_new.modes import build_modes
 from src_new.basis import build_basis
 from src_new import beer4
 from src_new.solver import solve
     
 config = load_config()
-grid = build_grid(config)
-profiles = build_profiles(config, grid)
-mode_groups = build_modes(config, profiles)
+
+profile_model = ProfileModel(config.profile, config.physics.epsilon)
+
+mode_groups = build_modes(config, profile_model)
+
+
 
 results = {}
+
 for n, modes in mode_groups.items():
+    roots = 
+
+    grid = build_grid(config, breaks=roots)
+
+    profile_arrays = profile_model.sample(grid.rs)
+
     basis = build_basis(config, grid, modes)
 
-    ctx = OperatorContext(config, grid, profiles, basis)
+    ctx = OperatorContext(
+        config=config, 
+        grid=grid, 
+        pf_model=profile_model,
+        pf_arr=profile_arrays, 
+        basis=basis
+    )
+
     ops = beer4.build_operators(ctx)
     gyro_ops = beer4.build_gyro_operators(ctx)
 
-    closure = beer4.Closure()
-    model = beer4.build_model(ops, gyro_ops, closure)
+    model = beer4.build_model(ops, gyro_ops) # 즉석에서 클로저 계수를 지정하려면 입력에 closure=beer4.ClosureC(a_1=1.0, ...) 추가
 
     F0 = np.full((model.N_fields, basis.N_basis), 1e-6, dtype=np.complex128)
     

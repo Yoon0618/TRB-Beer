@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>absOd 불연속 함수 적분 — 시각적 가이드</title>
+<style>
+  :root {
+    --ink: #183344;
+    --muted: #4b6575;
+    --teal: #006c71;
+    --teal-mid: #1e9397;
+    --pale: #eef7f6;
+    --warm: #b44724;
+    --warm-mid: #d96b43;
+    --peach: #fbe8df;
+    --rule: #c5d6dc;
+    --bg: #f6f9fa;
+    --card: #ffffff;
+    --gold: #a66a00;
+    --gold-bg: #fff6e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 28px 24px 24px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  header .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8fd4d6;
+    font-weight: 700;
+  }
+  header h1 {
+    margin: 6px 0 8px;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  header p {
+    margin: 0;
+    color: #d5e4ea;
+    font-size: 14.5px;
+    max-width: 780px;
+  }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  nav.toc .wrap {
+    display: flex;
+    gap: 8px;
+    padding: 10px 20px;
+    overflow-x: auto;
+  }
+  nav.toc a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  nav.toc a:hover {
+    background: var(--pale);
+    color: var(--teal);
+  }
+  main {
+    padding: 28px 0 64px;
+  }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 24px 26px 26px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 18px rgba(24, 51, 68, 0.05);
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .badge.warm { background: var(--warm); }
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .lead {
+    margin: 4px 0 18px;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  .callout {
+    background: var(--pale);
+    border-left: 4px solid var(--teal);
+    padding: 12px 15px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    margin: 14px 0;
+  }
+  .callout.warm {
+    background: var(--peach);
+    border-left-color: var(--warm);
+  }
+  .callout.gold {
+    background: var(--gold-bg);
+    border-left-color: var(--gold);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    align-items: center;
+    background: #f8fbfc;
+    border: 1px solid #dbe6ea;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+  }
+  .ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .ctrl input[type="range"] {
+    width: 130px;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+  .ctrl .val {
+    min-width: 46px;
+    text-align: right;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.chip {
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  button.chip:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: var(--pale);
+  }
+  button.chip.active {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  .plot-box {
+    border: 1px solid #dce7eb;
+    border-radius: 10px;
+    background: #fff;
+    padding: 12px 12px 10px;
+  }
+  .plot-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .plot-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (max-width: 700px) {
+    .stat-row { grid-template-columns: 1fr; }
+  }
+  .stat {
+    border-radius: 10px;
+    padding: 11px 14px;
+    border: 1px solid #dbe6ea;
+    background: #fafcfd;
+  }
+  .stat.teal { background: var(--pale); border-color: #b7dedc; }
+  .stat.warm { background: var(--peach); border-color: #ebc3b3; }
+  .stat .k {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stat .v {
+    font-size: 20px;
+    font-weight: 800;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    margin-top: 2px;
+  }
+  .stat.teal .v { color: var(--teal); }
+  .stat.warm .v { color: var(--warm); }
+  .formula-box {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    background: #f4f8f9;
+    border: 1px solid #d7e4e8;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .check-banner {
+    margin-top: 16px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+  .check-banner .mono {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-weight: 700;
+    color: #8be7e3;
+    font-size: 15px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  table.conv {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  table.conv th, table.conv td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2ecef;
+    text-align: right;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  table.conv th {
+    background: var(--pale);
+    color: var(--ink);
+    font-family: inherit;
+    font-weight: 700;
+  }
+  table.conv th:first-child, table.conv td:first-child { text-align: center; }
+  .pill-teal { color: var(--teal); font-weight: 700; }
+  .pill-warm { color: var(--warm); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">TRB-Beer · docs/absOd.typ 인터랙티브 시각화</div>
+    <h1>불연속 함수 적분(영점 분할 구적법) 한눈에 이해하기</h1>
+    <p>슬라이더를 직접 움직이면서 ① 왜 영점에서 절벽이 생기는지, ② 일반 사다리꼴이 왜 틀리는지, ③ <code>signed_drs</code>의 <code>d0, d1</code> 공식이 어떻게 직각삼각형 두 개에서 나오는지 눈으로 확인해 보세요.</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#sec1">1. 왜 절벽(불연속)이 생기나?</a>
+    <a href="#sec2">2. 사다리꼴 vs 영점 분할</a>
+    <a href="#sec3">3. d₀, d₁ 공식 = 삼각형 자르기</a>
+    <a href="#sec4">4. 격자점 가중치 합산 &amp; 수렴성</a>
+    <a href="#sec5">5. 일반 곡선 &amp; 예외 케이스 (2개↑ / 중근)</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <section id="sec1" class="card">
+    <div class="sec-head">
+      <span class="badge">STEP 1</span>
+      <h2>왜 <code>W_j = 0</code>인 곳에서 함수가 뚝 끊기나?</h2>
+    </div>
+    <p class="lead">
+      <code>| (m/r)cosθ - i(W'/W)sinθ | · W</code> 를 <code>sgn(W) · H(r, θ)</code>로 고쳐 쓰면 0으로 나누는 문제는 피하지만,
+      <strong>W = 0인 영점에서도 기울기 W' ≠ 0</strong>이기 때문에 <code>Ĥ(r)</code>가 0이 아닌 양수로 살아남습니다.
+      여기에 <code>sgn(W)</code>가 -1에서 +1로 튀면서 <strong>수직 절벽(불연속)</strong>이 생깁니다.
+    </p>
+
+    <div class="controls">
+      <div class="ctrl">
+        <span>Hermite 차수 p (영점 개수):</span>
+        <div class="btn-group" id="pButtons"></div>
+      </div>
+      <div class="ctrl">
+        <span>폴로이달 파수 m<sub>j</sub>:</span>
+        <input type="range" id="mjSlider" min="1" max="15" step="1" value="4" />
+        <span class="val" id="mjVal">4</span>
+      </div>
+    </div>
+
+    <div class="plot-box">
+      <svg id="svgSec1" viewBox="0 0 980 450"></svg>
+      <div class="legend">
+        <span><i class="swatch" style="background:#183344"></i> W<sub>j</sub>(r) (연속인 입력 기저)</span>
+        <span><i class="swatch" style="background:#006c71"></i> + 영역 (W<sub>j</sub> &gt; 0)</span>
+        <span><i class="swatch" style="background:#b44724"></i> − 영역 (W<sub>j</sub> &lt; 0)</span>
+        <span><i class="swatch" style="background:#d99a00"></i> W<sub>j</sub> = 0 영점 (점선으로 3개 그래프가 수직 정렬됨)</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>핵심 관찰:</strong> 노란 점선(영점)을 따라 위에서 아래로 시선을 내려 보세요.
+      맨 위 <strong>W<sub>j</sub>(r)</strong>는 0을 스무스하게 지나가지만,
+      가운데 <strong>Ĥ<sub>0</sub>(r)</strong>는 기울기 <code>|W'_j|</code> 덕분에 <strong>0에 닿지 않고 붕 떠 있습니다</strong>.
+      그래서 맨 아래 <strong>Ĥ<sub>0</sub>·sgn(W<sub>j</sub>)</strong>는 영점마다 아래에서 위로(또는 위에서 아래로) 수직 점프합니다!
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <section id="sec2" class="card">
+    <div class="sec-head">
+      <span class="badge warm">STEP 2</span>
+      <h2>한 구간 확대: 일반 사다리꼴 vs 영점 분할 적분</h2>
+    </div>
+    <p class="lead">
+      격자점 <code>r₀</code>과 <code>r₁</code> 사이(길이 <code>h = 1</code>로 정규화)에 영점이 하나 들어왔다고 합시다.
+      부호를 떼어낸 나머지 연속 함수 <code>f(u) = (1-u)f₀ + u f₁</code>에 <code>sgn(W(u))</code>를 곱해 적분할 때 두 방법이 얼마나 달라지는지 슬라이더로 움직여 보세요.
+    </p>
+
+    <div class="controls">
+      <div class="ctrl" style="width:100%;">
+        <span>프리셋:</span>
+        <div class="btn-group">
+          <button class="chip active" data-preset="doc">문서 그림 2 (f=1+u, t=0.25)</button>
+          <button class="chip" data-preset="const">상수 f=1, t=0.20 (사다리꼴은 무조건 0!)</button>
+          <button class="chip" data-preset="mid">영점이 한가운데 (t=0.50)</button>
+          <button class="chip" data-preset="same">부호 안 바뀜 (W₀&gt;0, W₁&gt;0)</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <span>W<sub>0</sub>:</span>
+        <input type="range" id="w0Slider" min="-1" max="1" step="0.05" value="-0.25" />
+        <span class="val" id="w0Val">-0.25</span>
+      </div>
+      <div class="ctrl">
+        <span>W<sub>1</sub>:</span>
+        <input type="range" id="w1Slider" min="-1" max="1" step="0.05" value="0.75" />
+        <span class="val" id="w1Val">0.75</span>
+      </div>
+      <div class="ctrl">
+        <span>f<sub>0</sub>:</span>
+        <input type="range" id="f0Slider" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <span class="val" id="f0Val">1.0</span>
+      </div>
+      <div class="ctrl">
+        <span>f<sub>1</sub>:</span>
+        <input type="range" id="f1Slider" min="0.2" max="2.5" step="0.1" value="2.0" />
+        <span class="val" id="f1Val">2.0</span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>① 닮은 삼각형으로 영점 t 찾기</span>
+          <span class="pill-teal" id="tBadge">t = 0.250</span>
+        </div>
+        <svg id="svgSec2W" viewBox="0 0 320 230"></svg>
+        <div class="plot-sub" id="tDesc"></div>
+      </div>
+
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>② 일반 사다리꼴 (양 끝 직선 연결)</span>
+          <span class="pill-warm" id="trapBadge">I = 0.500</span>
+        </div>
+        <svg id="svgSec2Trap" viewBox="0 0 320 230"></svg>
+        <div class="plot-sub">빗금 친 영역이 <strong>사다리꼴이 놓치거나 잘못 더한 오차</strong>입니다.</div>
+      </div>
+
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>③ 영점 분할 (t에서 쪼개서 적분)</span>
+          <span class="pill-teal" id="splitBadge">I = 0.938</span>
+        </div>
+        <svg id="svgSec2Split" viewBox="0 0 320 230"></svg>
+        <div class="plot-sub" id="splitDesc"></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat warm">
+        <div class="k">일반 사다리꼴 I<sub>trap</sub> = (s₀f₀ + s₁f₁) / 2</div>
+        <div class="v" id="statTrap">0.5000</div>
+      </div>
+      <div class="stat teal">
+        <div class="k">영점 분할 I<sub>split</sub> (정확한 넓이)</div>
+        <div class="v" id="statSplit">0.9375</div>
+      </div>
+      <div class="stat">
+        <div class="k">오차 |I<sub>trap</sub> − I<sub>split</sub>|</div>
+        <div class="v" id="statErr">0.4375</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <section id="sec3" class="card">
+    <div class="sec-head">
+      <span class="badge">STEP 3 · 핵심!</span>
+      <h2><code>d₀, d₁</code> 공식은 그냥 “직각삼각형 2개 자르기”입니다</h2>
+    </div>
+    <p class="lead">
+      문서 4절에서 갑자기 등장하는 <code>d₀ = (h/2)[s₀ + (s₁−s₀)(1−t)²]</code>, <code>d₁ = (h/2)[s₁ + (s₀−s₁)t²]</code>의 정체입니다.<br />
+      선형 보간 <code>f(u) = (1−u)·f₀ + u·f₁</code>은 <strong>왼쪽 삼각형 <code>(1−u)</code></strong>와 <strong>오른쪽 삼각형 <code>u</code></strong>의 합입니다.
+      각 삼각형(전체 넓이 <code>1/2</code>)을 영점 <code>u = t</code>에서 세로로 잘라 왼쪽에 <code>s₀</code>, 오른쪽에 <code>s₁</code>을 칠한 넓이가 바로 <code>d₀</code>와 <code>d₁</code>입니다!
+    </p>
+
+    <div class="controls">
+      <div class="ctrl">
+        <span>영점 위치 t 직접 드래그:</span>
+        <input type="range" id="tDirectSlider" min="0" max="1" step="0.01" value="0.25" style="width:220px;" />
+        <span class="val" id="tDirectVal">0.25</span>
+      </div>
+      <div class="ctrl">
+        <span>부호 방향:</span>
+        <div class="btn-group">
+          <button class="chip active" id="signNegPos">−1 → +1</button>
+          <button class="chip" id="signPosNeg">+1 → −1</button>
+          <button class="chip" id="signSame">+1 → +1 (영점 없음)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>f₀의 몫: 왼쪽 삼각형 φ₀(u) = 1 − u</span>
+          <span class="pill-teal" id="d0Title">d₀ = +0.0625</span>
+        </div>
+        <svg id="svgTri0" viewBox="0 0 460 270"></svg>
+        <div class="formula-box" id="d0Formula"></div>
+        <div class="plot-sub" id="d0Note"></div>
+      </div>
+
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>f₁의 몫: 오른쪽 삼각형 φ₁(u) = u</span>
+          <span class="pill-teal" id="d1Title">d₁ = +0.4375</span>
+        </div>
+        <svg id="svgTri1" viewBox="0 0 460 270"></svg>
+        <div class="formula-box" id="d1Formula"></div>
+        <div class="plot-sub" id="d1Note"></div>
+      </div>
+    </div>
+
+    <div class="check-banner">
+      <div><strong>검산 (STEP 2의 <code>f₀, f₁</code>과 결합):</strong> 직각삼각형 가중합이 분할 적분과 정확히 일치합니다!</div>
+      <div class="mono" id="verifyText"></div>
+    </div>
+
+    <div class="callout gold" id="signInsight"></div>
+  </section>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <section id="sec4" class="card">
+    <div class="sec-head">
+      <span class="badge">STEP 4</span>
+      <h2>격자점 가중치 <code>signed_drs</code> 조립 &amp; 격자 수렴 속도 비교</h2>
+    </div>
+    <p class="lead">
+      각 구간 <code>(k)</code>에서 계산한 <code>(d₀⁽ᵏ⁾, d₁⁽ᵏ⁾)</code>를 인접한 격자점에 그대로 쌓아 올리면(<code>+=</code> 두 줄),
+      부호와 영점 분할 정보가 <strong>입력 기저 <code>W_j</code>만의 1차원 가중치 배열 <code>D</code></strong>로 압축됩니다.
+      덕분에 <code>project()</code>에서는 평범한 행렬곱 한 번으로 불연속 적분이 끝납니다.
+    </p>
+
+    <div class="grid-2">
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>구간별 (d₀, d₁)이 격자점 D에 합쳐지는 과정</span>
+          <span style="font-size:12px; color:var(--muted);">구간에 마우스를 올려보세요</span>
+        </div>
+        <svg id="svgAssemble" viewBox="0 0 480 315"></svg>
+        <div class="plot-sub" id="assembleInfo">각 내부 격자점 r<sub>l</sub>에는 <strong>왼쪽 구간의 d₁</strong>과 <strong>오른쪽 구간의 d₀</strong>가 더해집니다.</div>
+      </div>
+
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>실제 오차 비교: O(h) vs O(h²)</span>
+          <span class="pill-teal">예: ∫₀¹ (1+r²) sgn(sin(2.7π r − 0.4)) dr</span>
+        </div>
+        <svg id="svgConv" viewBox="0 0 480 210"></svg>
+        <table class="conv" id="convTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <section id="sec5" class="card">
+    <div class="sec-head">
+      <span class="badge warm">STEP 5 · 심화</span>
+      <h2>일반 곡선에서의 영점 찾기 &amp; 예외 케이스 (영점 2개↑ / 같은 부호)</h2>
+    </div>
+    <p class="lead">
+      실제 <code>W(r)</code>와 <code>f(r)</code>는 직선이 아니라 <strong>휘어진 곡선</strong>입니다.
+      ① 곡선에서 선형 영점 보간이 얼마나 정확한지, ② 한 구간에 영점이 <strong>2개 이상</strong>이거나 <strong>1개인데 양 끝 부호가 같을 때</strong> 무슨 일이 벌어지는지 직접 실험해 보세요.
+    </p>
+
+    <div class="grid-2">
+      <!-- 5-A: General curved W(r) -->
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>A. 일반 곡선 W(r)에서의 선형 영점 보간</span>
+          <span class="pill-teal" id="curveErrBadge">|r_lin − r*| = 0.000</span>
+        </div>
+        <div class="controls" style="margin-bottom:10px; padding:10px 12px; gap:10px 16px;">
+          <div class="ctrl">
+            <span>곡률(휘어짐) c:</span>
+            <input type="range" id="curvSlider" min="-1.2" max="1.2" step="0.1" value="0.9" style="width:110px;" />
+            <span class="val" id="curvVal">0.9</span>
+          </div>
+          <div class="ctrl">
+            <span>격자 폭 h:</span>
+            <input type="range" id="hWidthSlider" min="0.15" max="0.80" step="0.05" value="0.70" style="width:110px;" />
+            <span class="val" id="hWidthVal">0.70</span>
+          </div>
+        </div>
+        <svg id="svgCurve" viewBox="0 0 470 330"></svg>
+        <div class="plot-sub" id="curveDesc"></div>
+      </div>
+
+      <!-- 5-B: Edge cases (tangent / 2 roots / 3 roots) -->
+      <div class="plot-box">
+        <div class="plot-title">
+          <span>B. 예외 케이스 실험실 (양 끝 부호 같음 / 영점 여러 개)</span>
+          <span id="edgeBadge" class="pill-teal">안전</span>
+        </div>
+        <div class="controls" style="margin-bottom:10px; padding:10px 12px; gap:8px;">
+          <div class="btn-group" style="width:100%;">
+            <button class="chip active" data-edge="tangent">영점 1개 · 같은 부호 (접점)</button>
+            <button class="chip" data-edge="two">영점 2개 · 같은 부호</button>
+            <button class="chip" data-edge="three">영점 3개 · 반대 부호</button>
+          </div>
+          <div class="ctrl" style="width:100%; margin-top:2px;">
+            <span>이 구간을 몇 칸으로 나눌까?</span>
+            <div class="btn-group" id="subdivBtns">
+              <button class="chip active" data-sub="1">1칸 (원래 구간)</button>
+              <button class="chip" data-sub="2">2칸</button>
+              <button class="chip" data-sub="4">4칸</button>
+              <button class="chip" data-sub="8">8칸</button>
+            </div>
+          </div>
+        </div>
+        <svg id="svgEdge" viewBox="0 0 470 330"></svg>
+        <div class="plot-sub" id="edgeDesc"></div>
+      </div>
+    </div>
+
+    <div class="callout warm" id="edgeTakeaway" style="margin-top:16px;"></div>
+  </section>
+
+</main>
+
+<script>
+// ===================== Helpers =====================
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+function fmt(x, d = 4) {
+  const s = (Math.abs(x) < 1e-12 ? 0 : x).toFixed(d);
+  return s;
+}
+function fmtSign(x, d = 4) {
+  const v = Math.abs(x) < 1e-12 ? 0 : x;
+  return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+}
+
+// ===================== SECTION 1: Hermite basis & discontinuity =====================
+let sec1State = { p: 2, mj: 4 };
+
+// Normalized physicists' Hermite polynomial H_p(x) and derivative
+function hermiteVal(p, x) {
+  let h0 = 1, h1 = 2 * x;
+  if (p === 0) return 1;
+  if (p === 1) return h1;
+  for (let k = 2; k <= p; k++) {
+    const h2 = 2 * x * h1 - 2 * (k - 1) * h0;
+    h0 = h1; h1 = h2;
+  }
+  return h1;
+}
+function fact(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+
+function basisW_and_dW(p, r) {
+  // Centered at r0 = 0.5, width w = 0.14
+  const r0 = 0.5, w = 0.14;
+  const xi = (r - r0) / w;
+  const norm = Math.sqrt(Math.pow(2, p) * fact(p) * Math.sqrt(Math.PI));
+  const env = Math.exp(-0.5 * xi * xi) / norm;
+  const Hp = hermiteVal(p, xi);
+  const Hp_prev = p > 0 ? hermiteVal(p - 1, xi) : 0;
+  const W = Hp * env;
+  // d/dxi (H_p e^{-xi^2/2}) = (2p H_{p-1} - xi H_p) e^{-xi^2/2}
+  const dW = (2 * p * Hp_prev - xi * Hp) * env / w;
+  return { W, dW };
+}
+
+// Compute H_hat_0(r) = (1 / 2pi) int_0^{2pi} sqrt((A cos t)^2 + (B sin t)^2) dt
+function H0_avg(A, B) {
+  const N = 48;
+  let sum = 0;
+  for (let i = 0; i < N; i++) {
+    const th = (Math.PI * 0.5) * (i + 0.5) / N;
+    const c = Math.cos(th), s = Math.sin(th);
+    sum += Math.hypot(A * c, B * s);
+  }
+  return sum / N;
+}
+
+function renderSec1() {
+  const svg = document.getElementById("svgSec1");
+  clear(svg);
+  const { p, mj } = sec1State;
+
+  const N = 360;
+  const rMin = 0.12, rMax = 0.88;
+  const rs = [], Ws = [], H0s = [], SgnH = [];
+  for (let i = 0; i <= N; i++) {
+    const r = rMin + (rMax - rMin) * i / N;
+    const { W, dW } = basisW_and_dW(p, r);
+    const A = (mj / r) * W;
+    const B = dW;
+    const H0 = H0_avg(A, B);
+    rs.push(r); Ws.push(W); H0s.push(H0);
+    SgnH.push((W >= 0 ? 1 : -1) * H0);
+  }
+
+  // Find roots of W
+  const roots = [];
+  for (let i = 0; i < N; i++) {
+    if (Ws[i] * Ws[i + 1] < 0) {
+      const t = Math.abs(Ws[i]) / (Math.abs(Ws[i]) + Math.abs(Ws[i + 1]));
+      roots.push(rs[i] + t * (rs[i + 1] - rs[i]));
+    }
+  }
+
+  const maxW = Math.max(...Ws.map(Math.abs)) * 1.18 || 1;
+  const maxH = Math.max(...H0s) * 1.18 || 1;
+
+  const left = 84, right = 955, plotW = right - left;
+  const xOf = r => left + (r - rMin) / (rMax - rMin) * plotW;
+
+  const panels = [
+    { top: 18, h: 112, label: "① 입력 기저 Wⱼ(r)", sub: "연속 · 0을 부드럽게 통과" },
+    { top: 158, h: 112, label: "② 각도 평균 Ĥ₀(r)", sub: "영점에서도 |W'ⱼ| ≠ 0 → 양수!" },
+    { top: 298, h: 124, label: "③ 피적분 Ĥ₀(r)·sgn(Wⱼ)", sub: "영점마다 수직 절벽(불연속)!" }
+  ];
+
+  // Panel backgrounds & titles
+  panels.forEach((pn, idx) => {
+    svg.appendChild(el("rect", {
+      x: left, y: pn.top, width: plotW, height: pn.h, rx: 6,
+      fill: idx === 2 ? "#fcfdfe" : "#fafcfd", stroke: "#dce7eb"
+    }));
+    svg.appendChild(el("text", {
+      x: left + 10, y: pn.top + 18, "font-size": 12.5, "font-weight": 700, fill: "#183344"
+    }, pn.label));
+    svg.appendChild(el("text", {
+      x: right - 10, y: pn.top + 18, "font-size": 11.5, fill: "#4b6575", "text-anchor": "end"
+    }, pn.sub));
+  });
+
+  // Panel 1: W(r)
+  const y1Zero = panels[0].top + panels[0].h * 0.56;
+  const y1Of = v => y1Zero - (v / maxW) * (panels[0].h * 0.40);
+  svg.appendChild(el("line", { x1: left, y1: y1Zero, x2: right, y2: y1Zero, stroke: "#b3c8ce", "stroke-dasharray": "4,3" }));
+  svg.appendChild(el("text", { x: left - 8, y: y1Zero + 4, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, "0"));
+
+  // Fill positive/negative W softly
+  let dWPath = "";
+  for (let i = 0; i <= N; i++) {
+    dWPath += (i === 0 ? "M" : "L") + xOf(rs[i]).toFixed(1) + "," + y1Of(Ws[i]).toFixed(1);
+  }
+  svg.appendChild(el("path", { d: dWPath, fill: "none", stroke: "#183344", "stroke-width": 2.4 }));
+
+  // Panel 2: H0(r) >= 0
+  const y2Zero = panels[1].top + panels[1].h - 14;
+  const y2Of = v => y2Zero - (v / maxH) * (panels[1].h - 38);
+  svg.appendChild(el("line", { x1: left, y1: y2Zero, x2: right, y2: y2Zero, stroke: "#b3c8ce" }));
+  svg.appendChild(el("text", { x: left - 8, y: y2Zero + 4, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, "0"));
+  let dHFill = `M${xOf(rs[0]).toFixed(1)},${y2Zero.toFixed(1)}`;
+  let dHLine = "";
+  for (let i = 0; i <= N; i++) {
+    const px = xOf(rs[i]).toFixed(1), py = y2Of(H0s[i]).toFixed(1);
+    dHFill += `L${px},${py}`;
+    dHLine += (i === 0 ? "M" : "L") + `${px},${py}`;
+  }
+  dHFill += `L${xOf(rs[N]).toFixed(1)},${y2Zero.toFixed(1)}Z`;
+  svg.appendChild(el("path", { d: dHFill, fill: "rgba(0,108,113,0.12)" }));
+  svg.appendChild(el("path", { d: dHLine, fill: "none", stroke: "#006c71", "stroke-width": 2.4 }));
+
+  // Panel 3: H0 * sgn(W) split into continuous segments by sign
+  const y3Zero = panels[2].top + panels[2].h * 0.56;
+  const y3Of = v => y3Zero - (v / maxH) * (panels[2].h * 0.40);
+  svg.appendChild(el("line", { x1: left, y1: y3Zero, x2: right, y2: y3Zero, stroke: "#b3c8ce", "stroke-dasharray": "4,3" }));
+  svg.appendChild(el("text", { x: left - 8, y: y3Zero + 4, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, "0"));
+
+  // Split points by roots to render clean vertical jumps
+  const bounds = [rMin, ...roots, rMax];
+  for (let b = 0; b < bounds.length - 1; b++) {
+    const a = bounds[b], c = bounds[b + 1];
+    const mid = 0.5 * (a + c);
+    const sgn = basisW_and_dW(p, mid).W >= 0 ? 1 : -1;
+    const M = 60;
+    let fillD = `M${xOf(a).toFixed(1)},${y3Zero.toFixed(1)}`;
+    let lineD = "";
+    for (let k = 0; k <= M; k++) {
+      const r = a + (c - a) * k / M;
+      const { W, dW } = basisW_and_dW(p, r);
+      const val = sgn * H0_avg((mj / r) * W, dW);
+      const px = xOf(r).toFixed(1), py = y3Of(val).toFixed(1);
+      fillD += `L${px},${py}`;
+      lineD += (k === 0 ? "M" : "L") + `${px},${py}`;
+    }
+    fillD += `L${xOf(c).toFixed(1)},${y3Zero.toFixed(1)}Z`;
+    svg.appendChild(el("path", { d: fillD, fill: sgn > 0 ? "rgba(0,108,113,0.18)" : "rgba(180,71,36,0.18)" }));
+    svg.appendChild(el("path", { d: lineD, fill: "none", stroke: sgn > 0 ? "#006c71" : "#b44724", "stroke-width": 2.5 }));
+  }
+
+  // Vertical root guide lines across ALL 3 panels!
+  roots.forEach((rr, idx) => {
+    const x = xOf(rr);
+    svg.appendChild(el("line", {
+      x1: x, y1: panels[0].top + 22, x2: x, y2: panels[2].top + panels[2].h,
+      stroke: "#d99a00", "stroke-width": 1.6, "stroke-dasharray": "5,4"
+    }));
+    // Dot on W=0
+    svg.appendChild(el("circle", { cx: x, cy: y1Zero, r: 4.5, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.5 }));
+    // Dot on H0(rr) > 0
+    const { W, dW } = basisW_and_dW(p, rr);
+    const hVal = H0_avg((mj / rr) * W, dW);
+    svg.appendChild(el("circle", { cx: x, cy: y2Of(hVal), r: 4.5, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.5 }));
+    // Jump arrow on Panel 3
+    const yTop = y3Of(hVal), yBot = y3Of(-hVal);
+    svg.appendChild(el("line", { x1: x, y1: yBot, x2: x, y2: yTop, stroke: "#d99a00", "stroke-width": 2 }));
+    svg.appendChild(el("circle", { cx: x, cy: yTop, r: 3.5, fill: "#fff", stroke: "#006c71", "stroke-width": 1.8 }));
+    svg.appendChild(el("circle", { cx: x, cy: yBot, r: 3.5, fill: "#fff", stroke: "#b44724", "stroke-width": 1.8 }));
+    if (idx === 0) {
+      svg.appendChild(el("text", {
+        x: x + 7, y: y2Of(hVal) - 6, "font-size": 11, "font-weight": 700, fill: "#9e6600"
+      }, "Ĥ₀ > 0!"));
+      svg.appendChild(el("text", {
+        x: x + 7, y: y3Zero - 5, "font-size": 11, "font-weight": 700, fill: "#9e6600"
+      }, "절벽 점프!"));
+    }
+  });
+
+  // x-axis ticks
+  [0.2, 0.35, 0.5, 0.65, 0.8].forEach(rv => {
+    const x = xOf(rv);
+    svg.appendChild(el("text", {
+      x, y: 440, "font-size": 11.5, fill: "#4b6575", "text-anchor": "middle"
+    }, `r = ${rv.toFixed(2)}`));
+  });
+}
+
+// Init p buttons
+const pBtnContainer = document.getElementById("pButtons");
+[0, 1, 2, 3, 4].forEach(p => {
+  const b = document.createElement("button");
+  b.className = "chip" + (p === sec1State.p ? " active" : "");
+  b.textContent = `p = ${p}`;
+  b.addEventListener("click", () => {
+    sec1State.p = p;
+    [...pBtnContainer.children].forEach(c => c.classList.remove("active"));
+    b.classList.add("active");
+    renderSec1();
+  });
+  pBtnContainer.appendChild(b);
+});
+document.getElementById("mjSlider").addEventListener("input", e => {
+  sec1State.mj = Number(e.target.value);
+  document.getElementById("mjVal").textContent = sec1State.mj;
+  renderSec1();
+});
+
+// ===================== SECTION 2 & 3 SHARED STATE =====================
+let st = { w0: -0.25, w1: 0.75, f0: 1.0, f1: 2.0 };
+
+function computeInterval() {
+  const { w0, w1, f0, f1 } = st;
+  const s0 = Math.sign(w0);
+  const s1 = Math.sign(w1);
+  const denom = Math.abs(w0) + Math.abs(w1);
+  const crosses = (s0 * s1 < 0);
+  const t = denom > 0 ? Math.abs(w0) / denom : 0;
+  // Exact formula from absOd.typ (h = 1)
+  const d0 = 0.5 * (s0 + (s1 - s0) * (1 - t) * (1 - t));
+  const d1 = 0.5 * (s1 + (s0 - s1) * t * t);
+  const I_split = d0 * f0 + d1 * f1;
+  const I_trap = 0.5 * (s0 * f0 + s1 * f1);
+  return { s0, s1, t, crosses, d0, d1, I_split, I_trap };
+}
+
+function addHatchDef(svg, id, color) {
+  const defs = el("defs");
+  const pat = el("pattern", { id, width: 7, height: 7, patternTransform: "rotate(45 0 0)", patternUnits: "userSpaceOnUse" });
+  pat.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: color, "stroke-width": 2.2, "stroke-opacity": 0.55 }));
+  defs.appendChild(pat);
+  svg.appendChild(defs);
+}
+
+function renderSec2() {
+  const { w0, w1, f0, f1 } = st;
+  const { s0, s1, t, crosses, d0, d1, I_split, I_trap } = computeInterval();
+
+  // ---- 2A: W(u) and similar triangles ----
+  const svgW = document.getElementById("svgSec2W");
+  clear(svgW);
+  const L = 42, R = 294, T = 22, B = 196;
+  const xU = u => L + u * (R - L);
+  const yMid = (T + B) / 2;
+  const yW = v => yMid - v * ((B - T) * 0.42);
+
+  // Axes
+  svgW.appendChild(el("line", { x1: L, y1: yMid, x2: R, y2: yMid, stroke: "#8aa4b0", "stroke-width": 1.2 }));
+  svgW.appendChild(el("line", { x1: L, y1: T, x2: L, y2: B, stroke: "#b3c8ce" }));
+  svgW.appendChild(el("line", { x1: R, y1: T, x2: R, y2: B, stroke: "#e2ecef", "stroke-dasharray": "3,3" }));
+  svgW.appendChild(el("text", { x: L - 6, y: yMid + 4, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, "0"));
+  svgW.appendChild(el("text", { x: L, y: B + 16, "font-size": 11, fill: "#4b6575", "text-anchor": "middle" }, "u=0"));
+  svgW.appendChild(el("text", { x: R, y: B + 16, "font-size": 11, fill: "#4b6575", "text-anchor": "middle" }, "u=1"));
+
+  if (crosses) {
+    const xt = xU(t);
+    // Left similar triangle
+    svgW.appendChild(el("polygon", {
+      points: `${xU(0)},${yMid} ${xU(0)},${yW(w0)} ${xt},${yMid}`,
+      fill: s0 > 0 ? "rgba(0,108,113,0.18)" : "rgba(180,71,36,0.18)"
+    }));
+    // Right similar triangle
+    svgW.appendChild(el("polygon", {
+      points: `${xt},${yMid} ${xU(1)},${yW(w1)} ${xU(1)},${yMid}`,
+      fill: s1 > 0 ? "rgba(0,108,113,0.18)" : "rgba(180,71,36,0.18)"
+    }));
+    svgW.appendChild(el("line", { x1: xt, y1: T, x2: xt, y2: B, stroke: "#d99a00", "stroke-dasharray": "4,3", "stroke-width": 1.5 }));
+    svgW.appendChild(el("circle", { cx: xt, cy: yMid, r: 5, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.5 }));
+    svgW.appendChild(el("text", { x: xt, y: T - 5, "font-size": 11.5, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `t = ${fmt(t, 2)}`));
+  }
+  // Line W(u)
+  svgW.appendChild(el("line", { x1: xU(0), y1: yW(w0), x2: xU(1), y2: yW(w1), stroke: "#183344", "stroke-width": 2.4 }));
+  svgW.appendChild(el("circle", { cx: xU(0), cy: yW(w0), r: 4.5, fill: s0 >= 0 ? "#006c71" : "#b44724" }));
+  svgW.appendChild(el("circle", { cx: xU(1), cy: yW(w1), r: 4.5, fill: s1 >= 0 ? "#006c71" : "#b44724" }));
+  svgW.appendChild(el("text", { x: xU(0) + 6, y: yW(w0) + (w0 >= 0 ? -7 : 14), "font-size": 11, "font-weight": 700, fill: "#183344" }, `W₀=${fmt(w0, 2)}`));
+  svgW.appendChild(el("text", { x: xU(1) - 6, y: yW(w1) + (w1 >= 0 ? -7 : 14), "font-size": 11, "font-weight": 700, fill: "#183344", "text-anchor": "end" }, `W₁=${fmt(w1, 2)}`));
+
+  document.getElementById("tBadge").textContent = crosses ? `t = ${fmt(t, 3)}` : "영점 없음";
+  document.getElementById("tDesc").innerHTML = crosses
+    ? `닮은 삼각형 비례식: <code>t = |W₀| / (|W₀|+|W₁|) = ${fmt(Math.abs(w0), 2)} / ${fmt(Math.abs(w0)+Math.abs(w1), 2)} = <strong>${fmt(t, 3)}</strong></code>`
+    : `양 끝 부호가 같아(<code>s₀ = s₁</code>) 영점이 없습니다. 일반 사다리꼴과 동일해집니다.`;
+
+  // Shared y-scale for Trap & Split
+  const maxF = Math.max(f0, f1, 1.5) * 1.15;
+  const yF = v => yMid - (v / maxF) * ((B - T) * 0.44);
+  const fAt = u => (1 - u) * f0 + u * f1;
+
+  // Helper to draw base axes
+  function drawFAxes(svg) {
+    svg.appendChild(el("line", { x1: L, y1: yMid, x2: R, y2: yMid, stroke: "#8aa4b0", "stroke-width": 1.2 }));
+    svg.appendChild(el("line", { x1: L, y1: T, x2: L, y2: B, stroke: "#b3c8ce" }));
+    svg.appendChild(el("text", { x: L - 6, y: yMid + 4, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, "0"));
+    svg.appendChild(el("text", { x: L, y: B + 16, "font-size": 11, fill: "#4b6575", "text-anchor": "middle" }, "0"));
+    svg.appendChild(el("text", { x: R, y: B + 16, "font-size": 11, fill: "#4b6575", "text-anchor": "middle" }, "1"));
+  }
+
+  // ---- 2B: Trapezoid ----
+  const svgTrap = document.getElementById("svgSec2Trap");
+  clear(svgTrap);
+  addHatchDef(svgTrap, "errHatch", "#b44724");
+  drawFAxes(svgTrap);
+
+  const v0 = s0 * f0, v1 = s1 * f1;
+  // Error polygons (between true discontinuous function and trapezoid line)
+  const trapAt = u => (1 - u) * v0 + u * v1;
+  if (crosses) {
+    const xt = xU(t);
+    // Left error region [0, t]
+    svgTrap.appendChild(el("polygon", {
+      points: `${xU(0)},${yF(v0)} ${xt},${yF(s0 * fAt(t))} ${xt},${yF(trapAt(t))} ${xU(0)},${yF(v0)}`,
+      fill: "url(#errHatch)"
+    }));
+    // Right error region [t, 1]
+    svgTrap.appendChild(el("polygon", {
+      points: `${xt},${yF(s1 * fAt(t))} ${xU(1)},${yF(v1)} ${xt},${yF(trapAt(t))}`,
+      fill: "url(#errHatch)"
+    }));
+  }
+
+  // Trapezoid filled area
+  if (v0 * v1 < 0) {
+    const uZero = Math.abs(v0) / (Math.abs(v0) + Math.abs(v1));
+    svgTrap.appendChild(el("polygon", {
+      points: `${xU(0)},${yMid} ${xU(0)},${yF(v0)} ${xU(uZero)},${yMid}`,
+      fill: v0 > 0 ? "rgba(0,108,113,0.16)" : "rgba(180,71,36,0.16)"
+    }));
+    svgTrap.appendChild(el("polygon", {
+      points: `${xU(uZero)},${yMid} ${xU(1)},${yF(v1)} ${xU(1)},${yMid}`,
+      fill: v1 > 0 ? "rgba(0,108,113,0.16)" : "rgba(180,71,36,0.16)"
+    }));
+  } else {
+    svgTrap.appendChild(el("polygon", {
+      points: `${xU(0)},${yMid} ${xU(0)},${yF(v0)} ${xU(1)},${yF(v1)} ${xU(1)},${yMid}`,
+      fill: (v0 + v1) >= 0 ? "rgba(0,108,113,0.16)" : "rgba(180,71,36,0.16)"
+    }));
+  }
+
+  // Faint true curve for reference
+  if (crosses) {
+    const xt = xU(t);
+    svgTrap.appendChild(el("line", { x1: xU(0), y1: yF(v0), x2: xt, y2: yF(s0 * fAt(t)), stroke: "#9ab0ba", "stroke-width": 1.3 }));
+    svgTrap.appendChild(el("line", { x1: xt, y1: yF(s1 * fAt(t)), x2: xU(1), y2: yF(v1), stroke: "#9ab0ba", "stroke-width": 1.3 }));
+  }
+
+  // Trapezoid chord
+  svgTrap.appendChild(el("line", { x1: xU(0), y1: yF(v0), x2: xU(1), y2: yF(v1), stroke: "#183344", "stroke-width": 2.3, "stroke-dasharray": "6,4" }));
+  svgTrap.appendChild(el("circle", { cx: xU(0), cy: yF(v0), r: 4, fill: "#183344" }));
+  svgTrap.appendChild(el("circle", { cx: xU(1), cy: yF(v1), r: 4, fill: "#183344" }));
+
+  // ---- 2C: Split integration ----
+  const svgSp = document.getElementById("svgSec2Split");
+  clear(svgSp);
+  drawFAxes(svgSp);
+
+  if (crosses) {
+    const xt = xU(t);
+    const ft = fAt(t);
+    const leftArea = s0 * 0.5 * (f0 + ft) * t;
+    const rightArea = s1 * 0.5 * (ft + f1) * (1 - t);
+
+    svgSp.appendChild(el("polygon", {
+      points: `${xU(0)},${yMid} ${xU(0)},${yF(s0 * f0)} ${xt},${yF(s0 * ft)} ${xt},${yMid}`,
+      fill: s0 > 0 ? "rgba(0,108,113,0.26)" : "rgba(180,71,36,0.26)"
+    }));
+    svgSp.appendChild(el("polygon", {
+      points: `${xt},${yMid} ${xt},${yF(s1 * ft)} ${xU(1)},${yF(s1 * f1)} ${xU(1)},${yMid}`,
+      fill: s1 > 0 ? "rgba(0,108,113,0.26)" : "rgba(180,71,36,0.26)"
+    }));
+    svgSp.appendChild(el("line", { x1: xt, y1: T, x2: xt, y2: B, stroke: "#d99a00", "stroke-dasharray": "4,3", "stroke-width": 1.5 }));
+    svgSp.appendChild(el("line", { x1: xU(0), y1: yF(s0 * f0), x2: xt, y2: yF(s0 * ft), stroke: s0 > 0 ? "#006c71" : "#b44724", "stroke-width": 2.6 }));
+    svgSp.appendChild(el("line", { x1: xt, y1: yF(s1 * ft), x2: xU(1), y2: yF(s1 * f1), stroke: s1 > 0 ? "#006c71" : "#b44724", "stroke-width": 2.6 }));
+    svgSp.appendChild(el("text", { x: xt, y: B + 16, "font-size": 11, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `t=${fmt(t, 2)}`));
+
+    // Area labels
+    if (t > 0.14) {
+      svgSp.appendChild(el("text", {
+        x: xU(t * 0.5), y: yF(s0 * 0.45 * (f0 + ft)) + 4,
+        "font-size": 11.5, "font-weight": 700, fill: s0 > 0 ? "#00595d" : "#9c3919", "text-anchor": "middle"
+      }, fmtSign(leftArea, 3)));
+    }
+    if (1 - t > 0.14) {
+      svgSp.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.5), y: yF(s1 * 0.45 * (ft + f1)) + 4,
+        "font-size": 11.5, "font-weight": 700, fill: s1 > 0 ? "#00595d" : "#9c3919", "text-anchor": "middle"
+      }, fmtSign(rightArea, 3)));
+    }
+    document.getElementById("splitDesc").innerHTML =
+      `왼쪽(<code>${fmtSign(leftArea, 3)}</code>) + 오른쪽(<code>${fmtSign(rightArea, 3)}</code>) = <strong>${fmtSign(I_split, 4)}</strong>`;
+  } else {
+    const sEff = s0 !== 0 ? s0 : s1;
+    const sv0 = sEff * f0, sv1 = sEff * f1;
+    svgSp.appendChild(el("polygon", {
+      points: `${xU(0)},${yMid} ${xU(0)},${yF(sv0)} ${xU(1)},${yF(sv1)} ${xU(1)},${yMid}`,
+      fill: sEff > 0 ? "rgba(0,108,113,0.24)" : sEff < 0 ? "rgba(180,71,36,0.24)" : "rgba(120,140,150,0.18)"
+    }));
+    svgSp.appendChild(el("line", { x1: xU(0), y1: yF(sv0), x2: xU(1), y2: yF(sv1), stroke: sEff > 0 ? "#006c71" : sEff < 0 ? "#b44724" : "#667", "stroke-width": 2.6 }));
+    document.getElementById("splitDesc").innerHTML =
+      s0 === s1 ? `영점이 없으므로 일반 사다리꼴과 정확히 같습니다.`
+                : `한쪽 끝점이 0이므로 구간 내부 부호(<code>${sEff > 0 ? "+1" : "−1"}</code>)로 전체를 적분합니다.`;
+  }
+
+  // Stats
+  document.getElementById("trapBadge").textContent = `I = ${fmt(I_trap, 3)}`;
+  document.getElementById("splitBadge").textContent = `I = ${fmt(I_split, 3)}`;
+  document.getElementById("statTrap").textContent = fmtSign(I_trap, 4);
+  document.getElementById("statSplit").textContent = fmtSign(I_split, 4);
+  document.getElementById("statErr").textContent = fmt(Math.abs(I_trap - I_split), 4);
+}
+
+// ===================== SECTION 3: Cutting 2 right triangles =====================
+function renderSec3() {
+  const { f0, f1 } = st;
+  const { s0, s1, t, crosses, d0, d1, I_split } = computeInterval();
+
+  // Sync direct slider & sign buttons
+  document.getElementById("tDirectSlider").value = t.toFixed(2);
+  document.getElementById("tDirectVal").textContent = fmt(t, 2);
+  document.getElementById("signNegPos").classList.toggle("active", s0 < 0 && s1 > 0);
+  document.getElementById("signPosNeg").classList.toggle("active", s0 > 0 && s1 < 0);
+  document.getElementById("signSame").classList.toggle("active", s0 === s1);
+
+  const colOf = s => s > 0 ? { fill: "rgba(0,108,113,0.28)", stroke: "#006c71", text: "#00575b", label: "+1" }
+                           : s < 0 ? { fill: "rgba(180,71,36,0.28)", stroke: "#b44724", text: "#963618", label: "−1" }
+                                   : { fill: "rgba(120,140,150,0.2)", stroke: "#667", text: "#556", label: "0" };
+  const c0 = colOf(s0), c1 = colOf(s1);
+
+  // ---- Triangle 0: phi_0(u) = 1 - u ----
+  {
+    const svg = document.getElementById("svgTri0");
+    clear(svg);
+    const L = 58, R = 418, T = 30, B = 224;
+    const xU = u => L + u * (R - L);
+    const yV = v => B - v * (B - T);
+    const xt = xU(t), yt = yV(1 - t);
+
+    // Axes
+    svg.appendChild(el("line", { x1: L, y1: B, x2: R + 16, y2: B, stroke: "#8aa4b0", "stroke-width": 1.3 }));
+    svg.appendChild(el("line", { x1: L, y1: T - 10, x2: L, y2: B, stroke: "#8aa4b0", "stroke-width": 1.3 }));
+    svg.appendChild(el("text", { x: L - 10, y: T + 4, "font-size": 12, fill: "#4b6575", "text-anchor": "end" }, "1"));
+    svg.appendChild(el("text", { x: L - 10, y: B + 4, "font-size": 12, fill: "#4b6575", "text-anchor": "end" }, "0"));
+    svg.appendChild(el("text", { x: L, y: B + 20, "font-size": 12, fill: "#4b6575", "text-anchor": "middle" }, "0"));
+    svg.appendChild(el("text", { x: R, y: B + 20, "font-size": 12, fill: "#4b6575", "text-anchor": "middle" }, "1"));
+
+    // Left trapezoid [0, t] gets s0
+    svg.appendChild(el("polygon", {
+      points: `${xU(0)},${B} ${xU(0)},${yV(1)} ${xt},${yt} ${xt},${B}`,
+      fill: c0.fill
+    }));
+    // Right small triangle [t, 1] gets s1
+    svg.appendChild(el("polygon", {
+      points: `${xt},${B} ${xt},${yt} ${xU(1)},${B}`,
+      fill: c1.fill
+    }));
+
+    // Triangle outline
+    svg.appendChild(el("polygon", {
+      points: `${xU(0)},${B} ${xU(0)},${yV(1)} ${xU(1)},${B}`,
+      fill: "none", stroke: "#183344", "stroke-width": 2.2
+    }));
+
+    // Cut line at t
+    svg.appendChild(el("line", { x1: xt, y1: T - 8, x2: xt, y2: B + 4, stroke: "#d99a00", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+    svg.appendChild(el("text", { x: xt, y: T - 13, "font-size": 12, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `자르는 선 t = ${fmt(t, 2)}`));
+    svg.appendChild(el("text", { x: xt, y: B + 20, "font-size": 12, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `t`));
+
+    // Dimension labels
+    const rightArea = 0.5 * (1 - t) * (1 - t);
+    const leftArea = 0.5 - rightArea;
+
+    if (t > 0.16) {
+      svg.appendChild(el("text", {
+        x: xU(t * 0.48), y: yV(0.32), "font-size": 12.5, "font-weight": 800, fill: c0.text, "text-anchor": "middle"
+      }, `부호 ${c0.label}`));
+      svg.appendChild(el("text", {
+        x: xU(t * 0.48), y: yV(0.20), "font-size": 11.5, fill: c0.text, "text-anchor": "middle"
+      }, `넓이 ${fmt(leftArea, 3)}`));
+    }
+    if (1 - t > 0.20) {
+      svg.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.36), y: yV((1 - t) * 0.36), "font-size": 12.5, "font-weight": 800, fill: c1.text, "text-anchor": "middle"
+      }, `부호 ${c1.label}`));
+      svg.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.36), y: yV((1 - t) * 0.36) + 15, "font-size": 11, fill: c1.text, "text-anchor": "middle"
+      }, `½(1−t)²=${fmt(rightArea, 3)}`));
+      // Base brace label (1-t)
+      svg.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.5), y: B + 36, "font-size": 11.5, "font-weight": 700, fill: c1.text, "text-anchor": "middle"
+      }, `밑변 (1−t) = ${fmt(1 - t, 2)}`));
+    }
+    if (1 - t > 0.14) {
+      svg.appendChild(el("text", {
+        x: xt + 6, y: (yt + B) / 2, "font-size": 11, "font-weight": 700, fill: "#9e6600"
+      }, `높이 1−t`));
+    }
+  }
+
+  // ---- Triangle 1: phi_1(u) = u ----
+  {
+    const svg = document.getElementById("svgTri1");
+    clear(svg);
+    const L = 58, R = 418, T = 30, B = 224;
+    const xU = u => L + u * (R - L);
+    const yV = v => B - v * (B - T);
+    const xt = xU(t), yt = yV(t);
+
+    // Axes
+    svg.appendChild(el("line", { x1: L, y1: B, x2: R + 16, y2: B, stroke: "#8aa4b0", "stroke-width": 1.3 }));
+    svg.appendChild(el("line", { x1: L, y1: T - 10, x2: L, y2: B, stroke: "#8aa4b0", "stroke-width": 1.3 }));
+    svg.appendChild(el("text", { x: L - 10, y: T + 4, "font-size": 12, fill: "#4b6575", "text-anchor": "end" }, "1"));
+    svg.appendChild(el("text", { x: L - 10, y: B + 4, "font-size": 12, fill: "#4b6575", "text-anchor": "end" }, "0"));
+    svg.appendChild(el("text", { x: L, y: B + 20, "font-size": 12, fill: "#4b6575", "text-anchor": "middle" }, "0"));
+    svg.appendChild(el("text", { x: R, y: B + 20, "font-size": 12, fill: "#4b6575", "text-anchor": "middle" }, "1"));
+
+    // Left small triangle [0, t] gets s0
+    svg.appendChild(el("polygon", {
+      points: `${xU(0)},${B} ${xt},${yt} ${xt},${B}`,
+      fill: c0.fill
+    }));
+    // Right trapezoid [t, 1] gets s1
+    svg.appendChild(el("polygon", {
+      points: `${xt},${B} ${xt},${yt} ${xU(1)},${yV(1)} ${xU(1)},${B}`,
+      fill: c1.fill
+    }));
+
+    // Triangle outline
+    svg.appendChild(el("polygon", {
+      points: `${xU(0)},${B} ${xU(1)},${yV(1)} ${xU(1)},${B}`,
+      fill: "none", stroke: "#183344", "stroke-width": 2.2
+    }));
+
+    // Cut line
+    svg.appendChild(el("line", { x1: xt, y1: T - 8, x2: xt, y2: B + 4, stroke: "#d99a00", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+    svg.appendChild(el("text", { x: xt, y: T - 13, "font-size": 12, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `자르는 선 t = ${fmt(t, 2)}`));
+    svg.appendChild(el("text", { x: xt, y: B + 20, "font-size": 12, "font-weight": 700, fill: "#9e6600", "text-anchor": "middle" }, `t`));
+
+    const leftArea = 0.5 * t * t;
+    const rightArea = 0.5 - leftArea;
+
+    if (t > 0.22) {
+      svg.appendChild(el("text", {
+        x: xU(t * 0.64), y: yV(t * 0.36), "font-size": 12.5, "font-weight": 800, fill: c0.text, "text-anchor": "middle"
+      }, `부호 ${c0.label}`));
+      svg.appendChild(el("text", {
+        x: xU(t * 0.64), y: yV(t * 0.36) + 15, "font-size": 11, fill: c0.text, "text-anchor": "middle"
+      }, `½t²=${fmt(leftArea, 3)}`));
+      svg.appendChild(el("text", {
+        x: xU(t * 0.5), y: B + 36, "font-size": 11.5, "font-weight": 700, fill: c0.text, "text-anchor": "middle"
+      }, `밑변 t = ${fmt(t, 2)}`));
+    }
+    if (1 - t > 0.16) {
+      svg.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.52), y: yV(0.32), "font-size": 12.5, "font-weight": 800, fill: c1.text, "text-anchor": "middle"
+      }, `부호 ${c1.label}`));
+      svg.appendChild(el("text", {
+        x: xU(t + (1 - t) * 0.52), y: yV(0.20), "font-size": 11.5, fill: c1.text, "text-anchor": "middle"
+      }, `넓이 ${fmt(rightArea, 3)}`));
+    }
+    if (t > 0.14) {
+      svg.appendChild(el("text", {
+        x: xt - 6, y: (yt + B) / 2, "font-size": 11, "font-weight": 700, fill: "#9e6600", "text-anchor": "end"
+      }, `높이 t`));
+    }
+  }
+
+  // Formulas & explanations
+  document.getElementById("d0Title").textContent = `d₀ = ${fmtSign(d0, 4)}`;
+  document.getElementById("d1Title").textContent = `d₁ = ${fmtSign(d1, 4)}`;
+  document.getElementById("d0Formula").textContent =
+    `d₀ = ½ [ (${s0}) + (${s1} − (${s0})) · (1 − ${fmt(t, 2)})² ] = ${fmtSign(d0, 4)}`;
+  document.getElementById("d1Formula").textContent =
+    `d₁ = ½ [ (${s1}) + (${s0} − (${s1})) · (${fmt(t, 2)})² ] = ${fmtSign(d1, 4)}`;
+
+  document.getElementById("d0Note").innerHTML =
+    `전체(0.5)에 <code>s₀</code>을 칠한 뒤, 오른쪽 작은 삼각형 <code>½(1−t)² = ${fmt(0.5*(1-t)*(1-t), 3)}</code>만 <code>s₁</code>으로 바꿔치기!`;
+  document.getElementById("d1Note").innerHTML =
+    `전체(0.5)에 <code>s₁</code>을 칠한 뒤, 왼쪽 작은 삼각형 <code>½t² = ${fmt(0.5*t*t, 3)}</code>만 <code>s₀</code>으로 바꿔치기!`;
+
+  document.getElementById("verifyText").textContent =
+    `(${fmtSign(d0, 4)})×${fmt(f0, 1)} + (${fmtSign(d1, 4)})×${fmt(f1, 1)} = ${fmtSign(I_split, 4)}`;
+
+  // Insight box
+  const insight = document.getElementById("signInsight");
+  if (!crosses) {
+    insight.innerHTML = `<strong>부호가 같을 때:</strong> <code>s₁ − s₀ = 0</code>이므로 <code>(1−t)²</code>와 <code>t²</code> 항이 통째로 사라집니다. <code>d₀ = d₁ = ${fmtSign(0.5 * s0, 2)}</code>로 일반 사다리꼴 가중치로 자동 복귀합니다!`;
+  } else if (s0 < 0 && d0 > 0) {
+    insight.innerHTML = `<strong>재밌는 포인트!</strong> 왼쪽 끝점의 부호는 <code>s₀ = −1</code>인데도 <code>d₀ = ${fmtSign(d0, 4)}</code>(양수!)가 나왔습니다. 왼쪽 삼각형 그림을 보세요 — <code>t = ${fmt(t, 2)}</code>가 왼쪽으로 치우쳐 있어서, <strong>오른쪽 +1 영역에 걸친 작은 삼각형 넓이(${fmt(0.5*(1-t)*(1-t), 3)})</strong>가 왼쪽 −1 조각(${fmt(0.5 - 0.5*(1-t)*(1-t), 3)})보다 더 크기 때문입니다!`;
+  } else if (s1 > 0 && d1 < 0) {
+    insight.innerHTML = `<strong>재밌는 포인트!</strong> 오른쪽 끝점의 부호는 <code>s₁ = +1</code>인데도 <code>d₁ = ${fmtSign(d1, 4)}</code>(음수!)가 나왔습니다. <code>t = ${fmt(t, 2)}</code>가 오른쪽으로 크게 치우쳐, 오른쪽 삼각형의 대부분이 왼쪽 −1 영역에 들어가기 때문입니다!`;
+  } else {
+    insight.innerHTML = `<strong>슬라이더를 t = 0.25 이하로 옮겨 보세요!</strong> 왼쪽 끝 부호 <code>s₀</code>와 <code>d₀</code>의 부호가 반대되는 순간을 두 조각의 넓이 비교로 바로 확인할 수 있습니다.`;
+  }
+}
+
+function updateAllSec23() {
+  document.getElementById("w0Slider").value = st.w0;
+  document.getElementById("w1Slider").value = st.w1;
+  document.getElementById("f0Slider").value = st.f0;
+  document.getElementById("f1Slider").value = st.f1;
+  document.getElementById("w0Val").textContent = fmt(st.w0, 2);
+  document.getElementById("w1Val").textContent = fmt(st.w1, 2);
+  document.getElementById("f0Val").textContent = fmt(st.f0, 1);
+  document.getElementById("f1Val").textContent = fmt(st.f1, 1);
+  renderSec2();
+  renderSec3();
+}
+
+// Wire Section 2 sliders
+["w0", "w1", "f0", "f1"].forEach(k => {
+  document.getElementById(k + "Slider").addEventListener("input", e => {
+    st[k] = Number(e.target.value);
+    document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+    updateAllSec23();
+  });
+});
+
+// Presets
+const presets = {
+  doc:   { w0: -0.25, w1: 0.75, f0: 1.0, f1: 2.0 },
+  const: { w0: -0.20, w1: 0.80, f0: 1.0, f1: 1.0 },
+  mid:   { w0: -0.50, w1: 0.50, f0: 1.0, f1: 2.0 },
+  same:  { w0:  0.40, w1: 0.80, f0: 1.0, f1: 2.0 }
+};
+document.querySelectorAll("[data-preset]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    st = { ...presets[btn.dataset.preset] };
+    document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    updateAllSec23();
+  });
+});
+
+// Wire Section 3 direct t slider & sign buttons
+document.getElementById("tDirectSlider").addEventListener("input", e => {
+  const t = Number(e.target.value);
+  const s0 = st.w0 < 0 ? -1 : 1;
+  const s1 = st.w1 < 0 ? -1 : 1;
+  if (s0 === s1) {
+    // switch to -1 -> +1 so t is meaningful
+    st.w0 = -Math.max(0.01, t);
+    st.w1 = Math.max(0.01, 1 - t);
+  } else {
+    st.w0 = s0 * Math.max(0.005, t);
+    st.w1 = s1 * Math.max(0.005, 1 - t);
+  }
+  document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+  updateAllSec23();
+});
+document.getElementById("signNegPos").addEventListener("click", () => {
+  const t = Number(document.getElementById("tDirectSlider").value);
+  st.w0 = -Math.max(0.05, t); st.w1 = Math.max(0.05, 1 - t);
+  updateAllSec23();
+});
+document.getElementById("signPosNeg").addEventListener("click", () => {
+  const t = Number(document.getElementById("tDirectSlider").value);
+  st.w0 = Math.max(0.05, t); st.w1 = -Math.max(0.05, 1 - t);
+  updateAllSec23();
+});
+document.getElementById("signSame").addEventListener("click", () => {
+  st.w0 = 0.5; st.w1 = 0.5;
+  updateAllSec23();
+});
+
+// ===================== SECTION 4: Assembly + Convergence =====================
+let hoverSeg = -1;
+
+function renderSec4Assembly() {
+  const svg = document.getElementById("svgAssemble");
+  clear(svg);
+
+  // 6 grid points r = 0, 0.2, 0.4, 0.6, 0.8, 1.0
+  const rs = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+  const Ws = [-0.65, -0.20, 0.60, 0.70, -0.15, -0.80];
+  const segs = [];
+  const D = new Array(rs.length).fill(0);
+
+  for (let k = 0; k < rs.length - 1; k++) {
+    const h = rs[k + 1] - rs[k];
+    const s0 = Math.sign(Ws[k]), s1 = Math.sign(Ws[k + 1]);
+    const denom = Math.abs(Ws[k]) + Math.abs(Ws[k + 1]);
+    const t = denom > 0 ? Math.abs(Ws[k]) / denom : 0;
+    const d0 = 0.5 * h * (s0 + (s1 - s0) * (1 - t) * (1 - t));
+    const d1 = 0.5 * h * (s1 + (s0 - s1) * t * t);
+    D[k] += d0;
+    D[k + 1] += d1;
+    segs.push({ k, h, s0, s1, t, d0, d1, crosses: s0 * s1 < 0 });
+  }
+
+  const L = 44, R = 452;
+  const xOf = i => L + (i / (rs.length - 1)) * (R - L);
+
+  // Top mini-plot: W(r)
+  const wZero = 56;
+  svg.appendChild(el("text", { x: L, y: 16, "font-size": 12, "font-weight": 700, fill: "#183344" }, "W(r) 샘플 (구간 1, 3에 영점 포함)"));
+  svg.appendChild(el("line", { x1: L, y1: wZero, x2: R, y2: wZero, stroke: "#b3c8ce", "stroke-dasharray": "3,3" }));
+  let pathW = "";
+  for (let i = 0; i < rs.length; i++) {
+    const px = xOf(i), py = wZero - Ws[i] * 34;
+    pathW += (i === 0 ? "M" : "L") + `${px},${py}`;
+  }
+  svg.appendChild(el("path", { d: pathW, fill: "none", stroke: "#183344", "stroke-width": 2 }));
+
+  // Highlight hovered segment band
+  segs.forEach(sg => {
+    const x0 = xOf(sg.k), x1 = xOf(sg.k + 1);
+    const active = hoverSeg === sg.k;
+    const band = el("rect", {
+      x: x0, y: 24, width: x1 - x0, height: 276,
+      fill: active ? "rgba(217,154,0,0.12)" : "transparent",
+      style: "cursor:pointer"
+    });
+    band.addEventListener("mouseenter", () => { hoverSeg = sg.k; renderSec4Assembly(); });
+    band.addEventListener("mouseleave", () => { hoverSeg = -1; renderSec4Assembly(); });
+    svg.appendChild(band);
+
+    if (sg.crosses) {
+      const xr = x0 + sg.t * (x1 - x0);
+      svg.appendChild(el("circle", { cx: xr, cy: wZero, r: 4, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.2 }));
+    }
+  });
+
+  // Grid point dots on W(r)
+  for (let i = 0; i < rs.length; i++) {
+    const px = xOf(i), py = wZero - Ws[i] * 34;
+    svg.appendChild(el("circle", { cx: px, cy: py, r: 4, fill: Ws[i] >= 0 ? "#006c71" : "#b44724" }));
+  }
+
+  // Middle: Segment brackets (d0, d1)
+  const midY = 122;
+  svg.appendChild(el("text", { x: L, y: 108, "font-size": 12, "font-weight": 700, fill: "#4b6575" }, "각 구간의 기여 (d₀ → 왼쪽 점, d₁ → 오른쪽 점)"));
+  segs.forEach(sg => {
+    const x0 = xOf(sg.k), x1 = xOf(sg.k + 1);
+    const y = midY + (sg.k % 2) * 30;
+    const active = hoverSeg === sg.k;
+    svg.appendChild(el("rect", {
+      x: x0 + 3, y, width: x1 - x0 - 6, height: 23, rx: 5,
+      fill: active ? "#fff3cc" : (sg.crosses ? "#fbe8df" : "#eef7f6"),
+      stroke: active ? "#d99a00" : (sg.crosses ? "#d96b43" : "#7cb7b9"),
+      "stroke-width": active ? 2 : 1,
+      style: "cursor:pointer"
+    }));
+    svg.appendChild(el("text", {
+      x: (x0 + x1) / 2, y: y + 15, "font-size": 10.5, "font-weight": 700,
+      fill: "#183344", "text-anchor": "middle", "pointer-events": "none"
+    }, `(${sg.k}) ${fmtSign(sg.d0, 2)} | ${fmtSign(sg.d1, 2)}`));
+  });
+
+  // Bottom: Final weight vector D[i] bar chart
+  const barZero = 246;
+  const maxD = Math.max(...D.map(Math.abs)) * 1.25;
+  svg.appendChild(el("text", { x: L, y: 196, "font-size": 12, "font-weight": 700, fill: "#183344" }, "최종 격자점 가중치 weights (Dₗ = d₁⁽ˡ⁻¹⁾ + d₀⁽ˡ⁾)"));
+  svg.appendChild(el("line", { x1: L - 14, y1: barZero, x2: R + 14, y2: barZero, stroke: "#8aa4b0", "stroke-width": 1.2 }));
+
+  for (let i = 0; i < rs.length; i++) {
+    const cx = xOf(i);
+    const val = D[i];
+    const bh = (Math.abs(val) / maxD) * 42;
+    const y = val >= 0 ? barZero - bh : barZero;
+    const isHit = (hoverSeg === i || hoverSeg === i - 1);
+    svg.appendChild(el("rect", {
+      x: cx - 17, y, width: 34, height: Math.max(2, bh), rx: 4,
+      fill: val >= 0 ? (isHit ? "#008d93" : "#006c71") : (isHit ? "#d95b30" : "#b44724"),
+      opacity: isHit ? 1 : 0.85
+    }));
+    svg.appendChild(el("text", {
+      x: cx, y: val >= 0 ? y - 5 : y + bh + 12, "font-size": 11, "font-weight": 700,
+      fill: val >= 0 ? "#00595d" : "#9c3919", "text-anchor": "middle"
+    }, fmtSign(val, 3)));
+    svg.appendChild(el("text", {
+      x: cx, y: 306, "font-size": 11.5, "font-weight": 700, fill: "#4b6575", "text-anchor": "middle"
+    }, `r${i}`));
+  }
+
+  const info = document.getElementById("assembleInfo");
+  if (hoverSeg >= 0) {
+    const sg = segs[hoverSeg];
+    info.innerHTML = `<strong>구간 (${sg.k}) [r${sg.k}, r${sg.k+1}]</strong>${sg.crosses ? ` (영점 t=${fmt(sg.t, 2)})` : " (부호 일정)"}: `
+      + `<code>weights[${sg.k}] += ${fmtSign(sg.d0, 4)}</code>, <code>weights[${sg.k+1}] += ${fmtSign(sg.d1, 4)}</code>`;
+  } else {
+    info.innerHTML = `각 내부 격자점 r<sub>l</sub>에는 <strong>왼쪽 구간의 d₁</strong>과 <strong>오른쪽 구간의 d₀</strong>가 더해집니다. 구간에 마우스를 올려보세요.`;
+  }
+}
+
+function renderSec4Conv() {
+  // Exact integral of (1 + r^2) * sgn(sin(2.7*pi*r - 0.4)) on [0, 1]
+  // Roots of 2.7*pi*r - 0.4 = k*pi -> r_k = (k*pi + 0.4) / (2.7*pi)
+  const wFunc = r => Math.sin(2.7 * Math.PI * r - 0.4);
+  const fFunc = r => 1 + r * r;
+  const F_antideriv = r => r + r * r * r / 3;
+
+  const pts = [0];
+  for (let k = 0; k <= 5; k++) {
+    const rk = (k * Math.PI + 0.4) / (2.7 * Math.PI);
+    if (rk > 0 && rk < 1) pts.push(rk);
+  }
+  pts.push(1);
+  let exact = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const mid = 0.5 * (pts[i] + pts[i + 1]);
+    const s = Math.sign(wFunc(mid));
+    exact += s * (F_antideriv(pts[i + 1]) - F_antideriv(pts[i]));
+  }
+
+  const Ns = [16, 32, 64, 128, 256, 512];
+  const rows = Ns.map(N => {
+    const h = 1 / N;
+    let trap = 0, split = 0;
+    for (let i = 0; i < N; i++) {
+      const r0 = i * h, r1 = (i + 1) * h;
+      const w0 = wFunc(r0), w1 = wFunc(r1);
+      const f0 = fFunc(r0), f1 = fFunc(r1);
+      const s0 = Math.sign(w0), s1 = Math.sign(w1);
+      trap += 0.5 * h * (s0 * f0 + s1 * f1);
+      const denom = Math.abs(w0) + Math.abs(w1);
+      const t = denom > 0 ? Math.abs(w0) / denom : 0;
+      const d0 = 0.5 * h * (s0 + (s1 - s0) * (1 - t) * (1 - t));
+      const d1 = 0.5 * h * (s1 + (s0 - s1) * t * t);
+      split += d0 * f0 + d1 * f1;
+    }
+    return { N, errTrap: Math.abs(trap - exact), errSplit: Math.abs(split - exact) };
+  });
+
+  // Table
+  const tbl = document.getElementById("convTable");
+  tbl.innerHTML = `<thead><tr><th>격자 수 N</th><th>일반 사다리꼴 오차</th><th>영점 분할 오차</th><th>개선 배수</th></tr></thead>`
+    + `<tbody>` + rows.map(r => {
+      const ratio = r.errTrap / Math.max(r.errSplit, 1e-16);
+      return `<tr><td>${r.N}</td><td class="pill-warm">${r.errTrap.toExponential(2)}</td>`
+        + `<td class="pill-teal">${r.errSplit.toExponential(2)}</td><td>${ratio.toFixed(0)}×</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  // Log-log plot
+  const svg = document.getElementById("svgConv");
+  clear(svg);
+  const L = 56, R = 456, T = 20, B = 176;
+  const logMinN = Math.log10(12), logMaxN = Math.log10(640);
+  const logMinE = -6.5, logMaxE = -0.5;
+  const xN = N => L + (Math.log10(N) - logMinN) / (logMaxN - logMinN) * (R - L);
+  const yE = e => B - (Math.max(logMinE, Math.log10(Math.max(e, 1e-8))) - logMinE) / (logMaxE - logMinE) * (B - T);
+
+  // Grid
+  for (let p = -6; p <= -1; p++) {
+    const y = yE(Math.pow(10, p));
+    svg.appendChild(el("line", { x1: L, y1: y, x2: R, y2: y, stroke: "#e6eff2" }));
+    svg.appendChild(el("text", { x: L - 6, y: y + 4, "font-size": 10.5, fill: "#4b6575", "text-anchor": "end" }, `10^${p}`));
+  }
+  Ns.forEach(N => {
+    const x = xN(N);
+    svg.appendChild(el("line", { x1: x, y1: T, x2: x, y2: B, stroke: "#eef4f6" }));
+    svg.appendChild(el("text", { x, y: B + 16, "font-size": 10.5, fill: "#4b6575", "text-anchor": "middle" }, `${N}`));
+  });
+  svg.appendChild(el("line", { x1: L, y1: B, x2: R, y2: B, stroke: "#8aa4b0" }));
+  svg.appendChild(el("line", { x1: L, y1: T, x2: L, y2: B, stroke: "#8aa4b0" }));
+  svg.appendChild(el("text", { x: (L + R) / 2, y: 204, "font-size": 11, fill: "#4b6575", "text-anchor": "middle" }, "격자 수 N (로그 스케일)"));
+
+  let pTrap = "", pSplit = "";
+  rows.forEach((r, i) => {
+    const x = xN(r.N), yt = yE(r.errTrap), ys = yE(r.errSplit);
+    pTrap += (i === 0 ? "M" : "L") + `${x.toFixed(1)},${yt.toFixed(1)}`;
+    pSplit += (i === 0 ? "M" : "L") + `${x.toFixed(1)},${ys.toFixed(1)}`;
+  });
+  svg.appendChild(el("path", { d: pTrap, fill: "none", stroke: "#b44724", "stroke-width": 2.3 }));
+  svg.appendChild(el("path", { d: pSplit, fill: "none", stroke: "#006c71", "stroke-width": 2.5 }));
+  rows.forEach(r => {
+    const x = xN(r.N);
+    svg.appendChild(el("circle", { cx: x, cy: yE(r.errTrap), r: 3.8, fill: "#b44724" }));
+    svg.appendChild(el("circle", { cx: x, cy: yE(r.errSplit), r: 3.8, fill: "#006c71" }));
+  });
+
+  // Labels on curves
+  const last = rows[rows.length - 1];
+  svg.appendChild(el("text", { x: xN(last.N) - 6, y: yE(last.errTrap) - 10, "font-size": 11.5, "font-weight": 700, fill: "#b44724", "text-anchor": "end" }, "일반 사다리꼴 ~ O(1/N)"));
+  svg.appendChild(el("text", { x: xN(last.N) - 6, y: yE(last.errSplit) - 10, "font-size": 11.5, "font-weight": 700, fill: "#006c71", "text-anchor": "end" }, "영점 분할 ~ O(1/N²)"));
+}
+
+// ===================== SECTION 5: Curved W(r) & Edge cases =====================
+let sec5State = { curv: 0.9, h: 0.70, edge: "tangent", sub: 1 };
+
+function renderSec5Curve() {
+  const svg = document.getElementById("svgCurve");
+  clear(svg);
+  addHatchDef(svg, "curveErrHatch", "#d99a00");
+
+  const { curv, h } = sec5State;
+  const rStar = 0.5;
+  const r0 = rStar - 0.30 * h;
+  const r1 = rStar + 0.70 * h;
+  // Smooth nonlinear W(r) with guaranteed single exact root at rStar
+  const Wfn = r => {
+    const d = r - rStar;
+    return d * (1 + 0.85 * curv * d);
+  };
+  // Smooth nonlinear f(r) > 0
+  const ffn = r => 1.25 + 0.55 * Math.sin(3.4 * r + 0.4);
+
+  const w0 = Wfn(r0), w1 = Wfn(r1);
+  const f0 = ffn(r0), f1 = ffn(r1);
+  const tLin = Math.abs(w0) / (Math.abs(w0) + Math.abs(w1));
+  const rLin = r0 + tLin * h;
+  const rootErr = Math.abs(rLin - rStar);
+
+  // Numerical exact integral vs signed_drs
+  const M = 240;
+  let I_exact = 0;
+  for (let i = 0; i < M; i++) {
+    const rm = r0 + (i + 0.5) * h / M;
+    I_exact += Math.sign(Wfn(rm)) * ffn(rm) * (h / M);
+  }
+  const s0 = Math.sign(w0), s1 = Math.sign(w1);
+  const d0 = 0.5 * h * (s0 + (s1 - s0) * (1 - tLin) * (1 - tLin));
+  const d1 = 0.5 * h * (s1 + (s0 - s1) * tLin * tLin);
+  const I_split = d0 * f0 + d1 * f1;
+  const I_trap = 0.5 * h * (s0 * f0 + s1 * f1);
+
+  const L = 48, R = 448;
+  const xOf = r => L + (r - r0) / h * (R - L);
+
+  // ---- Top plot: curved W(r) vs secant line ----
+  const T1 = 18, B1 = 144, y1Mid = (T1 + B1) / 2;
+  const maxW = Math.max(Math.abs(w0), Math.abs(w1), 0.15) * 1.25;
+  const y1 = v => y1Mid - (v / maxW) * ((B1 - T1) * 0.42);
+
+  svg.appendChild(el("rect", { x: L, y: T1, width: R - L, height: B1 - T1, rx: 6, fill: "#fafcfd", stroke: "#dce7eb" }));
+  svg.appendChild(el("text", { x: L + 8, y: T1 + 15, "font-size": 11.5, "font-weight": 700, fill: "#183344" }, "① 곡선 W(r) (실선) vs 양 끝 직선 (점선)"));
+  svg.appendChild(el("line", { x1: L, y1: y1Mid, x2: R, y2: y1Mid, stroke: "#b3c8ce", "stroke-dasharray": "3,3" }));
+  svg.appendChild(el("text", { x: L - 6, y: y1Mid + 4, "font-size": 10.5, fill: "#4b6575", "text-anchor": "end" }, "0"));
+
+  let dW = "";
+  for (let i = 0; i <= 100; i++) {
+    const r = r0 + h * i / 100;
+    dW += (i === 0 ? "M" : "L") + `${xOf(r).toFixed(1)},${y1(Wfn(r)).toFixed(1)}`;
+  }
+  svg.appendChild(el("path", { d: dW, fill: "none", stroke: "#183344", "stroke-width": 2.4 }));
+  svg.appendChild(el("line", { x1: xOf(r0), y1: y1(w0), x2: xOf(r1), y2: y1(w1), stroke: "#d99a00", "stroke-width": 1.8, "stroke-dasharray": "5,4" }));
+
+  // Markers for exact root and linear root
+  const xEx = xOf(rStar), xLn = xOf(rLin);
+  svg.appendChild(el("line", { x1: xEx, y1: T1 + 20, x2: xEx, y2: 304, stroke: "#006c71", "stroke-width": 1.4, "stroke-dasharray": "3,3" }));
+  svg.appendChild(el("line", { x1: xLn, y1: T1 + 20, x2: xLn, y2: 304, stroke: "#d99a00", "stroke-width": 1.4, "stroke-dasharray": "3,3" }));
+  svg.appendChild(el("circle", { cx: xEx, cy: y1Mid, r: 4.8, fill: "#006c71", stroke: "#fff", "stroke-width": 1.5 }));
+  svg.appendChild(el("circle", { cx: xLn, cy: y1Mid, r: 4.8, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.5 }));
+
+  // Gap highlight between rStar and rLin
+  const xMinG = Math.min(xEx, xLn), xMaxG = Math.max(xEx, xLn);
+  if (xMaxG - xMinG > 1) {
+    svg.appendChild(el("rect", { x: xMinG, y: 162, width: xMaxG - xMinG, height: 142, fill: "url(#curveErrHatch)", opacity: 0.9 }));
+  }
+
+  svg.appendChild(el("text", { x: xEx - 6, y: B1 - 6, "font-size": 10.5, "font-weight": 700, fill: "#006c71", "text-anchor": "end" }, "실제 r*"));
+  svg.appendChild(el("text", { x: xLn + 6, y: B1 - 6, "font-size": 10.5, "font-weight": 700, fill: "#9e6600" }, "보간 r_lin"));
+
+  // ---- Bottom plot: exact f*sgn(W) vs linear split ----
+  const T2 = 162, B2 = 304, y2Mid = (T2 + B2) / 2;
+  const maxF = 2.2;
+  const y2 = v => y2Mid - (v / maxF) * ((B2 - T2) * 0.42);
+  svg.appendChild(el("rect", { x: L, y: T2, width: R - L, height: B2 - T2, rx: 6, fill: "#fafcfd", stroke: "#dce7eb" }));
+  svg.appendChild(el("text", { x: L + 8, y: T2 + 15, "font-size": 11.5, "font-weight": 700, fill: "#183344" }, "② 실제 f·sgn(W) (색칠) vs 선형 영점 분할 (점선)"));
+  svg.appendChild(el("line", { x1: L, y1: y2Mid, x2: R, y2: y2Mid, stroke: "#b3c8ce", "stroke-dasharray": "3,3" }));
+  svg.appendChild(el("text", { x: L - 6, y: y2Mid + 4, "font-size": 10.5, fill: "#4b6575", "text-anchor": "end" }, "0"));
+
+  // Exact curved integrand segments [r0, rStar] and [rStar, r1]
+  [[r0, rStar, -1], [rStar, r1, 1]].forEach(([a, b, sgn]) => {
+    let fillD = `M${xOf(a).toFixed(1)},${y2Mid.toFixed(1)}`;
+    let lineD = "";
+    for (let i = 0; i <= 50; i++) {
+      const r = a + (b - a) * i / 50;
+      const px = xOf(r).toFixed(1), py = y2(sgn * ffn(r)).toFixed(1);
+      fillD += `L${px},${py}`;
+      lineD += (i === 0 ? "M" : "L") + `${px},${py}`;
+    }
+    fillD += `L${xOf(b).toFixed(1)},${y2Mid.toFixed(1)}Z`;
+    svg.appendChild(el("path", { d: fillD, fill: sgn > 0 ? "rgba(0,108,113,0.18)" : "rgba(180,71,36,0.18)" }));
+    svg.appendChild(el("path", { d: lineD, fill: "none", stroke: sgn > 0 ? "#006c71" : "#b44724", "stroke-width": 2.2 }));
+  });
+
+  // Linear split approximation (dashed)
+  const fLinAt = u => (1 - u) * f0 + u * f1;
+  svg.appendChild(el("line", { x1: xOf(r0), y1: y2(s0 * f0), x2: xLn, y2: y2(s0 * fLinAt(tLin)), stroke: "#183344", "stroke-width": 2, "stroke-dasharray": "5,3" }));
+  svg.appendChild(el("line", { x1: xLn, y1: y2(s1 * fLinAt(tLin)), x2: xOf(r1), y2: y2(s1 * f1), stroke: "#183344", "stroke-width": 2, "stroke-dasharray": "5,3" }));
+
+  svg.appendChild(el("text", { x: L, y: 322, "font-size": 11, fill: "#4b6575" }, `r₀ = ${fmt(r0, 2)}`));
+  svg.appendChild(el("text", { x: R, y: 322, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, `r₁ = ${fmt(r1, 2)} (폭 h = ${fmt(h, 2)})`));
+
+  document.getElementById("curveErrBadge").textContent = `|r_lin − r*| = ${fmt(rootErr, 4)}`;
+  document.getElementById("curveDesc").innerHTML =
+    `노란 빗금 띠가 영점 위치 오차(<code>${fmt(rootErr, 4)}</code>)입니다. <strong>h를 반으로 줄여 보세요</strong> — 이 띠가 <strong>1/4로 확 줄어듭니다(O(h²))</strong>!<br/>`
+    + `적분 오차: 일반 사다리꼴 <code>${fmt(Math.abs(I_trap - I_exact), 4)}</code> vs 영점 분할 <code><strong>${fmt(Math.abs(I_split - I_exact), 4)}</strong></code>`;
+}
+
+function renderSec5Edge() {
+  const svg = document.getElementById("svgEdge");
+  clear(svg);
+  const { edge, sub } = sec5State;
+
+  // Define realistic W(u), W'(u) on u in [0, 1]
+  // Integrand mimics actual absOd: g(u) = sgn(W) * sqrt((1.6 W)^2 + (0.45 W')^2)
+  let Wfn, dWfn, titleW, badgeText, badgeClass, takeaway;
+  if (edge === "tangent") {
+    Wfn = u => 3.2 * (u - 0.46) * (u - 0.46);
+    dWfn = u => 6.4 * (u - 0.46);
+    titleW = "W(u) = 3.2(u − 0.46)² (접점: 영점 1개, + → 0 → +)";
+    badgeText = "안전! 절벽 없음";
+    badgeClass = "pill-teal";
+    takeaway = `<strong>영점이 1개인데 양 끝 부호가 같은 경우 (접점/중근):</strong> `
+      + `그래프가 0에 닿았다 튕기므로 <code>sgn(W)</code> 부호가 안 바뀌고, 접점에서는 기울기 <code>W' = 0</code>이라서 <code>H = 0</code>으로 매끄럽게 닿습니다. `
+      + `<strong>불연속(절벽) 자체가 생기지 않으므로</strong> <code>signed_drs</code>가 영점을 무시해도 오차 폭증이 없습니다! (게다가 Hermite 다항식 근은 전부 단순근이라 실제 기저에는 중근이 나타나지 않습니다.)`;
+  } else if (edge === "two") {
+    Wfn = u => 4.2 * (u - 0.24) * (u - 0.74);
+    dWfn = u => 4.2 * ((u - 0.74) + (u - 0.24));
+    titleW = "W(u) = 4.2(u−0.24)(u−0.74) (영점 2개, + → − → +)";
+    badgeText = sub === 1 ? "실패! 영점 2개 누락" : "해결! 영점 2개 포착";
+    badgeClass = sub === 1 ? "pill-warm" : "pill-teal";
+    takeaway = `<strong>한 구간에 영점이 2개(짝수 개) 들어간 경우:</strong> `
+      + `<code>1칸</code>일 때는 양 끝이 둘 다 <code>+</code>라서 <code>signed_drs</code>가 <strong>중간의 음수 구덩이(절벽 2개)를 통째로 놓칩니다!</strong> `
+      + `위에서 <strong><code>2칸</code> 버튼을 눌러 보세요</strong> — 중간점 하나만 추가돼도 부호가 <code>+ → − → +</code>로 갈라지면서 영점 2개를 즉시 잡아냅니다.`;
+  } else {
+    Wfn = u => Math.sin(3.15 * Math.PI * u - 0.35);
+    dWfn = u => 3.15 * Math.PI * Math.cos(3.15 * Math.PI * u - 0.35);
+    titleW = "W(u) = sin(3.15π u − 0.35) (영점 3개, − → + → − → +)";
+    badgeText = sub < 4 ? "실패! 영점 일부 누락" : "해결! 영점 3개 포착";
+    badgeClass = sub < 4 ? "pill-warm" : "pill-teal";
+    takeaway = `<strong>한 구간에 영점이 3개(홀수 개) 들어간 경우:</strong> `
+      + `<code>1칸</code>일 때는 양 끝 부호가 달라(<code>−, +</code>) 영점이 1개뿐인 줄 착각해 엉뚱한 위치 1곳만 자릅니다! `
+      + `<strong><code>4칸</code> 이상으로 나눠 보세요</strong> — 각 칸에 영점이 최대 1개씩만 들어가면 <code>signed_drs</code>가 정확하게 복원합니다. (실전에서는 격자를 좁히거나 Hermite 다항식의 해석적 영점을 직접 활용할 수 있습니다.)`;
+  }
+
+  // Smooth magnitude H(u) = sqrt((1.5 W)^2 + (0.28 W')^2)
+  const Hfn = u => Math.hypot(1.5 * Wfn(u), 0.28 * dWfn(u));
+
+  // Compute exact integral by fine sampling
+  const M = 600;
+  let I_exact = 0;
+  for (let i = 0; i < M; i++) {
+    const u = (i + 0.5) / M;
+    const w = Wfn(u);
+    const s = w === 0 ? 0 : Math.sign(w);
+    I_exact += s * Hfn(u) / M;
+  }
+
+  // Compute signed_drs on `sub` subintervals
+  let I_split = 0;
+  const subSegs = [];
+  for (let k = 0; k < sub; k++) {
+    const a = k / sub, b = (k + 1) / sub, h = 1 / sub;
+    const w0 = Wfn(a), w1 = Wfn(b);
+    const f0 = Hfn(a), f1 = Hfn(b);
+    const s0 = Math.sign(w0), s1 = Math.sign(w1);
+    const denom = Math.abs(w0) + Math.abs(w1);
+    const t = denom > 0 ? Math.abs(w0) / denom : 0;
+    const d0 = 0.5 * h * (s0 + (s1 - s0) * (1 - t) * (1 - t));
+    const d1 = 0.5 * h * (s1 + (s0 - s1) * t * t);
+    I_split += d0 * f0 + d1 * f1;
+    subSegs.push({ a, b, h, w0, w1, f0, f1, s0, s1, t, crosses: s0 * s1 < 0 });
+  }
+
+  const L = 48, R = 448;
+  const xOf = u => L + u * (R - L);
+
+  // Sample curves for scaling
+  const Np = 240;
+  let maxW = 0.5, maxH = 0.5;
+  for (let i = 0; i <= Np; i++) {
+    const u = i / Np;
+    maxW = Math.max(maxW, Math.abs(Wfn(u)));
+    maxH = Math.max(maxH, Hfn(u));
+  }
+  maxW *= 1.22; maxH *= 1.18;
+
+  // ---- Top plot: W(u) + subinterval secants ----
+  const T1 = 18, B1 = 144, y1Mid = (T1 + B1) / 2;
+  const y1 = v => y1Mid - (v / maxW) * ((B1 - T1) * 0.42);
+  svg.appendChild(el("rect", { x: L, y: T1, width: R - L, height: B1 - T1, rx: 6, fill: "#fafcfd", stroke: "#dce7eb" }));
+  svg.appendChild(el("text", { x: L + 8, y: T1 + 15, "font-size": 11, "font-weight": 700, fill: "#183344" }, titleW));
+  svg.appendChild(el("line", { x1: L, y1: y1Mid, x2: R, y2: y1Mid, stroke: "#b3c8ce", "stroke-dasharray": "3,3" }));
+
+  // Vertical subgrid dividers
+  for (let k = 1; k < sub; k++) {
+    const xg = xOf(k / sub);
+    svg.appendChild(el("line", { x1: xg, y1: T1, x2: xg, y2: 304, stroke: "#d5e3e8", "stroke-width": 1.2 }));
+  }
+
+  let dW = "";
+  for (let i = 0; i <= Np; i++) {
+    const u = i / Np;
+    dW += (i === 0 ? "M" : "L") + `${xOf(u).toFixed(1)},${y1(Wfn(u)).toFixed(1)}`;
+  }
+  svg.appendChild(el("path", { d: dW, fill: "none", stroke: "#183344", "stroke-width": 2.2 }));
+
+  // Draw what signed_drs sees (secant lines & detected roots)
+  subSegs.forEach(sg => {
+    svg.appendChild(el("line", {
+      x1: xOf(sg.a), y1: y1(sg.w0), x2: xOf(sg.b), y2: y1(sg.w1),
+      stroke: "#d99a00", "stroke-width": 1.7, "stroke-dasharray": "5,3"
+    }));
+    svg.appendChild(el("circle", { cx: xOf(sg.a), cy: y1(sg.w0), r: 3.8, fill: sg.s0 >= 0 ? "#006c71" : "#b44724" }));
+    if (sg.crosses) {
+      const xr = xOf(sg.a + sg.t * sg.h);
+      svg.appendChild(el("circle", { cx: xr, cy: y1Mid, r: 4.5, fill: "#d99a00", stroke: "#fff", "stroke-width": 1.4 }));
+    }
+  });
+  const lastW = Wfn(1);
+  svg.appendChild(el("circle", { cx: xOf(1), cy: y1(lastW), r: 3.8, fill: lastW >= 0 ? "#006c71" : "#b44724" }));
+
+  // ---- Bottom plot: True H*sgn(W) vs what signed_drs integrates ----
+  const T2 = 162, B2 = 304, y2Mid = (T2 + B2) / 2;
+  const y2 = v => y2Mid - (v / maxH) * ((B2 - T2) * 0.42);
+  svg.appendChild(el("rect", { x: L, y: T2, width: R - L, height: B2 - T2, rx: 6, fill: "#fafcfd", stroke: "#dce7eb" }));
+  svg.appendChild(el("text", { x: L + 8, y: T2 + 15, "font-size": 11, "font-weight": 700, fill: "#183344" }, "실제 H·sgn(W) (연한 색칠) vs signed_drs가 계산한 모양 (굵은 점선)"));
+  svg.appendChild(el("line", { x1: L, y1: y2Mid, x2: R, y2: y2Mid, stroke: "#b3c8ce", "stroke-dasharray": "3,3" }));
+
+  // True integrand by finding sign-change segments
+  const trueRoots = [];
+  for (let i = 0; i < Np; i++) {
+    const u0 = i / Np, u1 = (i + 1) / Np;
+    const a = Wfn(u0), b = Wfn(u1);
+    if (a * b < 0) trueRoots.push(u0 + Math.abs(a) / (Math.abs(a) + Math.abs(b)) * (u1 - u0));
+  }
+  const bnds = [0, ...trueRoots, 1];
+  for (let k = 0; k < bnds.length - 1; k++) {
+    const a = bnds[k], b = bnds[k + 1];
+    const sgn = Wfn(0.5 * (a + b)) >= 0 ? 1 : -1;
+    let fillD = `M${xOf(a).toFixed(1)},${y2Mid.toFixed(1)}`;
+    let lineD = "";
+    for (let i = 0; i <= 50; i++) {
+      const u = a + (b - a) * i / 50;
+      const px = xOf(u).toFixed(1), py = y2(sgn * Hfn(u)).toFixed(1);
+      fillD += `L${px},${py}`;
+      lineD += (i === 0 ? "M" : "L") + `${px},${py}`;
+    }
+    fillD += `L${xOf(b).toFixed(1)},${y2Mid.toFixed(1)}Z`;
+    svg.appendChild(el("path", { d: fillD, fill: sgn > 0 ? "rgba(0,108,113,0.18)" : "rgba(180,71,36,0.18)" }));
+    svg.appendChild(el("path", { d: lineD, fill: "none", stroke: sgn > 0 ? "#006c71" : "#b44724", "stroke-width": 1.8 }));
+  }
+
+  // What signed_drs actually integrates (dashed dark polyline per subinterval)
+  subSegs.forEach(sg => {
+    if (sg.crosses) {
+      const xm = xOf(sg.a + sg.t * sg.h);
+      const fm = (1 - sg.t) * sg.f0 + sg.t * sg.f1;
+      svg.appendChild(el("line", { x1: xOf(sg.a), y1: y2(sg.s0 * sg.f0), x2: xm, y2: y2(sg.s0 * fm), stroke: "#183344", "stroke-width": 2.3, "stroke-dasharray": "5,3" }));
+      svg.appendChild(el("line", { x1: xm, y1: y2(sg.s1 * fm), x2: xOf(sg.b), y2: y2(sg.s1 * sg.f1), stroke: "#183344", "stroke-width": 2.3, "stroke-dasharray": "5,3" }));
+    } else {
+      const sEff = sg.s0 !== 0 ? sg.s0 : sg.s1;
+      svg.appendChild(el("line", { x1: xOf(sg.a), y1: y2(sEff * sg.f0), x2: xOf(sg.b), y2: y2(sEff * sg.f1), stroke: "#183344", "stroke-width": 2.3, "stroke-dasharray": "5,3" }));
+    }
+  });
+
+  svg.appendChild(el("text", { x: L, y: 322, "font-size": 11, fill: "#4b6575" }, "u = 0"));
+  svg.appendChild(el("text", { x: R, y: 322, "font-size": 11, fill: "#4b6575", "text-anchor": "end" }, `u = 1 (${sub}칸 분할)`));
+
+  const badge = document.getElementById("edgeBadge");
+  badge.textContent = badgeText;
+  badge.className = badgeClass;
+  document.getElementById("edgeDesc").innerHTML =
+    `정확한 적분값: <code>${fmtSign(I_exact, 4)}</code> · <code>signed_drs</code>(${sub}칸): <code>${fmtSign(I_split, 4)}</code> · `
+    + `오차: <strong class="${Math.abs(I_split - I_exact) > 0.1 ? 'pill-warm' : 'pill-teal'}">${fmt(Math.abs(I_split - I_exact), 4)}</strong>`;
+  document.getElementById("edgeTakeaway").innerHTML = takeaway;
+}
+
+// Wire Section 5 controls
+document.getElementById("curvSlider").addEventListener("input", e => {
+  sec5State.curv = Number(e.target.value);
+  document.getElementById("curvVal").textContent = fmt(sec5State.curv, 1);
+  renderSec5Curve();
+});
+document.getElementById("hWidthSlider").addEventListener("input", e => {
+  sec5State.h = Number(e.target.value);
+  document.getElementById("hWidthVal").textContent = fmt(sec5State.h, 2);
+  renderSec5Curve();
+});
+document.querySelectorAll("[data-edge]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    sec5State.edge = btn.dataset.edge;
+    document.querySelectorAll("[data-edge]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSec5Edge();
+  });
+});
+document.querySelectorAll("[data-sub]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    sec5State.sub = Number(btn.dataset.sub);
+    document.querySelectorAll("[data-sub]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSec5Edge();
+  });
+});
+
+// Initial render
+renderSec1();
+updateAllSec23();
+renderSec4Assembly();
+renderSec4Conv();
+renderSec5Curve();
+renderSec5Edge();
+</script>
+</body>
+</html>

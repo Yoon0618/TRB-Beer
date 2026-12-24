@@ -30,34 +30,34 @@ r = np.linspace(cfg.grid.r_min, cfg.grid.r_max, 1000)
 theta = np.linspace(-np.pi, np.pi, 1000, endpoint=False)
 
 
-def reconstruct_radial_modes(phi_coeffs, basis, r):
-    profiles = []
+# def reconstruct_radial_modes(phi_coeffs, basis, r):
+#     profiles = []
 
-    for mode, block, width in zip(
-        basis.modes,
-        basis.blocks,
-        basis.widths,
-        strict=True,
-    ):
-        coeffs = phi_coeffs[block]
+#     for mode, block, width in zip(
+#         basis.modes,
+#         basis.blocks,
+#         basis.widths,
+#         strict=True,
+#     ):
+#         coeffs = phi_coeffs[block]
 
-        W, _ = hermite_block(
-            r,
-            mode.r,
-            width,
-            len(coeffs),
-        )
+#         W, _ = hermite_block(
+#             r,
+#             mode.r,
+#             width,
+#             len(coeffs),
+#         )
 
-        profiles.append(coeffs @ W)
+#         profiles.append(coeffs @ W)
 
-    return np.stack(profiles)
+#     return np.stack(profiles)
 
 
-def reconstruct_poloidal_field(phi_m_r, modes, theta):
-    m = np.array([mode.m for mode in modes])
+# def reconstruct_poloidal_field(phi_m_r, modes, theta):
+#     m = np.array([mode.m for mode in modes])
 
-    exp_imtheta = np.exp(
-        1j * m[:, None] * theta
-    )
+#     exp_imtheta = np.exp(
+#         1j * m[:, None] * theta
+#     )
 
-    return phi_m_r.T @ exp_imtheta
+#     return phi_m_r.T @ exp_imtheta

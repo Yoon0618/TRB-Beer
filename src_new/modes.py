@@ -1,7 +1,9 @@
 import numpy as np
 
+from .profiles import ProfileModel
+
+
 from dataclasses import dataclass
-from numpy.typing import NDArray
 
 
 @dataclass(frozen=True)
@@ -11,7 +13,8 @@ class Mode:
     r: float | None # float for rational surface, None for zonal
 
 
-def build_modes(config, profiles) -> dict[int, tuple[Mode, ...]]:
+
+def build_modes(config, profile_model: ProfileModel) -> dict[int, tuple[Mode, ...]]:
     """
     모든 가능한 (n, m)에 대해서, 유효한 것만 남긴다.
     nm모드에 p를 붙여 mode table을 완성한다.
@@ -42,7 +45,7 @@ def build_modes(config, profiles) -> dict[int, tuple[Mode, ...]]:
         modes = [] # modes for this n
 
         for m in range(md.m_max + 1):
-            r_mode = profiles.r_of_q( m/n )
+            r_mode = profile_model.r_of_q( m/n )
 
             if r_mode is None or not (md.r_mode_min <= r_mode <= md.r_mode_max):
                 continue

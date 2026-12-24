@@ -9,8 +9,8 @@ from . import gyro as gops
 
 class Operators():
     def __init__(self, ctx):
-        n = ctx.pf.n_eq
-        T = ctx.pf.Ti_eq
+        n = ctx.pf_arr.n_eq
+        T = ctx.pf_arr.Ti_eq
         sqrtT = np.sqrt(T)
 
         self.K = ops.build_K(ctx)
@@ -52,7 +52,7 @@ class Operators():
 
 class GyroOperators():
     def __init__(self, ctx):
-        T = ctx.pf.Ti_eq
+        T = ctx.pf_arr.Ti_eq
         tau = ctx.config.profile.Ti_over_Te
 
         L = gops.build_L_blocks(ctx)
@@ -89,13 +89,13 @@ def build_operators(ctx):
 def build_gyro_operators(ctx):
     return GyroOperators(ctx)
 
-def build_model(ops: Operators, gyro_ops: GyroOperators, closure: Closure) -> Model:
+def build_model(ops: Operators, gyro_ops: GyroOperators, closure: Closure | None = None) -> Model:
     name = "beer4"
     fields = ("n", "V", "P_par", "P_perp")
 
     o = ops
     g = gyro_ops
-    c = closure
+    c = Closure() if closure is None else closure # 클로저 계수를 사용자가 지정하지 않으면 기본값을 사용한다.
 
     sqrt_2_over_pi = np.sqrt(2/np.pi)
 

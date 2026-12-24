@@ -32,8 +32,13 @@ physics:
   R_over_a: 2.7083333333333335 # aspect ratio A = R/a, inverse aspect ratio epsilon = a/R = 1/A
 
 grid:
-  N_r: 256 # number of radial grid points
-  N_theta: 512 # number of poloidal grid points
+  r_min: 0.00390625 # 1/256
+  r_max: 1.0
+
+  panels: 32 # 
+  order: 12 # Gauss 적분점 개수
+
+  N_theta: 512 # number of poloidal grid points, for FT
 
 profiles:
   Ti_over_Te: 1.0 # T_i/T_e, tau. 지금은 1.0만 지원한다.

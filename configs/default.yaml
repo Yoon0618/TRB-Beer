@@ -45,6 +45,7 @@ model:
   b_5 : -0.958
   a_iso : -0.351
   b_iso : -0.822
+  
 # --------------------------------------------------------------------
 output:
   suffix: "" # file name suffix for saving images

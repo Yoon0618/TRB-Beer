@@ -6,14 +6,15 @@ from scipy import sparse
 
 from src_new.config import Config
 from src_new.grid import Grid
-from src_new.profiles import Profiles
+from src_new.profiles import ProfileModel, ProfileArrays
 from src_new.basis import Basis
 
 @dataclass(frozen=True)
 class OperatorContext():
     config: Config
     grid: Grid
-    pf: Profiles
+    pf_model: ProfileModel  
+    pf_arr: ProfileArrays
     basis: Basis
 
 def project(Wi, AWj, measure):
@@ -29,14 +30,14 @@ def build_K(ctx: OperatorContext, weight=1.0):
 
 
     """
-    k는 p dense 행렬임.
+    direct integral k는 p dense 행렬임.
     우리는 n 별로 나누어 계산 중이므로, n은 고정되어 있고 m, p만 변함.
     따라서, m개의 p dense 행렬을 만들고, 그걸 block diagonal로 합치면 됨.
     
     """
     bss = ctx.basis
     epsilon = ctx.config.physics.epsilon
-    q = ctx.pf.q
+    q = ctx.pf_arr.q
 
     blocks = [] # 각 블록 행렬을 담을 리스트
 
@@ -55,7 +56,7 @@ def build_absK(ctx: OperatorContext, weight=1.0):
     """
     bss = ctx.basis
     epsilon = ctx.config.physics.epsilon
-    q = ctx.pf.q
+    q = ctx.pf_arr.q
 
     blocks = [] # 각 블록 행렬을 담을 리스트
 
@@ -98,29 +99,29 @@ def build_Os(ctx: OperatorContext, weight=1.0, with_eta=False):
 
     bss = ctx.basis
 
-    T = ctx.pf.Ti_eq
-    dln_n_dr = ctx.pf.dln_n_dr
+    T = ctx.pf_arr.Ti_eq
     drs = ctx.grid.drs
     
     if with_eta: # eta = dln_Ti_dr / dln_n_dr, eta * dln_n_dr = dln_Ti_dr 이므로, 나누기 0 오류를 방지하기 위해 따로 처리
-        gradient = ctx.pf.dln_Ti_dr
+        gradient = ctx.pf_arr.dln_Ti_dr
     else:
-        gradient = ctx.pf.dln_n_dr
+        gradient = ctx.pf_arr.dln_n_dr
 
     coeff = 1j * ctx.config.physics.rho_star * weight * T * gradient
 
     blocks = []
 
-    for mode, slice in zip(bss.modes, bss.blocks, strict=True):
+    for mode, block in zip(bss.modes, bss.blocks, strict=True):
         Os = mode.m * coeff
-        W = bss.W[slice]
+        W = bss.W[block]
+
         OsW = Os * W
+
         Os_block = project(W, OsW, measure=drs)
+        
         blocks.append(Os_block)
 
     return sparse.block_diag(blocks, format="csr")
-
-
 
 
 def build_Od(ctx: OperatorContext, weight=1.0):
@@ -132,7 +133,7 @@ def build_Od(ctx: OperatorContext, weight=1.0):
     grid = ctx.grid
     physics = ctx.config.physics
 
-    T = ctx.pf.Ti_eq
+    T = ctx.pf_arr.Ti_eq
 
     coeff = -0.5j * physics.rho_star * physics.epsilon
 
@@ -172,7 +173,7 @@ def build_G(ctx: OperatorContext, weight=1.0, with_signK=False):
 
     bss = ctx.basis
     grid = ctx.grid
-    q = ctx.pf.q
+    q = ctx.pf_arr.q
     epsilon = ctx.config.physics.epsilon
 
     coeff = -0.5j * epsilon**2
@@ -197,7 +198,7 @@ def build_G(ctx: OperatorContext, weight=1.0, with_signK=False):
 
             Wi = bss.W[slice_i]
 
-            GWj = weight * coeff * dm * grid.rs / ctx.pf.q * Wj
+            GWj = weight * coeff * dm * grid.rs / ctx.pf_arr.q * Wj
 
             G[slice_i, slice_j] = project(Wi, GWj, measure=grid.rdrs)
 
@@ -210,7 +211,7 @@ def build_absOd(ctx: OperatorContext, weight=1.0):
     grid = ctx.grid
     physics = ctx.config.physics
 
-    coeff = physics.rho_star * physics.epsilon * ctx.pf.Ti_eq
+    coeff = physics.rho_star * physics.epsilon * ctx.pf_arr.Ti_eq
 
     absOd = sparse.lil_matrix(
         (ctx.basis.N_basis, ctx.basis.N_basis),

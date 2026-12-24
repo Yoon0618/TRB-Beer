@@ -46,12 +46,17 @@ class PhysicsConfig:
 
 @dataclass(frozen=True)
 class GridConfig:
-    N_r: int
+    r_min: float
+    r_max: float
+
+    panels: int
+    order: int
+
     N_theta: int
 
-    @property
-    def dr(self) -> float:
-        return 1.0 / self.N_r
+    def __post_init__(self):
+        if not 0 < self.r_min < self.r_max <= 1.0:
+            raise ValueError(f"Expacted 0 < r_min < r_max <= 1.0")
 
 
 @dataclass(frozen=True)
