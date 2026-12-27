@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+from math import isfinite
+from numbers import Integral, Real
 from pathlib import Path
 
 import yaml
@@ -49,14 +51,20 @@ class GridConfig:
     r_min: float
     r_max: float
 
-    panels: int
+    max_panel_width: float
     order: int
 
     N_theta: int
 
     def __post_init__(self):
         if not 0 < self.r_min < self.r_max <= 1.0:
-            raise ValueError(f"Expacted 0 < r_min < r_max <= 1.0")
+            raise ValueError("Expected 0 < r_min < r_max <= 1.0")
+        width = self.max_panel_width
+        if isinstance(width, bool) or not isinstance(width, Real) or not isfinite(width) or width <= 0:
+            raise ValueError("max_panel_width must be a positive finite number.")
+        for name, count in (("order", self.order), ("N_theta", self.N_theta)):
+            if isinstance(count, bool) or not isinstance(count, Integral) or count < 1:
+                raise ValueError(f"{name} must be a positive integer.")
 
 
 @dataclass(frozen=True)
@@ -74,6 +82,11 @@ class ProfileConfig:
 
     
 @dataclass(frozen=True)
+class OperatorConfig:
+    absOd_method: str | None = None
+
+
+@dataclass(frozen=True)
 class Config:
     mode: ModeConfig
     basis: BasisConfig
@@ -81,17 +94,30 @@ class Config:
     grid: GridConfig
     physics: PhysicsConfig
     profile: ProfileConfig
+    operators: OperatorConfig
 
 
 def load_config(path=Path(__file__).with_name("config.yaml")) -> Config:
+    
     with open(path, encoding="utf-8") as f:
-        raw = yaml.safe_load(f) # {"grid": {"N_r": 256, "N_theta": 512}}
+        raw = yaml.safe_load(f)
+
+    return config_from_dict(raw)
+
+def config_from_dict(raw) -> Config:
+    """
+    딕셔너리에서 설정을 생성한다.
+
+    현재 코드는 config를 npz로 저장하기 위해 dict로 변환하여 저장한다. 
+    저장된 dict를 다시 Config 객체로 복원할 때 사용한다.
+    """
 
     return Config(
         mode=ModeConfig(**raw["mode"]),
         basis=BasisConfig(**raw["basis"]),
         physics=PhysicsConfig(**raw["physics"]),
         grid=GridConfig(**raw["grid"]),
-        profile=ProfileConfig(**raw["profiles"]),
-        solver=SolverConfig(**raw.get("solver", {})), # raw.get("solver", {}): yaml에 solver 항목이 없으면 기본값을 사용하도록 한다.
+        profile=ProfileConfig(**raw["profile"]),
+        operators=OperatorConfig(**raw.get("operators", {})),
+        solver=SolverConfig(**raw.get("solver", {})),
     )

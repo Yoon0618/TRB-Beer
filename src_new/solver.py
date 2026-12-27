@@ -5,6 +5,11 @@ from scipy import sparse
 from dataclasses import dataclass
 from numpy.typing import NDArray
 
+
+# ============================================================
+# Results
+# ============================================================
+
 @dataclass(frozen=True)
 class TimeResult():
     final_state: NDArray[np.complex128]
@@ -18,6 +23,10 @@ class EigenResult():
     eigenvalues: NDArray[np.complex128]
     states: NDArray[np.complex128]
 
+# ============================================================
+# Solver
+# ============================================================
+
 
 def solve(rhs, initial_state, config) -> TimeResult | EigenResult:
     opt = config.solver
@@ -26,10 +35,10 @@ def solve(rhs, initial_state, config) -> TimeResult | EigenResult:
         return solve_time(
             rhs=rhs, 
             F0=initial_state, 
-            config=config,
+            opt=opt,
         )
 
-    if opt.method == "eigenvalue":
+    elif opt.method == "eigenvalue":
         N_fields, N_basis = initial_state.shape
 
         A = assemble_A(rhs, N_fields, N_basis)
@@ -39,37 +48,40 @@ def solve(rhs, initial_state, config) -> TimeResult | EigenResult:
             opt=opt
         )
 
-    raise ValueError(f"Unknown solver method: {opt.method}")
+    else: 
+        raise ValueError(f"Unknown solver method: {opt.method}")
 
 
+# ============================================================
+# Time integration solver
+# ============================================================
 
-def solve_time(rhs, F0, config) -> TimeResult:
-    times = []
-    norms = []
 
-    def observe(t, F):
-        times.append(t)
-        norms.append(np.linalg.norm(F))
+def rk2_step(rhs, F, dt) -> NDArray[np.complex128]:
+    F_half = F + 0.5 * dt * rhs(F)
+    F_next = F + dt * rhs(F_half)
 
-    if config.solver.integrator == "rk2":
-        integrator = rk2_step
-    elif config.solver.integrator == "rk4":
-        integrator = rk4_step
+    return F_next
 
-    final_state = integrate(
-        rhs=rhs,
-        F0=F0,
-        dt=config.solver.dt,
-        N_steps=config.solver.N_steps,
-        integrator=integrator,
-        observe=observe,
+
+def rk4_step(rhs, F, dt) -> NDArray[np.complex128]:
+    k1 = rhs(F)
+
+    k2 = rhs(F + 0.5 * dt * k1)
+
+    k3 = rhs(F + 0.5 * dt * k2)
+
+    k4 = rhs(F + dt * k3)
+
+    return F + dt/6 * (
+        k1 + 2*k2 + 2*k3 + k4
     )
 
-    return TimeResult(
-        final_state=final_state,
-        times=np.array(times),
-        norms=np.array(norms),
-    )
+INTEGRATORS = {
+    "rk2": rk2_step,
+    "rk4": rk4_step,
+}
+
 
 
 def integrate(rhs, 
@@ -93,26 +105,40 @@ def integrate(rhs,
     return F
 
 
-def rk2_step(rhs, F, dt) -> NDArray[np.complex128]:
-    F_half = F + 0.5 * dt * rhs(F)
-    F_next = F + dt * rhs(F_half)
 
-    return F_next
+def solve_time(rhs, F0, opt) -> TimeResult:
+    if opt.integrator not in INTEGRATORS:
+        raise ValueError(f"Unknown integrator: {opt.integrator}")
+    
+    times = []
+    norms = []
+
+    def observe(t, F):
+        times.append(t)
+        norms.append(np.linalg.norm(F))
 
 
-def rk4_step(rhs, F, dt) -> NDArray[np.complex128]:
-    k1 = rhs(F)
-
-    k2 = rhs(F + 0.5 * dt * k1)
-
-    k3 = rhs(F + 0.5 * dt * k2)
-
-    k4 = rhs(F + dt * k3)
-
-    return F + dt/6 * (
-        k1 + 2*k2 + 2*k3 + k4
+    final_state = integrate(
+        rhs=rhs,
+        F0=F0,
+        dt=opt.dt,
+        N_steps=opt.N_steps,
+        integrator=INTEGRATORS[opt.integrator],
+        observe=observe,
     )
 
+    return TimeResult(
+        final_state=final_state,
+        times=np.array(times),
+        norms=np.array(norms),
+    )
+
+
+
+
+# ============================================================
+# Eigenvalue problem solver
+# ============================================================
 
 def solve_eigen(A, shape, opt):
     """
@@ -151,9 +177,9 @@ def solve_eigen(A, shape, opt):
             A,
             k=k,
             which="LR",
-            tol=1e-9,
-            ncv=min(A.shape[0], max(40, 2*k + 1)),
-            maxiter=1000,
+            tol=1e-8,
+            ncv=min(A.shape[0], max(80, 2*k + 1)),
+            maxiter=3000,
         )
     
     idx = np.argsort(-eigenvalues.real)[:k] # argsort는 오름 차순이므로, 큰 고윳값 순으로 정렬하기 위해 -를 붙임. 가장 큰 k개만 남기기 위해 슬라이싱.

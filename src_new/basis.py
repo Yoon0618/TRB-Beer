@@ -1,8 +1,11 @@
 import numpy as np
+from numpy.polynomial import Hermite
+from scipy.special import roots_hermite
 
 from dataclasses import dataclass
 from numpy.typing import NDArray
 from .modes import Mode
+
 
 
 @dataclass(frozen=True)
@@ -61,12 +64,16 @@ def build_basis(config, grid, modes) -> Basis:
         dWdr=np.vstack(dWdrs),
     )
 
-def hermite_functions(x, P) -> NDArray:
+
+def hermite_functions(x: NDArray, P: int) -> NDArray:
     """
-    psi: shape = (P, len(x))
+    Input:
+        x: 함수값을 계산할 지점, shape = (len(x),)
+        P: number of Hermite polynomials to compute
+    Output:
+        psi: shape = (P, len(x))
 
     재귀 관계로 P개의 Hermite 다항식까지의 묶음 계산 후 리턴
-
     """
 
     psi = np.zeros((P, len(x)))
@@ -82,6 +89,9 @@ def hermite_functions(x, P) -> NDArray:
 
 
 def hermite_block(rs, r_center, width, N_p) -> tuple[NDArray, NDArray]:
+    """
+    
+    """
     x = (rs - r_center) / width
 
     psi = hermite_functions(x, N_p + 1) # 도함수 계산을 위해 한 차수 더 계산
@@ -99,8 +109,42 @@ def hermite_block(rs, r_center, width, N_p) -> tuple[NDArray, NDArray]:
             
     return W, dWdr
 
-    
+
+def hermite_block_zeros(center, width, orders):
+    """
+    (n, m) 모드를 구성하는 주어진 차수들의 W와 W'의 영점을 실제 반경 좌표 r에서 구한다.
+    """
+
+    x = Hermite.identity()
+    zeros = []
+
+    for p in orders:
+
+        # W = 0
+        if p > 0:
+            zeros.append(roots_hermite(p)[0]) # Hermite 다항식의 영점
+
+        # W' = 0
+        H = Hermite.basis(p)
+
+        # W' = 0 ⇔ (x + center/width)(H'_p - x H_p) - H_p/2 = 0
+        equation = ( x + center / width ) * ( H.deriv() - x * H ) - 0.5 * H # p + 2 차 다항방정식
+
+        xs = equation.roots()
+
+        is_real = np.isclose(xs.imag, 0.0, atol=1e-10) # 부동소수점 오차로 허수부가 0이 아닌 경우가 있으므로, 허수부가 충분히 작은 경우를 실근으로 간주한다.
+
+        zeros.append(xs.real[is_real])
+
+    if not zeros: # 근이 없으면 빈 어레이 리턴
+        return np.empty(0)
+
+    return np.unique(center + width * np.concatenate(zeros))
+
 def edge_margins(config, rule):
+    """
+    반경 경계 부근에서 절단 오차를 방지하기 위해, Hermite 함수의 유효 범위를 제한한다.
+    """
     if rule == "legacy":
         left_margin = 5/7 * config.basis.N_p
         right_margin = 4/7 * config.basis.N_p

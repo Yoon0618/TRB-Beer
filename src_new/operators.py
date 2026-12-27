@@ -203,36 +203,3 @@ def build_G(ctx: OperatorContext, weight=1.0, with_signK=False):
             G[slice_i, slice_j] = project(Wi, GWj, measure=grid.rdrs)
 
     return G.tocsr()
-
-
-def build_absOd(ctx: OperatorContext, weight=1.0):
-
-    bss = ctx.basis
-    grid = ctx.grid
-    physics = ctx.config.physics
-
-    coeff = physics.rho_star * physics.epsilon * ctx.pf_arr.Ti_eq
-
-    absOd = sparse.lil_matrix(
-        (ctx.basis.N_basis, ctx.basis.N_basis),
-        dtype=complex,
-    )
-
-    for mode_j, slice_j in zip(bss.modes, bss.blocks, strict=True):
-        Wj = bss.W[slice_j]
-        dWj = bss.dWdr[slice_j]
-
-        for mode_i, slice_i in zip(bss.modes, bss.blocks, strict=True):
-            dm = mode_i.m - mode_j.m
-
-            if dm % 2 != 0:
-                continue
-
-            Wi = bss.W[slice_i]
-
-            H_hat = ...
-
-            absOdWj = weight * coeff * H_hat * sgn_dr
-
-
-            absOd[slice_i, slice_j] = project(Wi, absOdWj, measure=grid.rdrs)

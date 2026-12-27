@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from .model import Model
 from . import operators as ops
 from . import gyro as gops
+from .absOd import build_absOd_log_derivative, build_absOd_matrix_abs
+
 
 class Operators():
     def __init__(self, ctx):
@@ -43,12 +45,23 @@ class Operators():
         self.G_nsqrtT_sgnK = ops.build_G(ctx, weight=n*sqrtT, with_signK=True)
 
 
-        
         self.Od = ops.build_Od(ctx, weight=1.0)
         self.Od_over_T = ops.build_Od(ctx, weight=1.0/T)
         self.Od_T = ops.build_Od(ctx, weight=T)
         self.Od_n = ops.build_Od(ctx, weight=n)
         self.Od_n_over_T = ops.build_Od(ctx, weight=n/T)
+
+        method = ctx.config.operators.absOd_method
+
+        if method == "log_derivative":
+            self.absOd, self.absOd_T = build_absOd_log_derivative(ctx)
+        elif method == "matrix_abs":
+            self.absOd, self.absOd_T = build_absOd_matrix_abs(
+                ctx, self.Od_over_T
+            )
+        else:
+            raise ValueError(f"Unknown absOd_method: {method!r}")
+
 
 class GyroOperators():
     def __init__(self, ctx):
